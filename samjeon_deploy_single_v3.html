@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>삼전웹앱 · 삼국지 전략판 장수 & 전법 DB</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161a24;
+      --surface-2: #1e2433;
+      --border: #2b3244;
+      --gold: #e5b54b;
+      --gold-dim: rgba(229, 181, 75, 0.15);
+      --text: #f3f4f6;
+      --muted: #9aa4b8;
+      --wei: #5b8def;
+      --shu: #4ec98a;
+      --wu: #e06c75;
+      --han: #c084fc;
+      --gun: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, #171c28 0%, #12151e 100%);
+      border: 1px solid rgba(229, 181, 75, 0.35);
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: -0.02em;
+    }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .badge-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid rgba(229, 181, 75, 0.35);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      background: var(--surface);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+    input, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(229, 181, 75, 0.55);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .char-name { font-size: 1.15rem; font-weight: 800; }
+    .meta-tags { display: flex; gap: 6px; align-items: center; }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .f-위 { color: var(--wei); border-color: rgba(91, 141, 239, 0.35); }
+    .f-촉 { color: var(--shu); border-color: rgba(78, 201, 138, 0.35); }
+    .f-오 { color: var(--wu); border-color: rgba(224, 108, 117, 0.35); }
+    .f-한 { color: var(--han); border-color: rgba(192, 132, 252, 0.35); }
+    .f-군 { color: var(--gun); border-color: rgba(245, 158, 11, 0.35); }
+    .apt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .apt-chip {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .apt-chip strong.S { color: var(--gold); }
+    .apt-chip strong.A { color: #60a5fa; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      padding: 6px 8px;
+      border-radius: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .stat-label { color: var(--muted); font-size: 0.72rem; }
+    .stat-val { font-weight: 700; }
+    .stat-g { color: var(--gold); font-size: 0.7rem; margin-left: 3px; }
+    .tactic-box {
+      background: rgba(13, 15, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+    .tactic-title {
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tactic-meta { color: var(--muted); font-size: 0.72rem; margin-bottom: 4px; }
+    .tactic-desc { color: var(--text); font-size: 0.78rem; }
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="brand-title">삼전웹앱 · 장수 &amp; 전법 데이터 허브</div>
+        <div class="brand-sub">단일 배포 파일 (index.html) · 다크 골드 UI · 검색 및 필터 지원</div>
+      </div>
+      <div class="badge-group">
+        <span class="pill" id="countBadge">수륵 58명</span>
+        <span class="pill">v3-singlefile</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="장수명, 고유/전승 전법명, 효과 키워드로 검색..." />
+      <select id="factionFilter">
+        <option value="ALL">전체 진영</option>
+        <option value="위">위나라 (위)</option>
+        <option value="촉">촉나라 (촉)</option>
+        <option value="오">오나라 (오)</option>
+        <option value="한">한 (漢)</option>
+        <option value="군">군웅 (군)</option>
+      </select>
+      <select id="costFilter">
+        <option value="ALL">전체 코스트</option>
+        <option value="6">코스트 6</option>
+        <option value="5">코스트 5</option>
+        <option value="4">코스트 4</option>
+        <option value="3">코스트 3</option>
+      </select>
+    </div>
+
+    <div class="grid" id="cardGrid"></div>
+
+    <div class="footer">
+      단일 HTML 배포 파일 · 별도 JSON 파일 없이 바로 index.html로 올려서 사용 가능
+    </div>
+  </div>
+
+  <script>
+    const DB = {"meta": {"app_name": "삼전웹앱 (삼국지 전략판 장수·전법 DB)", "version": "2026.12.03-v3-singlefile", "deploy_file": "index.html", "total_unique_characters": 58, "ui_theme": {"mode": "dark-gold", "background": "#0d0f14", "surface": "#161a24", "surface_alt": "#1e2433", "accent_gold": "#e5b54b", "border": "#2b3244"}}, "characters": [{"name": "보연사", "faction": "오", "cost": null, "aptitude": {}, "stats": {}, "unique_tactic": {"name": "세심한 보필", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 단조관으로 임명하면 단조 소모 2%→4% 감소"}, "inheritable_tactic": {"name": "불의의 습격", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "적군 다수(2명)", "effect_type": "제어", "source": ["보연사"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 랜덤으로 허망 또는 무장 해제 부여, 1~2턴 지속(30%의 확률로 2턴 지속)(발동률 20%→35%)"}}, {"name": "호거아", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "C", "궁병": "B", "창병": "S", "병기": "C"}, "stats": {"무력": {"base": 82.0, "growth": 1.81}, "지력": {"base": 41.0, "growth": 0.61}, "통솔": {"base": 70.0, "growth": 1.13}, "속도": {"base": 67.0, "growth": 2.09}, "정치": {"base": 2.0, "growth": 0.01}, "매력": {"base": 30.0, "growth": 0.43}}, "unique_tactic": {"name": "용맹한 행군", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "제어", "lv10_desc": "적군 단일 대상에게 1턴 동안 무장 해제 상태 부여 및 자신이 2턴 동안 필중 상태 획득, 목표가 이미 무장 해제 상태 시 무기 피해(피해율 156%, 속도의 영향) 부여(발동률 25%→45%)"}, "inheritable_tactic": {"name": "용맹한 행군", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "제어", "source": ["호거아"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 단일 대상에게 1턴 동안 무장 해제 상태 부여 및 자신이 2턴 동안 필중 상태 획득, 목표가 이미 무장 해제 상태 시 무기 피해(피해율 156%, 속도의 영향) 부여(발동률 25%→45%)"}}, {"name": "봉기", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "S", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 21.0, "growth": 0.36}, "지력": {"base": 84.0, "growth": 2.06}, "통솔": {"base": 43.0, "growth": 1.16}, "속도": {"base": 34.0, "growth": 0.61}, "정치": {"base": 70.0, "growth": 1.05}, "매력": {"base": 39.0, "growth": 0.48}}, "unique_tactic": {"name": "복배수적", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "책략 단일", "lv10_desc": "자신 및 적군 중 지력이 가장 높은 장수가 단일 적군 대상에게 책략 피해(피해율 59%→118%, 지력의 영향) 부여"}, "inheritable_tactic": null}, {"name": "기령", "faction": "군", "cost": 6, "aptitude": {"기병": "S", "방패병": "A", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 83.0, "growth": 1.87}, "지력": {"base": 51.0, "growth": 0.66}, "통솔": {"base": 78.0, "growth": 1.99}, "속도": {"base": 43.0, "growth": 0.32}, "정치": {"base": 48.0, "growth": 0.4}, "매력": {"base": 55.0, "growth": 0.47}}, "unique_tactic": {"name": "위풍당당", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "적군 다수(1~2명)", "effect_type": "제어", "lv10_desc": "적군 단일 대상에게 도발 또는 무장 해제 상태 부여, 2턴 지속, 37.5%→75%의 확률로 추가 시전 1회(발동률 30%→45%)"}, "inheritable_tactic": {"name": "강공", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "자신", "effect_type": "버프", "source": ["간옹", "기령"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신에게 연격 상태 부여, 1턴 지속(발동률 25%→45%)"}}, {"name": "장수", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "B", "궁병": "C", "창병": "S", "병기": "B"}, "stats": {"무력": {"base": 73.0, "growth": 1.76}, "지력": {"base": 64.0, "growth": 1.11}, "통솔": {"base": 80.0, "growth": 1.03}, "속도": {"base": 74.0, "growth": 1.24}, "정치": {"base": 45.0, "growth": 0.44}, "매력": {"base": 59.0, "growth": 0.38}}, "unique_tactic": {"name": "세찬 동향", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "1턴 준비 후 적군 주장에게 무기 공격 1회(피해율 136%→272%)"}, "inheritable_tactic": {"name": "세찬 동향", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["장수"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 주장에게 무기 공격 1회(피해율 136%→272%)"}}, {"name": "주준", "faction": "한", "cost": 6, "aptitude": {"기병": "C", "방패병": "B", "궁병": "S", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 65.0, "growth": 0.65}, "지력": {"base": 70.0, "growth": 1.76}, "통솔": {"base": 89.0, "growth": 1.57}, "속도": {"base": 49.0, "growth": 0.56}, "정치": {"base": 71.0, "growth": 0.43}, "매력": {"base": 73.0, "growth": 0.44}}, "unique_tactic": {"name": "황건적 평정", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "양측 전체", "effect_type": "버프", "lv10_desc": "전투 시작 후 2번째 턴에 아군 전체에게 모래폭풍 면역 상태 부여, 적군 전체는 모반 상태 부여(피해율 44%→88%, 무력 또는 지력 중 더 높은 속성의 영향을 받고 방어 무시), 2턴 지속, 목표가 황건군이면 피해율 20% 증가"}, "inheritable_tactic": {"name": "성동격서", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(2명)", "effect_type": "책략 다수", "source": ["동윤", "주준"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 책략 피해(피해율 87.5%→175%, 지력의 영향) 부여 및 속도 15→30 감소, 2턴 지속"}}, {"name": "문빙", "faction": "위", "cost": 5, "aptitude": {"기병": "C", "방패병": "S", "궁병": "B", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 82.0, "growth": 1.81}, "지력": {"base": 69.0, "growth": 0.65}, "통솔": {"base": 80.0, "growth": 1.05}, "속도": {"base": 20.0, "growth": 0.83}, "정치": {"base": 69.0, "growth": 0.9}, "매력": {"base": 72.0, "growth": 0.53}}, "unique_tactic": {"name": "날렵한 칼날", "grade": "A", "type": "돌격", "trigger_rate": "30%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "일반 공격 후 공격 대상에게 추가로 무기 공격 1회(피해율 107%→214%)"}, "inheritable_tactic": {"name": "날렵한 칼날", "grade": "A", "type": "돌격", "trigger_rate": "30%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["문빙"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격 후 공격 대상에게 추가로 무기 공격 1회(피해율 107%→214%)"}}, {"name": "조창", "faction": "위", "cost": 5, "aptitude": {"기병": "A", "방패병": "S", "궁병": "B", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 90.0, "growth": 2.0}, "지력": {"base": 40.0, "growth": 0.57}, "통솔": {"base": 82.0, "growth": 1.33}, "속도": {"base": 56.0, "growth": 0.77}, "정치": {"base": 35.0, "growth": 0.42}, "매력": {"base": 76.0, "growth": 0.55}}, "unique_tactic": {"name": "좌절의 습격", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "적군 다수(2명)", "effect_type": "제어", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 허약 상태 부여, 1턴 지속. 목표가 이미 허약 상태이면 맹격 1회로 변경(피해율 188%)(발동률 25%→35%)"}, "inheritable_tactic": {"name": "좌절의 습격", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "적군 다수(2명)", "effect_type": "제어", "source": ["조창"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 허약 상태 부여, 1턴 지속. 목표가 이미 허약 상태이면 맹격 1회로 변경(피해율 188%)(발동률 25%→35%)"}}, {"name": "조홍", "faction": "위", "cost": 5, "aptitude": {"기병": "B", "방패병": "B", "궁병": "A", "창병": "A", "병기": "C"}, "stats": {"무력": {"base": 81.0, "growth": 1.5}, "지력": {"base": 44.0, "growth": 0.75}, "통솔": {"base": 79.0, "growth": 1.6}, "속도": {"base": 48.0, "growth": 0.88}, "정치": {"base": 35.0, "growth": 0.42}, "매력": {"base": 54.0, "growth": 0.55}}, "unique_tactic": {"name": "전투의 귀재", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "1턴 준비 후 단일 적군 대상에게 무기 공격 1회(피해율 150%→300%) 및 자신의 속도 20→40 증가, 2턴 지속"}, "inheritable_tactic": {"name": "전투의 귀재", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["조홍"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 단일 적군 대상에게 무기 공격 1회(피해율 150%→300%) 및 자신의 속도 20→40 증가, 2턴 지속"}}, {"name": "종요", "faction": "위", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 24.0, "growth": 1.22}, "지력": {"base": 77.0, "growth": 1.19}, "통솔": {"base": 70.0, "growth": 1.36}, "속도": {"base": 56.0, "growth": 0.88}, "정치": {"base": 91.0, "growth": 1.85}, "매력": {"base": 80.0, "growth": 0.77}}, "unique_tactic": {"name": "빛나는 쇠조각", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 제철관으로 임명하면 철광 둔전의 수익 1.5%→3% 증가"}, "inheritable_tactic": {"name": "겁쟁이", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "적군 다수(2명)", "effect_type": "책략 다수", "source": ["종요", "봉기"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 책략 피해(피해율 52.5%→105%, 지력의 영향) 부여 및 모래폭풍 상태 부여(피해율 60%→120%, 지력의 영향), 1턴 지속"}}, {"name": "조진", "faction": "위", "cost": 5, "aptitude": {"기병": "A", "방패병": "A", "궁병": "B", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 74.0, "growth": 1.58}, "지력": {"base": 70.0, "growth": 1.57}, "통솔": {"base": 81.0, "growth": 0.85}, "속도": {"base": 56.0, "growth": 0.88}, "정치": {"base": 72.0, "growth": 0.46}, "매력": {"base": 88.0, "growth": 0.43}}, "unique_tactic": {"name": "무차별 도륙", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "단일 적군 대상에게 무기 공격 1회(피해율 75%→150%) 및 책략 공격(피해율 75%→150%, 지력의 영향)"}, "inheritable_tactic": {"name": "무차별 도륙", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["조진"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "단일 적군 대상에게 무기 공격 1회(피해율 75%→150%) 및 책략 공격(피해율 75%→150%, 지력의 영향)"}}, {"name": "주창", "faction": "촉", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "C", "창병": "A", "병기": "C"}, "stats": {"무력": {"base": 84.0, "growth": 1.86}, "지력": {"base": 42.0, "growth": 0.53}, "통솔": {"base": 68.0, "growth": 1.41}, "속도": {"base": 56.0, "growth": 0.98}, "정치": {"base": 33.0, "growth": 0.16}, "매력": {"base": 60.0, "growth": 0.79}}, "unique_tactic": {"name": "굳센 의지", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "lv10_desc": "2번째 턴까지 범위 공격(피해율 50%→100%) 상태를 획득하지만, 50%의 확률로 범위 공격 발동 가능, 3번째 턴부터 턴마다 무력 7.5→15 증가"}, "inheritable_tactic": {"name": "굳센 의지", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "source": ["주창"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "2번째 턴까지 범위 공격(피해율 50%→100%) 상태를 획득하지만, 50%의 확률로 범위 공격 발동 가능, 3번째 턴부터 턴마다 무력 7.5→15 증가"}}, {"name": "유봉", "faction": "촉", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "A", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 79.0, "growth": 1.67}, "지력": {"base": 44.0, "growth": 0.89}, "통솔": {"base": 75.0, "growth": 1.01}, "속도": {"base": 74.0, "growth": 1.28}, "정치": {"base": 50.0, "growth": 0.42}, "매력": {"base": 76.0, "growth": 0.4}}, "unique_tactic": {"name": "진퇴양난", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "적군 다수(2명)", "effect_type": "무기 다수", "lv10_desc": "자신 외 우군이 일반 공격을 받을 때 20%→35%의 확률로 해당 턴에 치료 금지가 되고, 적군 다수 대상(2명)에게 무기 공격(피해율 36%→72%)"}, "inheritable_tactic": {"name": "진퇴양난", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "적군 다수(2명)", "effect_type": "무기 다수", "source": ["유봉"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신 외 우군이 일반 공격을 받을 때 20%→35%의 확률로 해당 턴에 치료 금지가 되고, 적군 다수 대상(2명)에게 무기 공격(피해율 36%→72%)"}}, {"name": "관평", "faction": "촉", "cost": 5, "aptitude": {"기병": "A", "방패병": "A", "궁병": "C", "창병": "A", "병기": "C"}, "stats": {"무력": {"base": 82.0, "growth": 1.64}, "지력": {"base": 72.0, "growth": 0.79}, "통솔": {"base": 80.0, "growth": 1.36}, "속도": {"base": 57.0, "growth": 0.85}, "정치": {"base": 60.0, "growth": 0.44}, "매력": {"base": 76.0, "growth": 0.48}}, "unique_tactic": {"name": "분투", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "lv10_desc": "일반 공격 후 자신이 주는 무기 피해가 6%→12% 증가하며 최대 3회 중첩 가능. 또한 35%의 확률로 목표에게 무장 해제 부여, 1턴 지속"}, "inheritable_tactic": {"name": "분투", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "source": ["관평"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격 후 자신이 주는 무기 피해가 6%→12% 증가하며 최대 3회 중첩 가능. 또한 35%의 확률로 목표에게 무장 해제 부여, 1턴 지속"}}, {"name": "비의", "faction": "촉", "cost": 5, "aptitude": {"기병": "B", "방패병": "B", "궁병": "B", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 30.0, "growth": 1.11}, "지력": {"base": 83.0, "growth": 1.11}, "통솔": {"base": 77.0, "growth": 1.11}, "속도": {"base": 58.0, "growth": 0.85}, "정치": {"base": 92.0, "growth": 1.76}, "매력": {"base": 83.0, "growth": 0.72}}, "unique_tactic": {"name": "선견지명", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 무역관으로 임명하면 무역 비율 1%→2% 증가"}, "inheritable_tactic": {"name": "휴전", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "책략 단일", "source": ["비의", "유표"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 아군 다수 대상(2명)의 책략 피해 12.5%→25% 증가, 1턴 지속. 이후 단일 적군 대상에게 책략 피해(피해율 105%→210%, 지력의 영향) 부여"}}, {"name": "간옹", "faction": "촉", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "A", "창병": "C", "병기": "B"}, "stats": {"무력": {"base": 32.0, "growth": 0.59}, "지력": {"base": 75.0, "growth": 1.03}, "통솔": {"base": 20.0, "growth": 1.2}, "속도": {"base": 63.0, "growth": 0.7}, "정치": {"base": 71.0, "growth": 1.85}, "매력": {"base": 74.0, "growth": 0.79}}, "unique_tactic": {"name": "묘서명석", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 채석관으로 임명하면 석재 생산량 1%→2% 증가"}, "inheritable_tactic": {"name": "강공", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "자신", "effect_type": "버프", "source": ["간옹", "기령"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신에게 연격 상태 부여, 1턴 지속(발동률 25%→45%)"}}, {"name": "마속", "faction": "촉", "cost": 5, "aptitude": {"기병": "B", "방패병": "C", "궁병": "A", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 67.0, "growth": 0.79}, "지력": {"base": 87.0, "growth": 1.74}, "통솔": {"base": 61.0, "growth": 1.62}, "속도": {"base": 68.0, "growth": 1.21}, "정치": {"base": 68.0, "growth": 0.7}, "매력": {"base": 67.0, "growth": 0.33}}, "unique_tactic": {"name": "뛰어난 기량", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "아군 다수(2명)", "effect_type": "버프", "lv10_desc": "아군 다수 대상(2명)이 주는 책략 피해 13.5%→27% 증가, 2턴 지속"}, "inheritable_tactic": {"name": "뛰어난 기량", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "아군 다수(2명)", "effect_type": "버프", "source": ["마속"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "아군 다수 대상(2명)이 주는 책략 피해 13.5%→27% 증가, 2턴 지속"}}, {"name": "요화", "faction": "촉", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "C", "창병": "A", "병기": "C"}, "stats": {"무력": {"base": 76.0, "growth": 1.25}, "지력": {"base": 69.0, "growth": 0.89}, "통솔": {"base": 73.0, "growth": 1.85}, "속도": {"base": 33.0, "growth": 0.34}, "정치": {"base": 49.0, "growth": 0.51}, "매력": {"base": 66.0, "growth": 0.47}}, "unique_tactic": {"name": "거짓 항복", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "lv10_desc": "전투 시작 후 첫 번째 턴에 자신이 혼란 상태 획득, 2번째 턴부터 휴식 상태(치료율 80%→160%, 지력의 영향) 획득, 3턴 지속"}, "inheritable_tactic": {"name": "거짓 항복", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "source": ["요화"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 시작 후 첫 번째 턴에 자신이 혼란 상태 획득, 2번째 턴부터 휴식 상태(치료율 80%→160%, 지력의 영향) 획득, 3턴 지속"}}, {"name": "동습", "faction": "오", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "B", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 85.0, "growth": 1.77}, "지력": {"base": 50.0, "growth": 0.81}, "통솔": {"base": 72.0, "growth": 1.17}, "속도": {"base": 59.0, "growth": 1.07}, "정치": {"base": 48.0, "growth": 0.42}, "매력": {"base": 60.0, "growth": 0.51}}, "unique_tactic": {"name": "자가 치유", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "치료", "lv10_desc": "전투 중 자신이 휴식 상태를 획득(회복률 50%→100%)"}, "inheritable_tactic": {"name": "자가 치유", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "치료", "source": ["동습"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 중 자신이 휴식 상태를 획득(회복률 50%→100%)"}}, {"name": "장흠", "faction": "오", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "S", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 84.0, "growth": 1.83}, "지력": {"base": 54.0, "growth": 1.04}, "통솔": {"base": 78.0, "growth": 1.43}, "속도": {"base": 39.0, "growth": 0.79}, "정치": {"base": 42.0, "growth": 0.85}, "매력": {"base": 74.0, "growth": 1.33}}, "unique_tactic": {"name": "불벼락", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(2명)", "effect_type": "무기 다수", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 무기 공격 1회(피해율 59%→118%) 및 연소 효과 부여(피해율 33%→66%, 지력의 영향), 1턴 지속"}, "inheritable_tactic": {"name": "불벼락", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(2명)", "effect_type": "무기 다수", "source": ["장흠"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 무기 공격 1회(피해율 59%→118%) 및 연소 효과 부여(피해율 33%→66%, 지력의 영향), 1턴 지속"}}, {"name": "정봉", "faction": "오", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "B", "창병": "S", "병기": "B"}, "stats": {"무력": {"base": 80.0, "growth": 1.58}, "지력": {"base": 75.0, "growth": 0.73}, "통솔": {"base": 81.0, "growth": 1.6}, "속도": {"base": 52.0, "growth": 0.9}, "정치": {"base": 55.0, "growth": 0.43}, "매력": {"base": 56.0, "growth": 0.53}}, "unique_tactic": {"name": "백병전", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "단일 적군 대상의 통솔 15→30 감소, 1턴 지속 및 대상에게 무기 공격 1회(피해율 105%→210%)"}, "inheritable_tactic": {"name": "백병전", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["정봉"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "단일 적군 대상의 통솔 15→30 감소, 1턴 지속 및 대상에게 무기 공격 1회(피해율 105%→210%)"}}, {"name": "고옹", "faction": "오", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "C", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 18.0, "growth": 1.17}, "지력": {"base": 80.0, "growth": 1.05}, "통솔": {"base": 43.0, "growth": 1.27}, "속도": {"base": 54.0, "growth": 0.9}, "정치": {"base": 90.0, "growth": 1.87}, "매력": {"base": 76.0, "growth": 0.77}}, "unique_tactic": {"name": "절처봉생", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 목재관으로 임명하면 목재 둔전의 수익 1.5%→3% 증가"}, "inheritable_tactic": {"name": "절처봉생", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "source": ["고옹"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "장수를 목재관으로 임명하면 목재 둔전의 수익 1.5%→3% 증가"}}, {"name": "여범", "faction": "오", "cost": 5, "aptitude": {"기병": "B", "방패병": "B", "궁병": "C", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 63.0, "growth": 1.31}, "지력": {"base": 75.0, "growth": 0.89}, "통솔": {"base": 73.0, "growth": 0.96}, "속도": {"base": 66.0, "growth": 0.79}, "정치": {"base": 75.0, "growth": 1.71}, "매력": {"base": 69.0, "growth": 0.87}}, "unique_tactic": {"name": "명찰추호", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수의 정치 12→24 증가"}, "inheritable_tactic": {"name": "백동성강", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "equip_limit": 2, "source": ["서성", "여범"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신의 무력, 지력, 통솔, 속도 18→36 증가"}}, {"name": "반장", "faction": "오", "cost": 5, "aptitude": {"기병": "B", "방패병": "B", "궁병": "A", "창병": "A", "병기": "C"}, "stats": {"무력": {"base": 80.0, "growth": 1.77}, "지력": {"base": 74.0, "growth": 1.05}, "통솔": {"base": 76.0, "growth": 1.03}, "속도": {"base": 74.0, "growth": 1.19}, "정치": {"base": 28.0, "growth": 0.46}, "매력": {"base": 12.0, "growth": 0.38}}, "unique_tactic": {"name": "사명 완수", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "적군 단일 대상에게 무기 공격 1회(피해율 110%→220%) 및 15%→30%의 확률로 공포 상태 부여, 1턴 지속"}, "inheritable_tactic": {"name": "사명 완수", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["반장"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 단일 대상에게 무기 공격 1회(피해율 110%→220%) 및 15%→30%의 확률로 공포 상태 부여, 1턴 지속"}}, {"name": "곽사", "faction": "군", "cost": 5, "aptitude": {"기병": "A", "방패병": "C", "궁병": "C", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 76.0, "growth": 1.63}, "지력": {"base": 13.0, "growth": 0.41}, "통솔": {"base": 64.0, "growth": 0.88}, "속도": {"base": 42.0, "growth": 1.09}, "정치": {"base": 14.0, "growth": 0.03}, "매력": {"base": 13.0, "growth": 0.03}}, "unique_tactic": {"name": "가혹한 세금", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "단일 적군 대상에게 무기 공격 2회(피해율 51%→102%), 목표가 공포 상태이면 치료 금지 효과 부여, 2턴 지속, 2차 공격 목표는 독립 판정"}, "inheritable_tactic": {"name": "가혹한 세금", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["곽사"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "단일 적군 대상에게 무기 공격 2회(피해율 51%→102%), 목표가 공포 상태이면 치료 금지 효과 부여, 2턴 지속, 2차 공격 목표는 독립 판정"}}, {"name": "장로", "faction": "군", "cost": 5, "aptitude": {"기병": "C", "방패병": "C", "궁병": "A", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 26.0, "growth": 0.28}, "지력": {"base": 74.0, "growth": 1.74}, "통솔": {"base": 51.0, "growth": 0.77}, "속도": {"base": 36.0, "growth": 0.84}, "정치": {"base": 78.0, "growth": 0.99}, "매력": {"base": 89.0, "growth": 1.96}}, "unique_tactic": {"name": "조련의 장인", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 조련관으로 임명하면 조련 소모 2%→4% 감소"}, "inheritable_tactic": {"name": "조련의 장인", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "source": ["장로"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "장수를 조련관으로 임명하면 조련 소모 2%→4% 감소"}}, {"name": "한수", "faction": "군", "cost": 5, "aptitude": {"기병": "A", "방패병": "C", "궁병": "C", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 75.0, "growth": 1.58}, "지력": {"base": 82.0, "growth": 0.73}, "통솔": {"base": 81.0, "growth": 1.6}, "속도": {"base": 46.0, "growth": 0.9}, "정치": {"base": 61.0, "growth": 0.42}, "매력": {"base": 80.0, "growth": 0.53}}, "unique_tactic": {"name": "숨겨진 계책", "grade": "A", "type": "돌격", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "일반 공격 후 공격 목표에게 추가로 무기 공격 1회(피해율 72%→144%), 목표가 적군 주장이면 추가로 책략 공격 1회(피해율 46%→92%, 지력의 영향)"}, "inheritable_tactic": {"name": "숨겨진 계책", "grade": "A", "type": "돌격", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["한수"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격 후 공격 목표에게 추가로 무기 공격 1회(피해율 72%→144%), 목표가 적군 주장이면 추가로 책략 공격 1회(피해율 46%→92%, 지력의 영향)"}}, {"name": "장연", "faction": "군", "cost": 5, "aptitude": {"기병": "A", "방패병": "A", "궁병": "C", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 81.0, "growth": 1.76}, "지력": {"base": 57.0, "growth": 0.95}, "통솔": {"base": 76.0, "growth": 1.07}, "속도": {"base": 51.0, "growth": 1.16}, "정치": {"base": 48.0, "growth": 0.43}, "매력": {"base": 63.0, "growth": 0.56}}, "unique_tactic": {"name": "용감한 제비", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "단일 적군 대상에게 무기 공격(피해율 42%→84%) 랜덤으로 2~4회 시전"}, "inheritable_tactic": {"name": "용감한 제비", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["장연"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "단일 적군 대상에게 무기 공격(피해율 42%→84%) 랜덤으로 2~4회 시전"}}, {"name": "장만성", "faction": "군", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "C", "창병": "A", "병기": "A"}, "stats": {"무력": {"base": 81.0, "growth": 1.63}, "지력": {"base": 45.0, "growth": 0.41}, "통솔": {"base": 75.0, "growth": 1.11}, "속도": {"base": 50.0, "growth": 1.52}, "정치": {"base": 47.0, "growth": 0.38}, "매력": {"base": 53.0, "growth": 0.47}}, "unique_tactic": {"name": "신상사", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(3명)", "effect_type": "무기 다수", "lv10_desc": "1턴 준비 후 적군 전체에게 패배 상태를 부여(피해율 34%→68%, 무력의 영향), 2턴 지속"}, "inheritable_tactic": {"name": "신상사", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(3명)", "effect_type": "무기 다수", "source": ["장만성"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 전체에게 패배 상태를 부여(피해율 34%→68%, 무력의 영향), 2턴 지속"}}, {"name": "이각", "faction": "군", "cost": 5, "aptitude": {"기병": "A", "방패병": "C", "궁병": "C", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 72.0, "growth": 1.71}, "지력": {"base": 24.0, "growth": 0.7}, "통솔": {"base": 69.0, "growth": 1.09}, "속도": {"base": 44.0, "growth": 1.07}, "정치": {"base": 1.0, "growth": 0.0}, "매력": {"base": 17.0, "growth": 0.13}}, "unique_tactic": {"name": "출병 약탈", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "적군 단일 대상에게 무기 피해(피해율 86%→172%) 부여 및 공포 상태 부여, 1턴 지속"}, "inheritable_tactic": {"name": "출병 약탈", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["이각"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 단일 대상에게 무기 피해(피해율 86%→172%) 부여 및 공포 상태 부여, 1턴 지속"}}, {"name": "심배", "faction": "군", "cost": 5, "aptitude": {"기병": "B", "방패병": "C", "궁병": "A", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 60.0, "growth": 0.14}, "지력": {"base": 83.0, "growth": 1.92}, "통솔": {"base": 80.0, "growth": 1.27}, "속도": {"base": 31.0, "growth": 0.48}, "정치": {"base": 73.0, "growth": 1.0}, "매력": {"base": 70.0, "growth": 0.94}}, "unique_tactic": {"name": "고성 사수", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "아군 다수(2명)", "effect_type": "치료", "lv10_desc": "아군 다수 대상(2명)의 병력 회복(치료율 58%→116%, 지력의 영향)"}, "inheritable_tactic": {"name": "고성 사수", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "아군 다수(2명)", "effect_type": "치료", "source": ["심배"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "아군 다수 대상(2명)의 병력 회복(치료율 58%→116%, 지력의 영향)"}}, {"name": "장량", "faction": "군", "cost": 5, "aptitude": {"기병": "B", "방패병": "A", "궁병": "B", "창병": "S", "병기": "A"}, "stats": {"무력": {"base": 80.0, "growth": 1.78}, "지력": {"base": 74.0, "growth": 1.01}, "통솔": {"base": 78.0, "growth": 0.97}, "속도": {"base": 74.0, "growth": 1.24}, "정치": {"base": 56.0, "growth": 0.42}, "매력": {"base": 80.0, "growth": 0.48}}, "unique_tactic": {"name": "일격섬멸", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "1턴 준비 후 적군 단일 대상에게 무기 공격 1회(피해율 167.5%→335%), 목표가 모래폭풍 상태이면 추가로 혼란 상태 부여, 2턴 지속"}, "inheritable_tactic": {"name": "일격섬멸", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["장량"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 단일 대상에게 무기 공격 1회(피해율 167.5%→335%), 목표가 모래폭풍 상태이면 추가로 혼란 상태 부여, 2턴 지속"}}, {"name": "마철", "faction": "군", "cost": 5, "aptitude": {"기병": "A", "방패병": "B", "궁병": "B", "창병": "C", "병기": "B"}, "stats": {"무력": {"base": 62.0, "growth": 0.7}, "지력": {"base": 58.0, "growth": 1.4}, "통솔": {"base": 70.0, "growth": 0.97}, "속도": {"base": 60.0, "growth": 0.71}, "정치": {"base": 52.0, "growth": 0.96}, "매력": {"base": 62.0, "growth": 1.93}}, "unique_tactic": {"name": "고지식", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 조련관으로 임명하면 명마 생산 확률 2%→4% 증가"}, "inheritable_tactic": {"name": "추방", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "적군 다수(3명)", "effect_type": "버프", "source": ["마철"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 전체의 버프 해제 및 자신의 지력 14→28 증가, 3턴 지속(발동률 30%→45%)"}}, {"name": "장윤", "faction": "한", "cost": 5, "aptitude": {"기병": "C", "방패병": "C", "궁병": "S", "창병": "C", "병기": "A"}, "stats": {"무력": {"base": 67.0, "growth": 1.33}, "지력": {"base": 42.0, "growth": 0.97}, "통솔": {"base": 72.0, "growth": 1.4}, "속도": {"base": 31.0, "growth": 0.81}, "정치": {"base": 56.0, "growth": 1.17}, "매력": {"base": 35.0, "growth": 0.5}}, "unique_tactic": {"name": "정군안민", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "단일 아군", "effect_type": "치료", "lv10_desc": "전투 중, 매 턴 아군 랜덤 장수를 치료한다(치료율 43%→86%, 통솔의 영향을 받음)"}, "inheritable_tactic": {"name": "정군안민", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "단일 아군", "effect_type": "치료", "source": ["장윤"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 중, 매 턴 아군 랜덤 장수를 치료한다(치료율 43%→86%, 통솔의 영향을 받음)"}}, {"name": "순우경", "faction": "한", "cost": 5, "aptitude": {"기병": "S", "방패병": "C", "궁병": "C", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 66.0, "growth": 1.31}, "지력": {"base": 29.0, "growth": 0.78}, "통솔": {"base": 72.0, "growth": 1.4}, "속도": {"base": 59.0, "growth": 1.21}, "정치": {"base": 29.0, "growth": 0.78}, "매력": {"base": 24.0, "growth": 0.34}}, "unique_tactic": {"name": "오소유한", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "무기 다수", "lv10_desc": "적군 전체에게 무기 피해를 입힌다(피해율 30%→60%, 자신의 손실 병력에 영향을 받음)"}, "inheritable_tactic": {"name": "오소유한", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "무기 다수", "source": ["순우경"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 전체에게 무기 피해를 입힌다(피해율 30%→60%, 자신의 손실 병력에 영향을 받음)"}}, {"name": "포신", "faction": "한", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "S", "창병": "B", "병기": "A"}, "stats": {"무력": {"base": 67.0, "growth": 1.33}, "지력": {"base": 81.0, "growth": 1.53}, "통솔": {"base": 77.0, "growth": 1.47}, "속도": {"base": 52.0, "growth": 1.11}, "정치": {"base": 73.0, "growth": 1.41}, "매력": {"base": 78.0, "growth": 1.11}}, "unique_tactic": {"name": "식주선지", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "lv10_desc": "자신의 지력이 5%→10% 증가하고, 1턴 지속되며, 적군 전체에게 책략 피해(피해율 33%→66%)를 입힌다."}, "inheritable_tactic": {"name": "식주선지", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "source": ["포신"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신의 지력이 5%→10% 증가하고, 1턴 지속되며, 적군 전체에게 책략 피해(피해율 33%→66%)를 입힌다."}}, {"name": "공융", "faction": "한", "cost": 5, "aptitude": {"기병": "A", "방패병": "B", "궁병": "C", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 5.0, "growth": 0.01}, "지력": {"base": 73.0, "growth": 1.77}, "통솔": {"base": 30.0, "growth": 1.49}, "속도": {"base": 38.0, "growth": 0.89}, "정치": {"base": 75.0, "growth": 1.22}, "매력": {"base": 65.0, "growth": 0.95}}, "unique_tactic": {"name": "겸양", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 아군", "effect_type": "버프", "lv10_desc": "단일 아군 대상이 받는 피해 11%→22% 감소(지력의 영향), 3턴 지속"}, "inheritable_tactic": {"name": "겸양", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 아군", "effect_type": "버프", "source": ["공융"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "단일 아군 대상이 받는 피해 11%→22% 감소(지력의 영향), 3턴 지속"}}, {"name": "황보숭", "faction": "한", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "A", "창병": "S", "병기": "S"}, "stats": {"무력": {"base": 61.0, "growth": 1.23}, "지력": {"base": 73.0, "growth": 0.77}, "통솔": {"base": 92.0, "growth": 1.7}, "속도": {"base": 18.0, "growth": 0.9}, "정치": {"base": 51.0, "growth": 0.48}, "매력": {"base": 72.0, "growth": 0.59}}, "unique_tactic": {"name": "침착한 대응", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "일반 공격을 받을 때 공격자에게 1회 반격(피해율 26%→52%)"}, "inheritable_tactic": {"name": "침착한 대응", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["황보숭"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격을 받을 때 공격자에게 1회 반격(피해율 26%→52%)"}}, {"name": "장임", "faction": "한", "cost": 5, "aptitude": {"기병": "C", "방패병": "B", "궁병": "S", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 84.0, "growth": 1.52}, "지력": {"base": 78.0, "growth": 0.73}, "통솔": {"base": 84.0, "growth": 1.36}, "속도": {"base": 56.0, "growth": 0.81}, "정치": {"base": 59.0, "growth": 0.44}, "매력": {"base": 76.0, "growth": 0.51}}, "unique_tactic": {"name": "낙봉", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "랜덤 적군 단일 대상에게 무기 피해(피해율 125%→250%) 부여, 및 1턴 동안 허망 부여"}, "inheritable_tactic": {"name": "낙봉", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["장임"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "랜덤 적군 단일 대상에게 무기 피해(피해율 125%→250%) 부여, 및 1턴 동안 허망 부여"}}, {"name": "노식", "faction": "한", "cost": 5, "aptitude": {"기병": "B", "방패병": "C", "궁병": "A", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 63.0, "growth": 1.11}, "지력": {"base": 82.0, "growth": 1.17}, "통솔": {"base": 86.0, "growth": 1.19}, "속도": {"base": 64.0, "growth": 0.73}, "정치": {"base": 85.0, "growth": 1.76}, "매력": {"base": 81.0, "growth": 1.03}}, "unique_tactic": {"name": "풍성한 오곡", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 군량관으로 임명하면 식량 둔전의 수익 1.5%→3% 증가"}, "inheritable_tactic": {"name": "풍성한 오곡", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "source": ["노식"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "장수를 군량관으로 임명하면 식량 둔전의 수익 1.5%→3% 증가"}}, {"name": "진림", "faction": "한", "cost": 5, "aptitude": {"기병": "C", "방패병": "C", "궁병": "B", "창병": "C", "병기": "B"}, "stats": {"무력": {"base": 9.0, "growth": 1.23}, "지력": {"base": 75.0, "growth": 1.03}, "통솔": {"base": 25.0, "growth": 1.16}, "속도": {"base": 66.0, "growth": 0.82}, "정치": {"base": 78.0, "growth": 1.88}, "매력": {"base": 72.0, "growth": 0.87}}, "unique_tactic": {"name": "주렁주렁 열매", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 군량관으로 임명하면 식량 생산량 1%→2% 증가"}, "inheritable_tactic": {"name": "낙뢰", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "기타 단일", "effect_type": "책략 단일", "source": ["진림"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "랜덤의 기타 단일 대상(5%의 확률로 우군에게 시전)에게 책략 피해(피해율 85%→170%, 지력의 영향) 부여 및 대상이 받는 책략 피해 9%→18% 증가, 2턴 지속"}}, {"name": "왕랑", "faction": "위", "cost": 4, "aptitude": {"기병": "A", "방패병": "B", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 35.0, "growth": 0.38}, "지력": {"base": 79.0, "growth": 1.99}, "통솔": {"base": 47.0, "growth": 0.5}, "속도": {"base": 71.0, "growth": 0.77}, "정치": {"base": 81.0, "growth": 1.26}, "매력": {"base": 51.0, "growth": 0.7}}, "unique_tactic": {"name": "격렬한 설전", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "lv10_desc": "적군 전체에게 책략 피해(피해율 30%→60%, 지력의 영향) 및 도발 부여, 1턴 지속"}, "inheritable_tactic": {"name": "격렬한 설전", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "source": ["왕랑"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 전체에게 책략 피해(피해율 30%→60%, 지력의 영향) 및 도발 부여, 1턴 지속"}}, {"name": "장패", "faction": "위", "cost": 4, "aptitude": {"기병": "C", "방패병": "A", "궁병": "C", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 75.0, "growth": 1.78}, "지력": {"base": 53.0, "growth": 0.16}, "통솔": {"base": 78.0, "growth": 1.05}, "속도": {"base": 66.0, "growth": 0.77}, "정치": {"base": 56.0, "growth": 0.15}, "매력": {"base": 71.0, "growth": 0.44}}, "unique_tactic": {"name": "약점 간파", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "통솔이 가장 낮은 단일 적군 대상에게 무기 공격 1회(피해율 92.5%→185%)"}, "inheritable_tactic": {"name": "약점 간파", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["장패"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "통솔이 가장 낮은 단일 적군 대상에게 무기 공격 1회(피해율 92.5%→185%)"}}, {"name": "곽회", "faction": "위", "cost": 4, "aptitude": {"기병": "C", "방패병": "S", "궁병": "B", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 78.0, "growth": 0.93}, "지력": {"base": 81.0, "growth": 1.27}, "통솔": {"base": 87.0, "growth": 1.53}, "속도": {"base": 37.0, "growth": 0.41}, "정치": {"base": 75.0, "growth": 0.51}, "매력": {"base": 77.0, "growth": 0.46}}, "unique_tactic": {"name": "대항의 장벽", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "아군 다수(2명)", "effect_type": "버프", "lv10_desc": "전투 시작 후 4번째 턴까지 아군 다수 대상(2명)이 받는 피해 12.5%→25% 감소"}, "inheritable_tactic": {"name": "대항의 장벽", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "아군 다수(2명)", "effect_type": "버프", "source": ["곽회"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 시작 후 4번째 턴까지 아군 다수 대상(2명)이 받는 피해 12.5%→25% 감소"}}, {"name": "마량", "faction": "촉", "cost": 4, "aptitude": {"기병": "C", "방패병": "A", "궁병": "A", "창병": "C", "병기": "B"}, "stats": {"무력": {"base": 23.0, "growth": 0.45}, "지력": {"base": 88.0, "growth": 1.94}, "통솔": {"base": 53.0, "growth": 1.09}, "속도": {"base": 54.0, "growth": 0.54}, "정치": {"base": 90.0, "growth": 1.44}, "매력": {"base": 86.0, "growth": 1.09}}, "unique_tactic": {"name": "백미", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "lv10_desc": "전투 중 자신의 액티브 전법의 발동률 6%→12% 증가"}, "inheritable_tactic": {"name": "백미", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "source": ["마량"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 중 자신의 액티브 전법의 발동률 6%→12% 증가"}}, {"name": "사마가", "faction": "촉", "cost": 4, "aptitude": {"기병": "B", "방패병": "B", "궁병": "A", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 84.0, "growth": 1.66}, "지력": {"base": 25.0, "growth": 0.81}, "통솔": {"base": 66.0, "growth": 0.83}, "속도": {"base": 71.0, "growth": 0.97}, "정치": {"base": 14.0, "growth": 0.49}, "매력": {"base": 44.0, "growth": 0.38}}, "unique_tactic": {"name": "용맹한 사수", "grade": "A", "type": "돌격", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "제어", "lv10_desc": "일반 공격 후 공격 목표의 통솔 75→150 감소 및 허망 부여, 1턴 지속"}, "inheritable_tactic": {"name": "용맹한 사수", "grade": "A", "type": "돌격", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "제어", "source": ["사마가"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격 후 공격 목표의 통솔 75→150 감소 및 허망 부여, 1턴 지속"}}, {"name": "이엄", "faction": "촉", "cost": 4, "aptitude": {"기병": "C", "방패병": "B", "궁병": "C", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 84.0, "growth": 1.19}, "지력": {"base": 76.0, "growth": 1.3}, "통솔": {"base": 83.0, "growth": 0.89}, "속도": {"base": 60.0, "growth": 0.76}, "정치": {"base": 74.0, "growth": 1.76}, "매력": {"base": 52.0, "growth": 0.66}}, "unique_tactic": {"name": "고아한 정취", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 목재관으로 임명하면 목재 생산량 1%→2% 증가"}, "inheritable_tactic": {"name": "정화", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "아군 다수(2명)", "effect_type": "버프", "source": ["이엄"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "아군 다수 대상(2명)의 무력, 지력, 속도 12→24 증가, 2턴 지속 및 디버프 해제(발동률 30%→45%)"}}, {"name": "제갈근", "faction": "오", "cost": 4, "aptitude": {"기병": "C", "방패병": "B", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 34.0, "growth": 1.34}, "지력": {"base": 81.0, "growth": 1.19}, "통솔": {"base": 75.0, "growth": 1.5}, "속도": {"base": 66.0, "growth": 0.88}, "정치": {"base": 89.0, "growth": 1.86}, "매력": {"base": 90.0, "growth": 0.83}}, "unique_tactic": {"name": "군대 양성", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 훈련사로 임명하면 훈련 경험치 획득 1%→2% 증가"}, "inheritable_tactic": {"name": "군대 양성", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "source": ["제갈근"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "장수를 훈련사로 임명하면 훈련 경험치 획득 1%→2% 증가"}}, {"name": "서성", "faction": "오", "cost": 4, "aptitude": {"기병": "B", "방패병": "B", "궁병": "S", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 81.0, "growth": 1.88}, "지력": {"base": 78.0, "growth": 0.87}, "통솔": {"base": 86.0, "growth": 0.85}, "속도": {"base": 34.0, "growth": 0.52}, "정치": {"base": 65.0, "growth": 0.39}, "매력": {"base": 73.0, "growth": 0.48}}, "unique_tactic": {"name": "의성", "grade": "A", "type": "액티브", "trigger_rate": "75%", "target": "자신", "effect_type": "버프", "lv10_desc": "자신이 혼란 상태 면역 및 무력 34→68 증가, 2턴 지속"}, "inheritable_tactic": {"name": "백동성강", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "equip_limit": 2, "source": ["서성", "여범"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신의 무력, 지력, 통솔, 속도 18→36 증가"}}, {"name": "곽도", "faction": "군", "cost": 4, "aptitude": {"기병": "A", "방패병": "B", "궁병": "B", "창병": "C", "병기": "B"}, "stats": {"무력": {"base": 50.0, "growth": 0.57}, "지력": {"base": 82.0, "growth": 1.61}, "통솔": {"base": 52.0, "growth": 1.53}, "속도": {"base": 59.0, "growth": 0.82}, "정치": {"base": 68.0, "growth": 1.03}, "매력": {"base": 37.0, "growth": 0.42}}, "unique_tactic": {"name": "진언", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "우군 단일", "effect_type": "버프", "lv10_desc": "우군 단일 대상의 액티브 전법 발동률 4%→8% 및 지력 20→40 증가, 2턴 지속"}, "inheritable_tactic": {"name": "진언", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "우군 단일", "effect_type": "버프", "source": ["곽도"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "우군 단일 대상의 액티브 전법 발동률 4%→8% 및 지력 20→40 증가, 2턴 지속"}}, {"name": "관해", "faction": "군", "cost": 4, "aptitude": {"기병": "A", "방패병": "C", "궁병": "C", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 82.0, "growth": 1.94}, "지력": {"base": 10.0, "growth": 0.18}, "통솔": {"base": 70.0, "growth": 0.9}, "속도": {"base": 62.0, "growth": 1.08}, "정치": {"base": 5.0, "growth": 0.31}, "매력": {"base": 25.0, "growth": 0.35}}, "unique_tactic": {"name": "무모", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "자신", "effect_type": "버프", "lv10_desc": "자신이 통찰 및 21%→42%의 배반 획득, 2턴 지속"}, "inheritable_tactic": {"name": "무모", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "자신", "effect_type": "버프", "source": ["관해"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신이 통찰 및 21%→42%의 배반 획득, 2턴 지속"}}, {"name": "허공", "faction": "한", "cost": 4, "aptitude": {"기병": "C", "방패병": "C", "궁병": "A", "창병": "A", "병기": "B"}, "stats": {"무력": {"base": 66.0, "growth": 1.31}, "지력": {"base": 64.0, "growth": 1.28}, "통솔": {"base": 44.0, "growth": 1.0}, "속도": {"base": 27.0, "growth": 0.76}, "정치": {"base": 64.0, "growth": 1.28}, "매력": {"base": 30.0, "growth": 0.43}}, "unique_tactic": {"name": "음한유수", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "단일 적군", "effect_type": "무기 단일", "lv10_desc": "적군 중 무력이 가장 높은 장수에게 무기 피해(피해율 84%→168%)를 입힌다."}, "inheritable_tactic": {"name": "음한유수", "grade": "A", "type": "액티브", "trigger_rate": "50%", "target": "단일 적군", "effect_type": "무기 단일", "source": ["허공"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 중 무력이 가장 높은 장수에게 무기 피해(피해율 84%→168%)를 입힌다."}}, {"name": "유우", "faction": "한", "cost": 4, "aptitude": {"기병": "A", "방패병": "B", "궁병": "C", "창병": "B", "병기": "B"}, "stats": {"무력": {"base": 33.0, "growth": 0.84}, "지력": {"base": 70.0, "growth": 1.37}, "통솔": {"base": 55.0, "growth": 1.16}, "속도": {"base": 14.0, "growth": 0.57}, "정치": {"base": 78.0, "growth": 1.48}, "매력": {"base": 70.0, "growth": 1.0}}, "unique_tactic": {"name": "은후덕중", "grade": "A", "type": "돌격", "trigger_rate": "50%", "target": "단일 아군", "effect_type": "치료", "lv10_desc": "일반 공격 후, 랜덤 아군 장수를 치료한다(치료율 54%→108%, 지력의 영향을 받음)"}, "inheritable_tactic": {"name": "은후덕중", "grade": "A", "type": "돌격", "trigger_rate": "50%", "target": "단일 아군", "effect_type": "치료", "source": ["유우"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "일반 공격 후, 랜덤 아군 장수를 치료한다(치료율 54%→108%, 지력의 영향을 받음)"}}, {"name": "유대", "faction": "한", "cost": 4, "aptitude": {"기병": "A", "방패병": "C", "궁병": "C", "창병": "S", "병기": "B"}, "stats": {"무력": {"base": 65.0, "growth": 1.3}, "지력": {"base": 32.0, "growth": 0.83}, "통솔": {"base": 53.0, "growth": 1.13}, "속도": {"base": 37.0, "growth": 0.9}, "정치": {"base": 54.0, "growth": 1.14}, "매력": {"base": 35.0, "growth": 0.5}}, "unique_tactic": {"name": "수정출봉", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "lv10_desc": "자신의 일반 공격 피해가 15%→30% 증가한다. (무력 영향을 받음)"}, "inheritable_tactic": {"name": "수정출봉", "grade": "A", "type": "패시브", "trigger_rate": "100%", "target": "자신", "effect_type": "버프", "source": ["유대"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신의 일반 공격 피해가 15%→30% 증가한다. (무력 영향을 받음)"}}, {"name": "이만성", "faction": "위", "cost": 3, "aptitude": {"기병": "C", "방패병": "A", "궁병": "B", "창병": "B", "병기": "S"}, "stats": {"무력": {"base": 77.0, "growth": 1.36}, "지력": {"base": 79.0, "growth": 1.44}, "통솔": {"base": 78.0, "growth": 0.78}, "속도": {"base": 52.0, "growth": 0.78}, "정치": {"base": 74.0, "growth": 0.51}, "매력": {"base": 65.0, "growth": 0.46}}, "unique_tactic": {"name": "장자의 바람", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "아군 다수(3명)", "effect_type": "버프", "lv10_desc": "아군 전체의 무력, 지력 14→28 증가"}, "inheritable_tactic": {"name": "장자의 바람", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "아군 다수(3명)", "effect_type": "버프", "source": ["이만성"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "아군 전체의 무력, 지력 14→28 증가"}}, {"name": "장보", "faction": "군", "cost": 3, "aptitude": {"기병": "C", "방패병": "A", "궁병": "A", "창병": "C", "병기": "S"}, "stats": {"무력": {"base": 71.0, "growth": 0.26}, "지력": {"base": 81.0, "growth": 1.69}, "통솔": {"base": 83.0, "growth": 0.99}, "속도": {"base": 30.0, "growth": 0.38}, "정치": {"base": 76.0, "growth": 0.44}, "매력": {"base": 82.0, "growth": 0.43}}, "unique_tactic": {"name": "요술", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "lv10_desc": "1턴 준비 후 적군 전체에게 모래폭풍 상태 부여(피해율 36%→72%, 지력의 영향), 자신은 방어 1회를 획득, 2턴 지속"}, "inheritable_tactic": {"name": "요술", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "적군 다수(3명)", "effect_type": "책략 다수", "source": ["장보"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 전체에게 모래폭풍 상태 부여(피해율 36%→72%, 지력의 영향), 자신은 방어 1회를 획득, 2턴 지속"}}, {"name": "유장", "faction": "한", "cost": 3, "aptitude": {"기병": "C", "방패병": "B", "궁병": "C", "창병": "B", "병기": "C"}, "stats": {"무력": {"base": 5.0, "growth": 0.44}, "지력": {"base": 34.0, "growth": 0.86}, "통솔": {"base": 31.0, "growth": 0.81}, "속도": {"base": 16.0, "growth": 0.6}, "정치": {"base": 38.0, "growth": 0.91}, "매력": {"base": 55.0, "growth": 0.79}}, "unique_tactic": {"name": "폐경자안", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "적군 다수(2명)", "effect_type": "버프 감소", "lv10_desc": "전투 시작 후 4턴 동안 적군 다수 대상(2명)이 주는 피해 12.5%→25% 감소"}, "inheritable_tactic": {"name": "폐경자안", "grade": "A", "type": "지휘", "trigger_rate": "100%", "target": "적군 다수(2명)", "effect_type": "버프 감소", "source": ["유장"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "전투 시작 후 4턴 동안 적군 다수 대상(2명)이 주는 피해 12.5%→25% 감소"}}, {"name": "유표", "faction": "한", "cost": 3, "aptitude": {"기병": "B", "방패병": "B", "궁병": "A", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 31.0, "growth": 0.43}, "지력": {"base": 72.0, "growth": 1.01}, "통솔": {"base": 48.0, "growth": 0.73}, "속도": {"base": 37.0, "growth": 0.77}, "정치": {"base": 81.0, "growth": 0.95}, "매력": {"base": 83.0, "growth": 1.97}}, "unique_tactic": {"name": "시급한 사안", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 조련관으로 임명하면 조련 시간 5%→10% 감소"}, "inheritable_tactic": {"name": "휴전", "grade": "A", "type": "액티브", "trigger_rate": "40%", "target": "단일 적군", "effect_type": "책략 단일", "source": ["비의", "유표"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 아군 다수 대상(2명)의 책략 피해 12.5%→25% 증가, 1턴 지속. 이후 단일 적군 대상에게 책략 피해(피해율 105%→210%, 지력의 영향) 부여"}}]};
+
+    const grid = document.getElementById("cardGrid");
+    const searchInput = document.getElementById("searchInput");
+    const factionFilter = document.getElementById("factionFilter");
+    const costFilter = document.getElementById("costFilter");
+    const countBadge = document.getElementById("countBadge");
+
+    function renderAptitude(apt) {
+      const entries = Object.entries(apt || {});
+      if (!entries.length) return '<div class="apt-chip">병종 적성 정보 없음</div>';
+      return entries.map(([k, v]) =>
+        `<div class="apt-chip">${k} <strong class="${v}">${v}</strong></div>`
+      ).join("");
+    }
+
+    function renderStats(stats) {
+      const keys = ["무력", "지력", "통솔", "속도", "정치", "매력"];
+      const valid = keys.filter(k => stats && stats[k]);
+      if (!valid.length) return '<div class="stat-box"><span class="stat-label">스탯 정보 없음</span></div>';
+      return valid.map(k => {
+        const item = stats[k];
+        return `<div class="stat-box">
+          <span class="stat-label">${k}</span>
+          <span><span class="stat-val">${Number(item.base).toFixed(2)}</span><span class="stat-g">(+${Number(item.growth).toFixed(2)})</span></span>
+        </div>`;
+      }).join("");
+    }
+
+    function renderTactic(label, tac) {
+      if (!tac) {
+        return `<div class="tactic-box">
+          <div class="tactic-title"><span>${label}</span></div>
+          <div class="tactic-desc" style="color:var(--muted);">전승 전법 없음</div>
+        </div>`;
+      }
+      const srcText = tac.source && tac.source.length ? ` · 출처: ${tac.source.join(", ")}` : "";
+      return `<div class="tactic-box">
+        <div class="tactic-title">
+          <span>${label}: ${tac.name}</span>
+          <span>${tac.grade} · ${tac.type}</span>
+        </div>
+        <div class="tactic-meta">발동률 ${tac.trigger_rate} · 목표 ${tac.target} · ${tac.effect_type}${srcText}</div>
+        <div class="tactic-desc">${tac.lv10_desc}</div>
+      </div>`;
+    }
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const f = factionFilter.value;
+      const c = costFilter.value;
+
+      const filtered = DB.characters.filter(ch => {
+        if (f !== "ALL" && ch.faction !== f) return false;
+        if (c !== "ALL" && String(ch.cost || "") !== c) return false;
+        if (!q) return true;
+        const blob = [
+          ch.name,
+          ch.faction,
+          ch.unique_tactic && ch.unique_tactic.name,
+          ch.unique_tactic && ch.unique_tactic.lv10_desc,
+          ch.inheritable_tactic && ch.inheritable_tactic.name,
+          ch.inheritable_tactic && ch.inheritable_tactic.lv10_desc
+        ].filter(Boolean).join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      countBadge.textContent = `표시 ${filtered.length} / ${DB.characters.length}명`;
+
+      grid.innerHTML = filtered.map(ch => `
+        <article class="card">
+          <div class="card-top">
+            <div class="char-name">${ch.name}</div>
+            <div class="meta-tags">
+              <span class="tag f-${ch.faction}">${ch.faction}</span>
+              <span class="tag">${ch.cost ? `COST ${ch.cost}` : "내정/추가"}</span>
+            </div>
+          </div>
+          <div class="apt-row">${renderAptitude(ch.aptitude)}</div>
+          <div class="stats-grid">${renderStats(ch.stats)}</div>
+          ${renderTactic("고유", ch.unique_tactic)}
+          ${renderTactic("전승", ch.inheritable_tactic)}
+        </article>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", renderCards);
+    factionFilter.addEventListener("change", renderCards);
+    costFilter.addEventListener("change", renderCards);
+    renderCards();
+  </script>
+</body>
+</html>
