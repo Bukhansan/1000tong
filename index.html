@@ -1,220 +1,959 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>삼전웹앱 · 삼국지 전략판 장수 & 전법 DB</title>
+  <title>삼국지 전략판 S1 덱 추천기 (황금55서버 · 한염장명)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0d0f14;
-      --surface: #161a24;
-      --surface-2: #1e2433;
-      --border: #2b3244;
-      --gold: #e5b54b;
-      --gold-dim: rgba(229, 181, 75, 0.15);
-      --text: #f3f4f6;
-      --muted: #9aa4b8;
-      --wei: #5b8def;
-      --shu: #4ec98a;
-      --wu: #e06c75;
-      --han: #c084fc;
-      --gun: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      line-height: 1.5;
-      padding: 20px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #0f1115;
+      color: #e5e7eb;
     }
-    .container { max-width: 1280px; margin: 0 auto; }
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 22px;
-      background: linear-gradient(135deg, #171c28 0%, #12151e 100%);
-      border: 1px solid rgba(229, 181, 75, 0.35);
-      border-radius: 14px;
-      margin-bottom: 16px;
+    .gold-glow {
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
     }
-    .brand-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: -0.02em;
+    .tab-active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.04) 100%);
+      color: #f3d46b;
+      border-bottom: 2px solid #d4af37;
     }
-    .brand-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-    .badge-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: var(--gold-dim);
-      color: var(--gold);
-      border: 1px solid rgba(229, 181, 75, 0.35);
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 10px;
-      background: var(--surface);
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
+    ::-webkit-scrollbar-track {
+      background: #0f1115;
     }
-    @media (max-width: 720px) {
-      .controls { grid-template-columns: 1fr; }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3340;
+      border-radius: 9999px;
     }
-    input, select {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--gold); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(229, 181, 75, 0.55);
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .char-name { font-size: 1.15rem; font-weight: 800; }
-    .meta-tags { display: flex; gap: 6px; align-items: center; }
-    .tag {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .f-위 { color: var(--wei); border-color: rgba(91, 141, 239, 0.35); }
-    .f-촉 { color: var(--shu); border-color: rgba(78, 201, 138, 0.35); }
-    .f-오 { color: var(--wu); border-color: rgba(224, 108, 117, 0.35); }
-    .f-한 { color: var(--han); border-color: rgba(192, 132, 252, 0.35); }
-    .f-군 { color: var(--gun); border-color: rgba(245, 158, 11, 0.35); }
-    .apt-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .apt-chip {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-    .apt-chip strong.S { color: var(--gold); }
-    .apt-chip strong.A { color: #60a5fa; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      font-size: 0.8rem;
-    }
-    .stat-box {
-      background: var(--surface-2);
-      padding: 6px 8px;
-      border-radius: 7px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-    .stat-label { color: var(--muted); font-size: 0.72rem; }
-    .stat-val { font-weight: 700; }
-    .stat-g { color: var(--gold); font-size: 0.7rem; margin-left: 3px; }
-    .tactic-box {
-      background: rgba(13, 15, 20, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px;
-      font-size: 0.8rem;
-    }
-    .tactic-title {
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .tactic-meta { color: var(--muted); font-size: 0.72rem; margin-bottom: 4px; }
-    .tactic-desc { color: var(--text); font-size: 0.78rem; }
-    .footer {
-      margin-top: 22px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.78rem;
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <div class="brand-title">삼전웹앱 · 장수 &amp; 전법 데이터 허브</div>
-        <div class="brand-sub">단일 배포 파일 (index.html) · 다크 골드 UI · 검색 및 필터 지원</div>
+<body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
+
+  <!-- ==================== 상단 헤더 ==================== -->
+  <header class="sticky top-0 z-40 bg-[#0f1115]/95 backdrop-blur-md border-b border-gray-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d4af37] to-[#8a6d1c] flex items-center justify-center text-[#0f1115] font-extrabold text-lg shadow-lg shadow-[#d4af37]/20 shrink-0">
+            三
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
+              <span>삼국지 전략판 S1 덱 추천기</span>
+              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-gray-400">한염장명 · 한(漢) 진영 · 체험 장수 · 병종/덱 상성 지원</p>
+          </div>
+        </div>
+        <button onclick="requestResetAll()" class="md:hidden px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition shrink-0">
+          초기화
+        </button>
       </div>
-      <div class="badge-group">
-        <span class="pill" id="countBadge">수륵 58명</span>
-        <span class="pill">v3-singlefile</span>
+
+      <!-- 요약 배지 및 PC 초기화 버튼 -->
+      <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
+          <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
+            보유 장수 <strong id="header-general-count" class="text-[#d4af37] ml-1">0</strong>명
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300">
+            체험 <strong id="header-trial-count" class="text-amber-400 ml-1">0</strong>명
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
+            보유 전법 <strong id="header-tactic-count" class="text-[#d4af37] ml-1">0</strong>개
+          </span>
+        </div>
+        <button onclick="requestResetAll()" class="hidden md:inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition">
+          전체 초기화
+        </button>
       </div>
     </div>
 
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="장수명, 고유/전승 전법명, 효과 키워드로 검색..." />
-      <select id="factionFilter">
-        <option value="ALL">전체 진영</option>
-        <option value="위">위나라 (위)</option>
-        <option value="촉">촉나라 (촉)</option>
-        <option value="오">오나라 (오)</option>
-        <option value="한">한 (漢)</option>
-        <option value="군">군웅 (군)</option>
-      </select>
-      <select id="costFilter">
-        <option value="ALL">전체 코스트</option>
-        <option value="6">코스트 6</option>
-        <option value="5">코스트 5</option>
-        <option value="4">코스트 4</option>
-        <option value="3">코스트 3</option>
-      </select>
+    <!-- 한(漢) 진영 & 병종 상성 요약 바 -->
+    <div class="bg-gradient-to-r from-amber-500/15 via-[#181c24] to-amber-500/15 border-t border-amber-500/25">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-1.5 flex-wrap text-amber-200 font-semibold">
+          <span>⚔️ 병종 상성:</span>
+          <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">기병</span>
+          <span class="text-amber-400">&gt;</span>
+          <span class="px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">방패병</span>
+          <span class="text-amber-400">&gt;</span>
+          <span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">궁병</span>
+          <span class="text-amber-400">&gt;</span>
+          <span class="px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/30">창병</span>
+          <span class="text-amber-400">&gt;</span>
+          <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">기병</span>
+          <span class="text-gray-400 font-normal ml-1">(병기는 모든 전투 병종에 불리)</span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] text-amber-300/80">👑 한(漢) 왕실 & 체험 장수 적용</span>
+      </div>
     </div>
 
-    <div class="grid" id="cardGrid"></div>
+    <!-- 4개 메인 탭 네비게이션 -->
+    <nav class="max-w-7xl mx-auto px-2 sm:px-6 border-t border-gray-800/80">
+      <div class="grid grid-cols-4 gap-1 text-center">
+        <button id="tab-btn-generals" onclick="switchTab('generals')" class="tab-active py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold rounded-t-lg transition flex items-center justify-center gap-1">
+          <span>장수 & 체험</span>
+        </button>
+        <button id="tab-btn-tactics" onclick="switchTab('tactics')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
+          <span>보유 전법</span>
+        </button>
+        <button id="tab-btn-decks" onclick="switchTab('decks')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1.5">
+          <span>추천 덱</span>
+          <span id="ready-deck-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#d4af37] text-[#0f1115]">0</span>
+        </button>
+        <button id="tab-btn-db" onclick="switchTab('db')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
+          <span class="truncate">DB·한(漢) 관리</span>
+        </button>
+      </div>
+    </nav>
+  </header>
 
-    <div class="footer">
-      단일 HTML 배포 파일 · 별도 JSON 파일 없이 바로 index.html로 올려서 사용 가능
+  <!-- ==================== 메인 컨텐츠 영역 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ==================== 탭 1: 보유 장수 & 체험 장수 선택 ==================== -->
+    <section id="tab-generals" class="space-y-4">
+      <!-- ⭐ 체험 장수 선택 전용 섹션 -->
+      <div class="bg-gradient-to-br from-[#1c1a14] via-[#181c24] to-[#1f1618] border border-amber-500/40 rounded-xl p-3.5 sm:p-4 space-y-3 shadow-lg shadow-amber-500/5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-1.5">
+              <span>⭐ 체험 장수 선택 (하씨 / 체험 장수)</span>
+            </h2>
+            <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
+              체크한 체험 장수는 보유 장수 풀에 자동 합산되며, [추천 덱]에서 <span class="text-amber-300 font-semibold">[체험]</span> 뱃지로 구분됩니다.
+            </p>
+          </div>
+          <form onsubmit="addCustomTrialCandidate(event)" class="flex items-center gap-1.5">
+            <input id="quick-trial-input" type="text" placeholder="기타 체험 장수명 추가..." class="w-40 sm:w-44 bg-[#0f1115] border border-amber-500/30 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none" />
+            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition shrink-0">
+              + 추가
+            </button>
+          </form>
+        </div>
+        <div id="trial-generals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
+      </div>
+
+      <!-- 장수 필터 박스 -->
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="search-general" type="text" oninput="renderGenerals()" placeholder="장수명 또는 고유/전승 전법 검색..." class="flex-1 bg-[#0f1115] border border-gray-700 focus:border-[#d4af37] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition" />
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-2 rounded-lg border border-gray-700 hover:border-gray-600 shrink-0">
+            <input id="filter-owned-generals" type="checkbox" onchange="renderGenerals()" class="accent-[#d4af37] w-4 h-4 rounded" />
+            <span>보유/체험만 보기</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setGeneralFaction('전체')" data-gfaction="전체" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#d4af37] text-[#0f1115] transition">전체</button>
+            <button onclick="setGeneralFaction('위')" data-gfaction="위" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-blue-400 border border-blue-500/40 hover:bg-blue-500/10 transition">위</button>
+            <button onclick="setGeneralFaction('촉')" data-gfaction="촉" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-green-400 border border-green-500/40 hover:bg-green-500/10 transition">촉</button>
+            <button onclick="setGeneralFaction('오')" data-gfaction="오" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-red-400 border border-red-500/40 hover:bg-red-500/10 transition">오</button>
+            <button onclick="setGeneralFaction('군')" data-gfaction="군" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-purple-400 border border-purple-500/40 hover:bg-purple-500/10 transition">군</button>
+            <button onclick="setGeneralFaction('한')" data-gfaction="한" class="gfaction-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500/20 to-red-500/20 text-amber-300 border border-amber-500/50 hover:from-amber-500/30 hover:to-red-500/30 transition">한(漢)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setGeneralRarity('전체')" data-grarity="전체" class="grarity-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40 transition">전등급</button>
+            <button onclick="setGeneralRarity(5)" data-grarity="5" class="grarity-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-gray-400 border border-gray-700 hover:text-gray-200 transition">5성</button>
+            <button onclick="setGeneralRarity(4)" data-grarity="4" class="grarity-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-gray-400 border border-gray-700 hover:text-gray-200 transition">4성</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 장수 카드 그리드 -->
+      <div id="generals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== 탭 2: 보유 전법 선택 ==================== -->
+    <section id="tab-tactics" class="hidden space-y-4">
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="search-tactic" type="text" oninput="renderTactics()" placeholder="전법명 또는 전승 장수 검색..." class="flex-1 bg-[#0f1115] border border-gray-700 focus:border-[#d4af37] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition" />
+          <button onclick="requestAutoCheckTactics()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition shrink-0">
+            ✨ 보유 장수 전승 전법 자동 체크
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setTacticRank('전체')" data-trank="전체" class="trank-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#d4af37] text-[#0f1115] transition">전체</button>
+            <button onclick="setTacticRank('S')" data-trank="S" class="trank-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-[#f3d46b] border border-[#d4af37]/40 hover:bg-[#d4af37]/10 transition">S급</button>
+            <button onclick="setTacticRank('A')" data-trank="A" class="trank-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-purple-400 border border-purple-500/40 hover:bg-purple-500/10 transition">A급</button>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-1.5 rounded-lg border border-gray-700">
+            <input id="filter-owned-tactics" type="checkbox" onchange="renderTactics()" class="accent-[#d4af37] w-4 h-4 rounded" />
+            <span>보유 전법만 보기</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="tactics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3"></div>
+    </section>
+
+    <!-- ==================== 탭 3: 추천 덱 결과 ==================== -->
+    <section id="tab-decks" class="hidden space-y-4">
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-medium text-[#f3d46b] bg-[#0f1115] px-3 py-2 rounded-lg border border-[#d4af37]/40 hover:border-[#d4af37]">
+              <input id="filter-ready-decks" type="checkbox" onchange="renderDecks()" class="accent-[#d4af37] w-4 h-4 rounded" />
+              <span>장수 100% 보유 덱만 보기</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm font-medium text-amber-300 bg-amber-500/10 px-3 py-2 rounded-lg border border-amber-500/40 hover:border-amber-400">
+              <input id="filter-han-trial-decks" type="checkbox" onchange="renderDecks()" class="accent-amber-400 w-4 h-4 rounded" />
+              <span>한(漢) · 체험 장수 덱만 보기</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-deck-troop" onchange="renderDecks()" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-200 outline-none focus:border-[#d4af37]">
+              <option value="전체">병종: 전체</option>
+              <option value="기병">기병</option>
+              <option value="방패병">방패병</option>
+              <option value="궁병">궁병</option>
+              <option value="창병">창병</option>
+            </select>
+
+            <select id="filter-deck-faction" onchange="renderDecks()" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-gray-200 outline-none focus:border-[#d4af37]">
+              <option value="전체">진영: 전체</option>
+              <option value="촉">촉</option>
+              <option value="위">위</option>
+              <option value="오">오</option>
+              <option value="군">군</option>
+              <option value="한">한(漢)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="decks-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== 탭 4: DB·한(漢) 관리 ==================== -->
+    <section id="tab-db" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <form onsubmit="addCustomGeneral(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 장수 추가 (한(漢) 진영 / 신규 장수)</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="cg-name" type="text" required placeholder="장수명 (예: 황보숭(한))" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+            <select id="cg-faction" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+              <option value="한">한(漢)</option>
+              <option value="위">위</option>
+              <option value="촉">촉</option>
+              <option value="오">오</option>
+              <option value="군">군</option>
+            </select>
+            <select id="cg-rarity" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+              <option value="5">5성</option>
+              <option value="4">4성</option>
+            </select>
+            <input id="cg-inherit" type="text" placeholder="전승 전법명 (선택)" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">장수 DB에 추가</button>
+        </form>
+
+        <form onsubmit="addCustomTactic(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 전법 추가 (신규 / 한(漢) 전승 전법)</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="ct-name" type="text" required placeholder="전법명" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+            <select id="ct-rank" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+              <option value="S">S급</option>
+              <option value="A">A급</option>
+            </select>
+            <input id="ct-type" type="text" placeholder="유형 (예: 액티브/패시브)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+            <input id="ct-sources" type="text" placeholder="전승 장수 (쉼표 구분, 예: SP조조, 하씨)" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">전법 DB에 추가</button>
+        </form>
+      </div>
+
+      <form onsubmit="addCustomDeck(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+        <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 커스텀 추천 덱 추가 (유리 / 피해야 하는 덱 포함)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <input id="cd-name" type="text" required placeholder="덱 이름 (예: 한(漢) SP노식 창병)" class="sm:col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <select id="cd-faction" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+            <option value="한">한(漢)</option>
+            <option value="촉">촉</option>
+            <option value="위">위</option>
+            <option value="오">오</option>
+            <option value="군">군</option>
+          </select>
+          <select id="cd-troop" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+            <option value="기병">기병</option>
+            <option value="방패병">방패병</option>
+            <option value="궁병">궁병</option>
+            <option value="창병">창병</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="cd-m1" type="text" required placeholder="주장 (예: SP노식)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m1-t1" type="text" placeholder="주장 전법1 (쉼표=대체)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m1-t2" type="text" placeholder="주장 전법2 (쉼표=대체)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+
+          <input id="cd-m2" type="text" placeholder="부장1 (선택)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m2-t1" type="text" placeholder="부장1 전법1" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m2-t2" type="text" placeholder="부장1 전법2" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+
+          <input id="cd-m3" type="text" placeholder="부장2 (선택)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m3-t1" type="text" placeholder="부장2 전법1" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+          <input id="cd-m3-t2" type="text" placeholder="부장2 전법2" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="cd-strong" type="text" placeholder="🟢 이길 수 있는 덱 (유리 상성 입력)" class="bg-[#0f1115] border border-emerald-500/40 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-emerald-400" />
+          <input id="cd-weak" type="text" placeholder="🔴 피해야 하는 덱 (카운터 상성 입력)" class="bg-[#0f1115] border border-rose-500/40 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-rose-400" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="cd-tier" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none">
+            <option value="0티어">0티어</option>
+            <option value="0.5티어">0.5티어</option>
+            <option value="1티어" selected>1티어</option>
+            <option value="1.5티어">1.5티어</option>
+            <option value="개척">개척</option>
+          </select>
+          <input id="cd-note" type="text" placeholder="운용 팁 / 메모 (선택)" class="sm:col-span-3 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">추천 덱 DB에 추가</button>
+      </form>
+
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">💾 데이터 백업 / 맹원 공유 (JSON)</h3>
+            <p class="text-xs text-gray-400">보유 장수·체험·전법 및 추가한 한(漢) 커스텀 DB를 JSON으로 복사하거나 불러옵니다.</p>
+          </div>
+          <div id="custom-db-summary" class="text-xs text-[#f3d46b] font-semibold"></div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportJsonData()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500/30 transition">📋 JSON 복사하기</button>
+          <button onclick="toggleImportBox()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">📥 JSON 불러오기</button>
+        </div>
+        <div id="import-box" class="hidden space-y-2 pt-2">
+          <textarea id="import-json-text" rows="4" placeholder="복사한 JSON 텍스트를 여기에 붙여넣으세요..." class="w-full bg-[#0f1115] border border-gray-700 rounded-lg p-3 text-xs text-gray-200 font-mono outline-none focus:border-[#d4af37]"></textarea>
+          <button onclick="applyImportJson()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">적용하기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#181c24] border border-gray-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="modal-title" class="text-base font-bold text-white">확인</h3>
+      <p id="modal-message" class="text-sm text-gray-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition">취소</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">확인</button>
+      </div>
     </div>
   </div>
 
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#181c24] border border-[#d4af37]/60 text-[#f3d46b] text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
   <script>
-    const DB = {"meta": {"app_name": "삼전웹앱 (삼국지 전략판 장수·전법 DB)", "version": "2026.12.03-v3-singlefile", "deploy_file": "index.html", "total_unique_characters": 58, "ui_theme": {"mode": "dark-gold", "background": "#0d0f14", "surface": "#161a24", "surface_alt": "#1e2433", "accent_gold": "#e5b54b", "border": "#2b3244"}}, "characters": [{"name": "보연사", "faction": "오", "cost": null, "aptitude": {}, "stats": {}, "unique_tactic": {"name": "세심한 보필", "grade": "A", "type": "내정", "trigger_rate": "100%", "target": "자신", "effect_type": "내정", "lv10_desc": "장수를 단조관으로 임명하면 단조 소모 2%→4% 감소"}, "inheritable_tactic": {"name": "불의의 습격", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "적군 다수(2명)", "effect_type": "제어", "source": ["보연사"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "1턴 준비 후 적군 다수 대상(2명)에게 랜덤으로 허망 또는 무장 해제 부여, 1~2턴 지속(30%의 확률로 2턴 지속)(발동률 20%→35%)"}}, {"name": "호거아", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "C", "궁병": "B", "창병": "S", "병기": "C"}, "stats": {"무력": {"base": 82.0, "growth": 1.81}, "지력": {"base": 41.0, "growth": 0.61}, "통솔": {"base": 70.0, "growth": 1.13}, "속도": {"base": 67.0, "growth": 2.09}, "정치": {"base": 2.0, "growth": 0.01}, "매력": {"base": 30.0, "growth": 0.43}}, "unique_tactic": {"name": "용맹한 행군", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "제어", "lv10_desc": "적군 단일 대상에게 1턴 동안 무장 해제 상태 부여 및 자신이 2턴 동안 필중 상태 획득, 목표가 이미 무장 해제 상태 시 무기 피해(피해율 156%, 속도의 영향) 부여(발동률 25%→45%)"}, "inheritable_tactic": {"name": "용맹한 행군", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "제어", "source": ["호거아"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "적군 단일 대상에게 1턴 동안 무장 해제 상태 부여 및 자신이 2턴 동안 필중 상태 획득, 목표가 이미 무장 해제 상태 시 무기 피해(피해율 156%, 속도의 영향) 부여(발동률 25%→45%)"}}, {"name": "봉기", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "S", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 21.0, "growth": 0.36}, "지력": {"base": 84.0, "growth": 2.06}, "통솔": {"base": 43.0, "growth": 1.16}, "속도": {"base": 34.0, "growth": 0.61}, "정치": {"base": 70.0, "growth": 1.05}, "매력": {"base": 39.0, "growth": 0.48}}, "unique_tactic": {"name": "복배수적", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "단일 적군", "effect_type": "책략 단일", "lv10_desc": "자신 및 적군 중 지력이 가장 높은 장수가 단일 적군 대상에게 책략 피해(피해율 59%→118%, 지력의 영향) 부여"}, "inheritable_tactic": null}, {"name": "기령", "faction": "군", "cost": 6, "aptitude": {"기병": "S", "방패병": "A", "궁병": "B", "창병": "C", "병기": "C"}, "stats": {"무력": {"base": 83.0, "growth": 1.87}, "지력": {"base": 51.0, "growth": 0.66}, "통솔": {"base": 78.0, "growth": 1.99}, "속도": {"base": 43.0, "growth": 0.32}, "정치": {"base": 48.0, "growth": 0.4}, "매력": {"base": 55.0, "growth": 0.47}}, "unique_tactic": {"name": "위풍당당", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "적군 다수(1~2명)", "effect_type": "제어", "lv10_desc": "적군 단일 대상에게 도발 또는 무장 해제 상태 부여, 2턴 지속, 37.5%→75%의 확률로 추가 시전 1회(발동률 30%→45%)"}, "inheritable_tactic": {"name": "강공", "grade": "A", "type": "액티브", "trigger_rate": "45%", "target": "자신", "effect_type": "버프", "source": ["간옹", "기령"], "condition": "4성 장수, 하나당 진도 10% 증가", "lv10_desc": "자신에게 연격 상태 부여, 1턴 지속(발동률 25%→45%)"}}, {"name": "장수", "faction": "군", "cost": 6, "aptitude": {"기병": "B", "방패병": "B", "궁병": "C", "창병": "S", "병기": "B"}, "stats": {"무력": {"base": 73.0, "growth": 1.76}, "지력": {"base": 64.0, "growth": 1.11}, "통솔": {"base": 80.0, "growth": 1.03}, "속도": {"base": 74.0, "growth": 1.24}, "정치": {"base": 45.0, "growth": 0.44}, "매력": {"base": 59.0, "growth": 0.38}}, "unique_tactic": {"name": "세찬 동향", "grade": "A", "type": "액티브", "trigger_rate": "35%", "target": "단일 적군", "effect_
+    const TROOP_COUNTER_MAP = {
+      '기병': { strongAgainst: '방패병', weakAgainst: '창병', color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+      '방패병': { strongAgainst: '궁병', weakAgainst: '기병', color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40' },
+      '궁병': { strongAgainst: '창병', weakAgainst: '방패병', color: 'bg-red-500/20 text-red-300 border-red-500/40' },
+      '창병': { strongAgainst: '기병', weakAgainst: '궁병', color: 'bg-green-500/20 text-green-300 border-green-500/40' },
+    };
+
+    const BASE_GENERALS = [
+      ...['제갈량', '조운', '유비', '관우', '장비', '마초', '황충', '서서', '법정', '진도', '왕평', '황월영'].map(name => ({ name, faction: '촉', rarity: 5 })),
+      { name: '위연', faction: '촉', rarity: 5, inherit: '인게임 확인 필요', note: '체험 장수 후보' },
+      { name: 'SP제갈량', faction: '촉', rarity: 5, inherit: '인게임 확인 필요', uniqueTactic: '금낭묘계', note: '체험 장수 후보' },
+      ...['마량', '유봉'].map(name => ({ name, faction: '촉', rarity: 4 })),
+      ...['조조', '하후돈', '정욱', '서황', '전위', '조인', '악진', '곽가', '방덕', '하후연', '허저', '조비', '등애', '종회', '순욱', '조식', '조진'].map(name => ({ name, faction: '위', rarity: 5 })),
+      ...['왕랑', '견희', '장패', '심배'].map(name => ({ name, faction: '위', rarity: 4 })),
+      ...['손권', '주유', '육손', '여몽', '감녕', '태사자', '정보', '황개', '손책', '손견', '대교', '소교'].map(name => ({ name, faction: '오', rarity: 5 })),
+      ...['장흠'].map(name => ({ name, faction: '오', rarity: 4 })),
+      ...['여포', '동탁', '초선', '화타', '좌자', '우길', '장각', '원소', '공손찬', '고순', '올돌골', '채문희', '이유', '문추', '안량', '여령기', '축융', '전풍'].map(name => ({ name, faction: '군', rarity: 5 })),
+      ...['주준', '장임', '황보숭', '장연', '이각', '관해'].map(name => ({ name, faction: '군', rarity: 4 })),
+      ...['SP조조', '하씨', 'SP노식', '유대', '포신'].map(name => ({ name, faction: '한', rarity: 5, inherit: '인게임 확인 필요', hanVerified: true })),
+    ];
+
+    const CATALOGED_OVERRIDE = [
+      {"name": "보연사", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "세심한 보필", "inherit": "불의의 습격"},
+      {"name": "호거아", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용맹한 행군", "inherit": "용맹한 행군"},
+      {"name": "봉기", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "복배수적", "inherit": "-"},
+      {"name": "기령", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "위풍당당", "inherit": "강공"},
+      {"name": "장수", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "세찬 동향", "inherit": "세찬 동향"},
+      {"name": "주준", "faction": "한", "rarity": 5, "cost": 6, "role_icon": "🛡️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "황건적 평정", "inherit": "성동격서"},
+      {"name": "문빙", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "날렵한 칼날", "inherit": "날렵한 칼날"},
+      {"name": "조창", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "좌절의 습격", "inherit": "좌절의 습격"},
+      {"name": "조홍", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "전투의 귀재", "inherit": "전투의 귀재"},
+      {"name": "종요", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "빛나는 쇠조각", "inherit": "겁쟁이"},
+      {"name": "조진", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "무차별 도륙", "inherit": "무차별 도륙"},
+      {"name": "주창", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "굳센 의지", "inherit": "굳센 의지"},
+      {"name": "유봉", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "진퇴양난", "inherit": "진퇴양난"},
+      {"name": "관평", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "분투", "inherit": "분투"},
+      {"name": "비의", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "선견지명", "inherit": "휴전"},
+      {"name": "간옹", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "묘서명석", "inherit": "강공"},
+      {"name": "마속", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "뛰어난 기량", "inherit": "뛰어난 기량"},
+      {"name": "요화", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "거짓 항복", "inherit": "거짓 항복"},
+      {"name": "동습", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "자가 치유", "inherit": "자가 치유"},
+      {"name": "장흠", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "불벼락", "inherit": "불벼락"},
+      {"name": "정봉", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "백병전", "inherit": "백병전"},
+      {"name": "고옹", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "절처봉생", "inherit": "절처봉생"},
+      {"name": "여범", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "명찰추호", "inherit": "백동성강"},
+      {"name": "반장", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "사명 완수", "inherit": "사명 완수"},
+      {"name": "곽사", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "가혹한 세금", "inherit": "가혹한 세금"},
+      {"name": "장로", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "조련의 장인", "inherit": "조련의 장인"},
+      {"name": "한수", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "숨겨진 계책", "inherit": "숨겨진 계책"},
+      {"name": "장연", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용감한 제비", "inherit": "용감한 제비"},
+      {"name": "장만성", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "신상사", "inherit": "신상사"},
+      {"name": "이각", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "출병 약탈", "inherit": "출병 약탈"},
+      {"name": "심배", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고성 사수", "inherit": "고성 사수"},
+      {"name": "장량", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "일격섬멸", "inherit": "일격섬멸"},
+      {"name": "마철", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고지식", "inherit": "추방"},
+      {"name": "장윤", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "정군안민", "inherit": "정군안민"},
+      {"name": "순우경", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "오소유한", "inherit": "오소유한"},
+      {"name": "포신", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🪭", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "식주선지", "inherit": "식주선지"},
+      {"name": "공융", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "겸양", "inherit": "겸양"},
+      {"name": "황보숭", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🛡️", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "침착한 대응", "inherit": "침착한 대응"},
+      {"name": "장임", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "낙봉", "inherit": "낙봉"},
+      {"name": "노식", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "풍성한 오곡", "inherit": "풍성한 오곡"},
+      {"name": "진림", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "주렁주렁 열매", "inherit": "낙뢰"},
+      {"name": "왕랑", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "격렬한 설전", "inherit": "격렬한 설전"},
+      {"name": "장패", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "약점 간파", "inherit": "약점 간파"},
+      {"name": "곽회", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "🛡️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "대항의 장벽", "inherit": "대항의 장벽"},
+      {"name": "마량", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "백미", "inherit": "백미"},
+      {"name": "사마가", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용맹한 사수", "inherit": "용맹한 사수"},
+      {"name": "이엄", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고아한 정취", "inherit": "정화"},
+      {"name": "제갈근", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "군대 양성", "inherit": "군대 양성"},
+      {"name": "서성", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "의성", "inherit": "백동성강"},
+      {"name": "곽도", "faction": "군", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "진언", "inherit": "진언"},
+      {"name": "관해", "faction": "군", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "무모", "inherit": "무모"},
+      {"name": "허공", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "음한유수", "inherit": "음한유수"},
+      {"name": "유우", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "은후덕중", "inherit": "은후덕중"},
+      {"name": "유대", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "수정출봉", "inherit": "수정출봉"},
+      {"name": "이만성", "faction": "위", "rarity": 4, "cost": 3, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "장자의 바람", "inherit": "장자의 바람"},
+      {"name": "장보", "faction": "군", "rarity": 4, "cost": 3, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "요술", "inherit": "요술"},
+      {"name": "유장", "faction": "한", "rarity": 4, "cost": 3, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "폐경자안", "inherit": "폐경자안"},
+      {"name": "유표", "faction": "한", "rarity": 4, "cost": 3, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "시급한 사안", "inherit": "휴전"}
+    ];
+
+    const BASE_TRIAL_CANDIDATES = ['하씨', 'SP노식', 'SP조조', '조조', '위연', 'SP제갈량'];
+
+    const BASE_TACTICS = [
+      { name: '혼비백산', rank: 'S', type: '액티브', sources: ['채문희', '소교'] },
+      { name: '배수진', rank: 'S', type: '액티브', sources: ['유비', '손견'] },
+      { name: '관우의 상처', rank: 'S', type: '액티브', sources: ['화타'] },
+      { name: '잠피기봉', rank: 'S', type: '지휘', sources: ['서서', '방덕'] },
+      { name: '팔문금쇄진', rank: 'S', type: '진법', sources: ['조인'] },
+      { name: '기세등등', rank: 'S', type: '지휘', sources: ['장비', '여몽'] },
+      { name: '봉시진', rank: 'S', type: '진법', sources: ['주태', '악진', '원소'] },
+      { name: '함진영', rank: 'S', type: '병종', sources: ['고순'] },
+      { name: '등갑병', rank: 'S', type: '병종', sources: ['올돌골'] },
+      { name: '백마의종', rank: 'S', type: '병종', sources: ['공손찬'] },
+      { name: '백이병', rank: 'S', type: '병종', sources: ['진도'] },
+      { name: '무당비군', rank: 'S', type: '병종', sources: ['왕평'] },
+      { name: '적진함락', rank: 'S', type: '액티브', sources: ['장비', '문추'] },
+      { name: '일망타진', rank: 'S', type: '액티브', sources: ['관우'] },
+      { name: '천하무적', rank: 'S', type: '액티브', sources: ['여포'] },
+      { name: '일제사격', rank: 'S', type: '액티브', sources: ['황충'] },
+      { name: '좌우개궁', rank: 'S', type: '돌격', sources: ['태사자'] },
+      { name: '약점간파', rank: 'S', type: '돌격', sources: ['하후연'] },
+      { name: '극악무도', rank: 'S', type: '돌격', sources: ['안량'] },
+      { name: '사면초가', rank: 'S', type: '액티브', sources: ['이유', '순욱'] },
+      { name: '의심암귀', rank: 'S', type: '액티브', sources: ['우길', '좌자'] },
+      { name: '삼별삼일', rank: 'S', type: '지휘', sources: ['여몽'] },
+      { name: '풍조화세', rank: 'S', type: '액티브', sources: ['주유'] },
+      { name: '치열한 화공', rank: 'S', type: '액티브', sources: ['육손'] },
+      { name: '절대반격', rank: 'S', type: '패시브', sources: ['하후돈'] },
+      { name: '침착한 대응', rank: 'S', type: '지휘', sources: ['곽가', '법정'] },
+      { name: '고성사수', rank: 'S', type: '액티브', sources: ['조비', '정보'] },
+      { name: '격렬한 설전', rank: 'S', type: '액티브', sources: ['제갈량'] },
+      { name: '적군제압', rank: 'S', type: '돌격', sources: ['마초'] },
+      { name: '병봉', rank: 'S', type: '돌격', sources: ['장연', '조조'] },
+      { name: '낙봉', rank: 'A', type: '액티브', sources: ['장임'] },
+      { name: '백미', rank: 'A', type: '패시브', sources: ['마량'] },
+      { name: '무모', rank: 'A', type: '액티브', sources: ['유봉', '관해'] },
+      { name: '유혹', rank: 'A', type: '액티브', sources: ['견희'] },
+      { name: '수이필고', rank: 'A', type: '액티브', sources: ['심배'] },
+      { name: '피할 수 없는 공격', rank: 'A', type: '액티브', sources: ['장흠'] },
+      { name: '후발제인', rank: 'A', type: '패시브', sources: ['황보숭'] },
+      { name: '천리구원', rank: 'A', type: '액티브', sources: ['왕랑'] },
+      { name: '정예병', rank: 'A', type: '액티브', sources: ['관해'] },
+      { name: '강공', rank: 'A', type: '패시브', sources: ['기령', '이각', '간옹'] },
+      { name: '불의의 습격', rank: 'A', type: '액티브', sources: ['보연사'] },
+      { name: '용맹한 행군', rank: 'A', type: '액티브', sources: ['호거아'] },
+      { name: '세찬 동향', rank: 'A', type: '액티브', sources: ['장수'] },
+      { name: '성동격서', rank: 'A', type: '액티브', sources: ['주준'] },
+      { name: '날렵한 칼날', rank: 'A', type: '돌격', sources: ['문빙'] },
+      { name: '좌절의 습격', rank: 'A', type: '액티브', sources: ['조창'] },
+      { name: '전투의 귀재', rank: 'A', type: '액티브', sources: ['조홍'] },
+      { name: '겁쟁이', rank: 'A', type: '액티브', sources: ['종요', '봉기'] },
+      { name: '무차별 도륙', rank: 'A', type: '액티브', sources: ['조진'] },
+      { name: '굳센 의지', rank: 'A', type: '패시브', sources: ['주창'] },
+      { name: '진퇴양난', rank: 'A', type: '지휘', sources: ['유봉'] },
+      { name: '분투', rank: 'A', type: '패시브', sources: ['관평'] },
+      { name: '휴전', rank: 'A', type: '액티브', sources: ['비의', '유표'] },
+      { name: '뛰어난 기량', rank: 'A', type: '액티브', sources: ['마속'] },
+      { name: '거짓 항복', rank: 'A', type: '지휘', sources: ['요화'] },
+      { name: '자가 치유', rank: 'A', type: '패시브', sources: ['동습'] },
+      { name: '불벼락', rank: 'A', type: '액티브', sources: ['장흠'] },
+      { name: '백병전', rank: 'A', type: '액티브', sources: ['정봉'] },
+      { name: '절처봉생', rank: 'A', type: '내정', sources: ['고옹'] },
+      { name: '백동성강', rank: 'A', type: '패시브', sources: ['서성', '여범'] },
+      { name: '사명 완수', rank: 'A', type: '액티브', sources: ['반장'] },
+      { name: '가혹한 세금', rank: 'A', type: '액티브', sources: ['곽사'] },
+      { name: '조련의 장인', rank: 'A', type: '내정', sources: ['장로'] },
+      { name: '숨겨진 계책', rank: 'A', type: '돌격', sources: ['한수'] },
+      { name: '용감한 제비', rank: 'A', type: '액티브', sources: ['장연'] },
+      { name: '신상사', rank: 'A', type: '액티브', sources: ['장만성'] },
+      { name: '출병 약탈', rank: 'A', type: '액티브', sources: ['이각'] },
+      { name: '고성 사수', rank: 'A', type: '액티브', sources: ['심배'] },
+      { name: '일격섬멸', rank: 'A', type: '액티브', sources: ['장량'] },
+      { name: '추방', rank: 'A', type: '액티브', sources: ['마철'] },
+      { name: '정군안민', rank: 'A', type: '지휘', sources: ['장윤'] },
+      { name: '오소유한', rank: 'A', type: '액티브', sources: ['순우경'] },
+      { name: '식주선지', rank: 'A', type: '액티브', sources: ['포신'] },
+      { name: '겸양', rank: 'A', type: '액티브', sources: ['공융'] },
+      { name: '낙뢰', rank: 'A', type: '액티브', sources: ['진림'] },
+      { name: '대항의 장벽', rank: 'A', type: '지휘', sources: ['곽회'] },
+      { name: '용맹한 사수', rank: 'A', type: '돌격', sources: ['사마가'] },
+      { name: '정화', rank: 'A', type: '액티브', sources: ['이엄'] },
+      { name: '군대 양성', rank: 'A', type: '내정', sources: ['제갈근'] },
+      { name: '진언', rank: 'A', type: '액티브', sources: ['곽도'] },
+      { name: '음한유수', rank: 'A', type: '액티브', sources: ['허공'] },
+      { name: '은후덕중', rank: 'A', type: '돌격', sources: ['유우'] },
+      { name: '수정출봉', rank: 'A', type: '패시브', sources: ['유대'] },
+      { name: '장자의 바람', rank: 'A', type: '지휘', sources: ['이만성'] },
+      { name: '요술', rank: 'A', type: '액티브', sources: ['장보'] },
+      { name: '폐경자안', rank: 'A', type: '지휘', sources: ['유장'] },
+    ];
+
+    const BASE_DECKS = [
+      {
+        id: 'base-1',
+        name: '제조유 (촉창)',
+        faction: '촉',
+        troop: '창병',
+        tier: '0티어',
+        members: [
+          { general: '제갈량', slots: [['혼비백산'], ['의심암귀', '사면초가']] },
+          { general: '조운', slots: [['적진함락'], ['일망타진', '낙봉']] },
+          { general: '유비', slots: [['백이병', '팔문금쇄진'], ['관우의 상처', '잠피기봉']] },
+        ],
+        strongAgainstDecks: '위기병·조하정 등 기병 덱, 액티브 전법 비중이 높은 덱',
+        weakAgainstDecks: '감태정·오도독 등 궁병 덱, 도원방패',
+        note: '시즌 1 최고 범용성 창병 덱. 제갈량의 신기묘산으로 액티브 덱을 강하게 억제.',
+      },
+      {
+        id: 'base-2',
+        name: '감태정 (오궁)',
+        faction: '오',
+        troop: '궁병',
+        tier: '0티어',
+        members: [
+          { general: '감녕', slots: [['피할 수 없는 공격', '일제사격'], ['낙봉', '천하무적']] },
+          { general: '태사자', slots: [['좌우개궁'], ['약점간파', '극악무도']] },
+          { general: '정보', slots: [['백마의종'], ['격렬한 설전', '고성사수']] },
+        ],
+        strongAgainstDecks: '제조유·촉창 등 창병 덱, 제어가 약한 덱',
+        weakAgainstDecks: '기세등등 장착 위방패·도원방패, 등갑병 기반 방패 덱',
+        note: '가성비와 폭발력이 뛰어난 S1 대표 오궁. 기세등등(무장해제)에 취약하므로 방패 덱 회피 필수.',
+      },
+      {
+        id: 'base-3',
+        name: '도원방패 (유관장)',
+        faction: '촉',
+        troop: '방패병',
+        tier: '0.5티어',
+        members: [
+          { general: '유비', slots: [['잠피기봉'], ['함진영']] },
+          { general: '관우', slots: [['백미'], ['일망타진', '적진함락']] },
+          { general: '장비', slots: [['기세등등'], ['낙봉', '천하무적']] },
+        ],
+        strongAgainstDecks: '감태정·오궁 등 궁병 덱, 기세등등 장착 시 여포·태사자 등 돌격 덱',
+        weakAgainstDecks: '조하정 등 위기병, 육손·주유 화공 덱',
+        note: '기세등등 + 장비 시너지로 초반 2~4턴 압박이 강력한 정통 방패 덱.',
+      },
+      {
+        id: 'base-4',
+        name: '위방패 (조조·전위/허저·조인)',
+        faction: '위',
+        troop: '방패병',
+        tier: '1티어',
+        members: [
+          { general: '조조', slots: [['등갑병', '잠피기봉'], ['관우의 상처', '고성사수']] },
+          { general: '허저', slots: [['천하무적'], ['낙봉', '적진함락']] },
+          { general: '조인', slots: [['봉시진', '팔문금쇄진'], ['격렬한 설전', '수이필고']] },
+        ],
+        strongAgainstDecks: '감태정·여포 등 물리 폭딜 덱, 궁병 덱',
+        weakAgainstDecks: '육손·주유 등 화공 덱, 위기병·촉기병',
+        note: '등갑병 채용 시 물리 덱을 완벽하게 틀어막지만 화공(주유·육손)은 반드시 피해야 함.',
+      },
+      {
+        id: 'base-5',
+        name: '조하정 (위기병)',
+        faction: '위',
+        troop: '기병',
+        tier: '0.5티어',
+        members: [
+          { general: '조조', slots: [['잠피기봉', '팔문금쇄진'], ['관우의 상처', '고성사수']] },
+          { general: '정욱', slots: [['태평도법', '사면초가'], ['삼별삼일', '백미']] },
+          { general: '하후돈', slots: [['절대반격', '침착한 대응'], ['유혹', '격렬한 설전']] },
+        ],
+        strongAgainstDecks: '도원방패·위방패 등 방패 덱, 회복 위주 덱',
+        weakAgainstDecks: '제조유·촉창 등 창병 덱, 감태정 등 초반 극딜 덱',
+        note: '정욱의 방어 무시 고정 피해 + 회복 불가 효과로 방패 덱 킬러 역할.',
+      },
+      {
+        id: 'base-6',
+        name: '오도독 (주유·육손·여몽)',
+        faction: '오',
+        troop: '궁병',
+        tier: '0.5티어',
+        members: [
+          { general: '주유', slots: [['혼비백산'], ['낙봉', '풍조화세']] },
+          { general: '육손', slots: [['백마의종', '무당비군'], ['치열한 화공', '사면초가']] },
+          { general: '여몽', slots: [['천하무적', '적진함락'], ['팔문금쇄진', '의심암귀']] },
+        ],
+        strongAgainstDecks: '제조유 등 창병 덱, 등갑병 장착 방패 덱 (화공 카운터)',
+        weakAgainstDecks: '제갈량 신기묘산 덱, 일반 방패 덱, 초반 폭딜 돌격 덱',
+        note: '화공 시너지로 등갑병 방패 덱을 녹이지만 액티브 비중이 높아 제갈량에게 주의.',
+      },
+      {
+        id: 'base-7',
+        name: '여동초 / 여포 돌격 (군기병)',
+        faction: '군',
+        troop: '기병',
+        tier: '1티어',
+        members: [
+          { general: '여포', slots: [['일제사격', '약점간파'], ['극악무도', '천하무적']] },
+          { general: '동탁', slots: [['봉시진'], ['절대반격', '침착한 대응']] },
+          { general: '초선', slots: [['잠피기봉', '팔문금쇄진'], ['관우의 상처', '고성사수']] },
+        ],
+        strongAgainstDecks: '방패 덱, 초반 방어가 약한 덱',
+        weakAgainstDecks: '기세등등 장착 덱, 제조유 등 창병 덱, 등갑병',
+        note: '초반 일기토 폭발력이 강하지만 기세등등(무장해제)을 만나면 딜이 급감함.',
+      },
+      {
+        id: 'base-8',
+        name: '하후돈 솔플 (개척/2군)',
+        faction: '위',
+        troop: '기병',
+        tier: '개척',
+        members: [
+          { general: '하후돈', slots: [['무모'], ['침착한 대응', '절대반격', '후발제인']] },
+        ],
+        strongAgainstDecks: '5토·6토 개척 및 저스펙 2군 덱',
+        weakAgainstDecks: '화공 덱, 제어기 많은 주력 덱, 고스펙 정규 덱',
+        note: '5토 등 토지 개척용 1인 덱 (병종 기병/창병 유동 운용).',
+      },
+      {
+        id: 'han-trial-1',
+        name: 'SP노식 · 하후연 · 하씨 (한/위 개척·전투)',
+        faction: '한',
+        troop: '기병',
+        tier: '0.5티어',
+        isHanOrTrial: true,
+        members: [
+          { general: 'SP노식', slots: [['잠피기봉', '팔문금쇄진'], ['관우의 상처', '고성사수']] },
+          { general: '하후연', slots: [['일제사격', '약점간파'], ['천하무적', '적군제압']] },
+          { general: '하씨', slots: [['봉시진', '기세등등'], ['함진영', '백마의종']] },
+        ],
+        strongAgainstDecks: '병종 상성 우선 적용 (방패병 유리 / 황금55서버 실전 확인 후 수정 가능)',
+        weakAgainstDecks: '병종 상성 우선 적용 (창병 불리 / 황금55서버 실전 확인 후 수정 가능)',
+        note: '한염장명 체험/한 진영 개척 및 전투 활용. 신규 전법은 [DB·한(漢) 관리]에서 추가 가능.',
+      },
+      {
+        id: 'han-trial-2',
+        name: 'SP제갈량 촉창 (체험 SP제갈량)',
+        faction: '촉',
+        troop: '창병',
+        tier: '0.5티어',
+        isHanOrTrial: true,
+        members: [
+          { general: 'SP제갈량', slots: [['팔문금쇄진', '잠피기봉'], ['관우의 상처', '백이병']] },
+          { general: '관우', slots: [['백미'], ['적진함락', '일망타진']] },
+          { general: '장비', slots: [['기세등등'], ['낙봉', '천하무적']] },
+        ],
+        strongAgainstDecks: '병종 상성 우선 적용 (기병 유리 / 황금55서버 실전 확인 후 수정 가능)',
+        weakAgainstDecks: '병종 상성 우선 적용 (궁병 불리 / 황금55서버 실전 확인 후 수정 가능)',
+        note: 'SP제갈량 고유전법(금낭묘계)의 액티브 발동률 보조와 관우·장비 시너지.',
+      },
+      {
+        id: 'han-trial-3',
+        name: '유비 · 위연 · 장비 (체험 위연 촉방패)',
+        faction: '촉',
+        troop: '방패병',
+        tier: '1티어',
+        isHanOrTrial: true,
+        members: [
+          { general: '유비', slots: [['잠피기봉'], ['함진영']] },
+          { general: '위연', slots: [['적진함락', '일망타진'], ['천하무적', '낙봉']] },
+          { general: '장비', slots: [['기세등등'], ['고성사수', '낙봉']] },
+        ],
+        strongAgainstDecks: '병종 상성 우선 적용 (궁병 유리 / 황금55서버 실전 확인 후 수정 가능)',
+        weakAgainstDecks: '병종 상성 우선 적용 (기병 불리 / 황금55서버 실전 확인 후 수정 가능)',
+        note: '체험 위연을 활용한 시즌 1 전법 호환 촉방패 구성.',
+      },
+      {
+        id: 'han-trial-4',
+        name: '체험 조조 위방패 (조조 · 하후돈 · 조인)',
+        faction: '위',
+        troop: '방패병',
+        tier: '1티어',
+        isHanOrTrial: true,
+        members: [
+          { general: '조조', slots: [['등갑병', '잠피기봉'], ['관우의 상처', '고성사수']] },
+          { general: '하후돈', slots: [['절대반격', '침착한 대응'], ['무모', '유혹']] },
+          { general: '조인', slots: [['봉시진', '팔문금쇄진'], ['격렬한 설전', '수이필고']] },
+        ],
+        strongAgainstDecks: '병종 상성 우선 적용 (궁병 유리 / 황금55서버 실전 확인 후 수정 가능)',
+        weakAgainstDecks: '병종 상성 우선 적용 (기병 불리 / 황금55서버 실전 확인 후 수정 가능)',
+        note: '체험 조조 선택 시 바로 기용 가능한 안정형 위방패(정욱 보유 시 조하정 우선).',
+      },
+      {
+        id: 'han-trial-5',
+        name: '한(漢) 왕실 조합 (SP조조 · SP노식 · 하씨)',
+        faction: '한',
+        troop: '방패병',
+        tier: '0.5티어',
+        isHanOrTrial: true,
+        members: [
+          { general: 'SP조조', slots: [['혼비백산', '잠피기봉'], ['의심암귀', '관우의 상처']] },
+          { general: 'SP노식', slots: [['팔문금쇄진', '기세등등'], ['삼별삼일', '사면초가']] },
+          { general: '하씨', slots: [['봉시진', '함진영'], ['고성사수', '유혹']] },
+        ],
+        strongAgainstDecks: '병종 상성 우선 적용 (궁병 유리 / 황금55서버 실전 확인 후 수정 가능)',
+        weakAgainstDecks: '병종 상성 우선 적용 (기병 불리 / 황금55서버 실전 확인 후 수정 가능)',
+        note: '한(漢) 왕실 진영 시너지 템플릿. 미확인 신규 전법은 S1 대체 전법으로 표기되었으며 [DB·한(漢) 관리]에서 추가 가능.',
+      },
+    ];
+
+    const STORAGE_KEY = 'sgz_s1_gold55_state_v1';
+
+    let state = {
+      ownedGenerals: [],
+      trialGenerals: [],
+      customTrialPool: [],
+      ownedTactics: [],
+      customGenerals: [],
+      customTactics: [],
+      customDecks: [],
+    };
+
+    let uiFilter = {
+      gFaction: '전체',
+      gRarity: '전체',
+      tRank: '전체',
+    };
+
+    const FACTION_META = {
+      '위': { badge: 'bg-blue-500/20 text-blue-400 border-blue-500/40' },
+      '촉': { badge: 'bg-green-500/20 text-green-400 border-green-500/40' },
+      '오': { badge: 'bg-red-500/20 text-red-400 border-red-500/40' },
+      '군': { badge: 'bg-purple-500/20 text-purple-400 border-purple-500/40' },
+      '한': { badge: 'bg-gradient-to-r from-amber-500/25 to-red-500/25 text-amber-300 border-amber-500/50' },
+    };
+
+    const TIER_ORDER = { '0티어': 0, '0.5티어': 1, '1티어': 2, '1.5티어': 3, '개척': 4 };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.ownedGenerals = Array.isArray(parsed.ownedGenerals) ? parsed.ownedGenerals : [];
+          state.trialGenerals = Array.isArray(parsed.trialGenerals) ? parsed.trialGenerals : [];
+          state.customTrialPool = Array.isArray(parsed.customTrialPool) ? parsed.customTrialPool : [];
+          state.ownedTactics = Array.isArray(parsed.ownedTactics) ? parsed.ownedTactics : [];
+          state.customGenerals = Array.isArray(parsed.customGenerals) ? parsed.customGenerals : [];
+          state.customTactics = Array.isArray(parsed.customTactics) ? parsed.customTactics : [];
+          state.customDecks = Array.isArray(parsed.customDecks) ? parsed.customDecks : [];
+        }
+      } catch (e) {
+        console.error('상태 불러오기 오류:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('상태 저장 오류:', e);
+      }
+    }
+
+    function getAllGenerals() { return [...BASE_GENERALS, ...state.customGenerals]; }
+    function getAllTactics() { return [...BASE_TACTICS, ...state.customTactics]; }
+    function getAllDecks() { return [...BASE_DECKS, ...state.customDecks]; }
+    function getEffectiveOwnedGenerals() { return Array.from(new Set([...state.ownedGenerals, ...state.trialGenerals])); }
+
+    function getInheritTacticName(general) {
+      if (general.inherit) return general.inherit;
+      const found = getAllTactics().find(t => (t.sources || []).includes(general.name));
+      return found ? found.name : '-';
+    }
+
+    let modalCallback = null;
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      modalCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalCallback === 'function') modalCallback();
+      closeModal();
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    function switchTab(tabName) {
+      ['generals', 'tactics', 'decks', 'db'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-gray-400');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-gray-400');
+        }
+      });
+      if (tabName === 'decks') renderDecks();
+      if (tabName === 'db') renderCustomSummary();
+    }
+
+    function updateHeaderCounts() {
+      const effectiveOwned = getEffectiveOwnedGenerals();
+      document.getElementById('header-general-count').textContent = effectiveOwned.length;
+      document.getElementById('header-trial-count').textContent = state.trialGenerals.length;
+      document.getElementById('header-tactic-count').textContent = state.ownedTactics.length;
+
+      const readyCount = getAllDecks().filter(deck =>
+        deck.members.every(m => effectiveOwned.includes(m.general))
+      ).length;
+      document.getElementById('ready-deck-badge').textContent = readyCount;
+    }
+
+    function requestResetAll() {
+      openModal(
+        '선택 데이터 초기화',
+        '체크한 보유 장수, 체험 장수, 보유 전법 선택을 모두 초기화하시겠습니까? (추가한 커스텀 DB는 유지됩니다)',
+        () => {
+          state.ownedGenerals = [];
+          state.trialGenerals = [];
+          state.ownedTactics = [];
+          saveState();
+          updateHeaderCounts();
+          renderTrialGenerals();
+          renderGenerals();
+          renderTactics();
+          renderDecks();
+          showToast('보유 장수, 체험 장수 및 전법 선택이 초기화되었습니다.');
+        }
+      );
+    }
+
+    function toggleTrialGeneral(name) {
+      const idx = state.trialGenerals.indexOf(name);
+      if (idx >= 0) state.trialGenerals.splice(idx, 1);
+      else state.trialGenerals.push(name);
+      saveState();
+      updateHeaderCounts();
+      renderTrialGenerals();
+      renderGenerals();
+    }
+
+    function addCustomTrialCandidate(e) {
+      e.preventDefault();
+      const input = document.getElementById('quick-trial-input');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const allPool = [...BASE_TRIAL_CANDIDATES, ...state.customTrialPool];
+      if (!allPool.includes(name)) state.customTrialPool.push(name);
+      if (!state.trialGenerals.includes(name)) state.trialGenerals.push(name);
+      saveState();
+      input.value = '';
+      updateHeaderCounts();
+      renderTrialGenerals();
+      renderGenerals();
+      showToast(`체험 장수 [${name}] 추가 및 선택 완료!`);
+    }
+
+    function renderTrialGenerals() {
+      const grid = document.getElementById('trial-generals-grid');
+      if (!grid) return;
+      const allGenerals = getAllGenerals();
+      const pool = Array.from(new Set([...BASE_TRIAL_CANDIDATES, ...state.customTrialPool]));
+
+      grid.innerHTML = pool.map(name => {
+        const isSelected = state.trialGenerals.includes(name);
+        const info = allGenerals.find(g => g.name === name);
+        const faction = info ? info.faction : '한';
+        const fMeta = FACTION_META[faction] || FACTION_META['한'];
+        const subText = info && info.uniqueTactic ? `고유: ${info.uniqueTactic}` : `${faction} 진영 체험`;
+
+        return `
+          <button type="button" onclick="toggleTrialGeneral('${name.replace(/'/g, "\\'")}')"
+            class="text-left p-2.5 rounded-xl border transition-all duration-150 flex flex-col justify-between gap-1.5 ${isSelected ? 'bg-amber-500/20 border-amber-400 shadow-md shadow-amber-500/15' : 'bg-[#0f1115]/90 border-gray-800 hover:border-amber-500/40'}">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${fMeta.badge}">${faction}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isSelected ? 'bg-amber-400 text-[#0f1115]' : 'bg-gray-800 text-gray-500'}">${isSelected ? '체험중' : '선택'}</span>
+            </div>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white truncate">${name}</div>
+              <div class="text-[10px] text-amber-200/75 truncate">${subText}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setGeneralFaction(faction) {
+      uiFilter.gFaction = faction;
+      document.querySelectorAll('.gfaction-btn').forEach(btn => {
+        if (btn.dataset.gfaction === faction) btn.classList.add('ring-2', 'ring-[#d4af37]');
+        else btn.classList.remove('ring-2', 'ring-[#d4af37]');
+      });
+      renderGenerals();
+    }
+
+    function setGeneralRarity(rarity) {
+      uiFilter.gRarity = rarity;
+      document.querySelectorAll('.grarity-btn').forEach(btn => {
+        if (String(btn.dataset.grarity) === String(rarity)) {
+          btn.classList.add('bg-[#d4af37]/20', 'text-[#f3d46b]', 'border-[#d4af37]/40');
+          btn.classList.remove('bg-[#0f1115]', 'text-gray-400', 'border-gray-700');
+        } else {
+          btn.classList.remove('bg-[#d4af37]/20', 'text-[#f3d46b]', 'border-[#d4af37]/40');
+          btn.classList.add('bg-[#0f1115]', 'text-
