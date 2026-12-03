@@ -16,19 +16,21 @@ async function initialize() {
   return {session,labels};
 }
 function decode(predictions,offset,steps,classes,labels) {
-  let previous=0,text='';
+  let previous=0,text='',scores=[];
   for(let t=0;t<steps;t++){
     const start=offset+t*classes;
     let best=0;
     for(let c=1;c<classes;c++)if(predictions[start+c]>predictions[start+best])best=c;
-    if(best!==previous&&best!==0)text+=labels[best]??'';
+    if(best!==previous&&best!==0){const token=labels[best]??'';text+=token;if(/[가-힣a-z]/i.test(token))scores.push(predictions[start+best]);}
     previous=best;
   }
-  return text;
+  return {text,confidence:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null};
 }
 async function recognize(bitmap,layout) {
+  const cold=!model, started=performance.now();
   model ??= initialize().catch(error=>{model=null;throw error;});
   const {session,labels}=await model;
+  const initMs=performance.now()-started;
   const {columns,pitch,left,rows,classic}=layout;
   const height=48, offset=classic?.026:pitch*.146, strip=classic?.020:pitch*.135;
   const relativeWidth=pitch*.69, width=Math.max(64,Math.round(height*relativeWidth/strip));
@@ -50,10 +52,10 @@ async function recognize(bitmap,layout) {
     for(let col=0;col<columns;col++)results.push(decode(output.data,col*steps*classes,steps,classes,labels));
     output.dispose();tensor.dispose();
   }
-  return results;
+  return {results,initMs,cold,inferenceMs:performance.now()-started-initMs};
 }
 self.onmessage=async({data:{bitmap,layout}})=>{
-  try {self.postMessage({results:await recognize(bitmap,layout)});}
+  try {self.postMessage(await recognize(bitmap,layout));}
   catch(error){self.postMessage({error:error.message});}
   finally {bitmap.close();}
 };

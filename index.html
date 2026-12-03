@@ -146,19 +146,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
 .lab-action[aria-pressed=true]{background:#254763;border-color:#6da2c7}
 
 </style>
-<link rel="stylesheet" href="./army.css?v=4.2"><link rel="stylesheet" href="./approved-ui.css?v=4.2"><link rel="stylesheet" href="./v42.css?v=4.2">
+<link rel="stylesheet" href="./army.css?v=4.2.1"><link rel="stylesheet" href="./approved-ui.css?v=4.2.1"><link rel="stylesheet" href="./v42.css?v=4.2.1">
 </head>
 <body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
 
   <!-- ==================== 상단 헤더 ==================== -->
   <header class="v42-header"><div class="v42-head-inner">
-    <div class="v42-line"><h1>삼국지 전략판 <strong>천하통일</strong></h1><small>V4.2</small></div>
+    <div class="v42-line"><h1>삼국지 전략판 <strong>천하통일</strong></h1><small>V4.2.1</small></div>
     <select id="server-season" aria-label="서버 시즌"><option value="55-s1">황금쾌속55서버 S1</option></select>
     <div id="v42-special" class="v42-special"></div>
     <div class="v42-line v42-counts"><span>보유 장수 <b id="header-general-count"></b></span><span>보유 전법 <b id="header-tactic-count"></b></span><span id="header-trial-count" hidden></span></div>
     <nav class="v42-tabs"><button id="tab-btn-generals" class="tab-active" onclick="switchTab('generals')">장수</button><button id="tab-btn-tactics" onclick="switchTab('tactics')">전법</button><button id="tab-btn-decks" onclick="switchTab('decks')">추천 덱</button><button id="tab-btn-db" onclick="switchTab('db')">주력덱 관리</button><button id="tab-btn-member" onclick="switchTab('member')">장수 및 전법 등록</button><span id="ready-deck-badge" hidden>0</span></nav>
   </div></header>
-  <dialog id="v42-detail"><div class="v42-line"><h2></h2><button aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div><div data-detail-body></div></dialog>
+  <dialog id="owned-reset-dialog" aria-labelledby="owned-reset-title">
+  <h2 id="owned-reset-title"></h2><p id="owned-reset-text"></p>
+  <div class="owned-reset-buttons"><button type="button" id="owned-reset-confirm">확인</button><button type="button" id="owned-reset-cancel" autofocus>취소</button></div>
+</dialog>
+<dialog id="v42-detail"><div class="v42-line"><h2></h2><button aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div><div data-detail-body></div></dialog>
 
   <!-- ==================== 메인 컨텐츠 영역 ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
@@ -171,10 +175,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input id="search-general" type="text" oninput="renderGenerals()" placeholder="장수명 또는 고유·전승 전법 검색" class="flex-1 bg-[#0f1115] border border-gray-700 focus:border-[#d4af37] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition" />
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-2 rounded-lg border border-gray-700 hover:border-gray-600 shrink-0">
+<div class="owned-filter-actions">          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-2 rounded-lg border border-gray-700 hover:border-gray-600 shrink-0">
             <input id="filter-owned-generals" type="checkbox" onchange="renderGenerals()" class="accent-[#d4af37] w-4 h-4 rounded" />
-            <span>보유 장수만</span>
-          </label>
+            <span>보유장수</span>
+          </label><button type="button" class="owned-reset" onclick="AssetReset.open('generals')">보유장수 초기화</button></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -223,10 +227,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button onclick="setTacticRank('S')" data-trank="S" class="trank-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-[#f3d46b] border border-[#d4af37]/40 hover:bg-[#d4af37]/10 transition">S급</button>
             <button onclick="setTacticRank('A')" data-trank="A" class="trank-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1115] text-purple-400 border border-purple-500/40 hover:bg-purple-500/10 transition">A급</button>
           </div>
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-1.5 rounded-lg border border-gray-700">
+<div class="owned-filter-actions">          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-1.5 rounded-lg border border-gray-700">
             <input id="filter-owned-tactics" type="checkbox" onchange="renderTactics()" class="accent-[#d4af37] w-4 h-4 rounded" />
-            <span>보유 전법만 보기</span>
-          </label>
+            <span>보유전법</span>
+          </label><button type="button" class="owned-reset" onclick="AssetReset.open('tactics')">보유전법 초기화</button></div>
         </div>
       </div>
 
@@ -410,7 +414,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div class="row" id="ocr-added"></div>
           <hr><small id="ocr-ready"></small>
           
-          <p id="ocr-message" class="muted" aria-live="polite"></p>
+          <details class="ocr-diagnostics"><summary>OCR 진단</summary><button type="button" id="ocr-diagnostics">진단 파일 내보내기</button></details><p id="ocr-message" class="muted" aria-live="polite"></p>
         </section>
       </div>
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
@@ -1038,6 +1042,7 @@ function teamEditors(teams,ctx) {
         <span class="army-meta" data-army-cost>코스트 ${costLabel(team.members,ctx)}</span></div>
       <label>장수·전법·전승 출처 검색 <input type="search" data-lineup-search ${locked}></label><div data-lineup-results hidden></div><table class="army-table"><thead><tr><th>장수</th><th>전법1</th><th>전법2</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="army-controls">${armyButton('저장','save',locked)}${armyButton(team.locked?'보호 해제':'저장 부대 보호','lock')}${armyButton('미리보기','preview',locked)}${armyButton('취소','team-tab',`data-index="${index}"`)}</div>
+      ${team.members.length&&Army.validate([team],ctx,[],false).length?'<p class="army-message" data-invalid-team>보유 자산 또는 편성 조건 미충족</p>':''}
       ${formationEvaluation(team,ctx)}
     </form>`;
   }).join('');
@@ -1422,10 +1427,32 @@ function renderArmyDecks() {
   V42.recommendations=entries.map(e=>e.entry?.team);
   results.innerHTML=entries.map(({template,entry},index)=>deckArticle(template,entry,ctx,teams).replace('</article>',entry ? '<label>대상 군 <select data-adopt-team>'+teams.map(t=>`<option value="${t.index}" ${t.locked?'disabled':''}>${teamNumber(t.index)}${t.locked?' · 보호 중':''}</option>`).join('')+'</select></label>'+armyButton('주력덱으로 저장','adopt',`data-index="${index}"`)+'</article>' : '</article>')).join('') ||
     '<p class="army-panel">현재 분류에 표시할 덱이 없습니다.</p>';
+  if(armyCategory==='추천 덱')results.insertAdjacentHTML('beforeend',developmentPaths(templates,teams,ctx));
   if(armyCategory==='추천 덱'&&overseasRecords.length) {
     results.insertAdjacentHTML('beforeend','<details class="army-panel"><summary>연구 원문 기반 조합 탐색</summary>'+researchLibrary()+'</details>');
   }
 
+}
+function developmentPaths(templates,teams,ctx) {
+  const reserved=Army.assets(teams), training=[], acquisition=[];
+  for(const t of templates) {
+    if(t.research||t.members.length!==3||t.members.some(m=>reserved.g.has(Army.key(m.general))))continue;
+    const missingG=t.members.filter(m=>!ctx.ownedG.has(Army.key(m.general))).map(m=>m.general);
+    const missingT=t.members.flatMap(m=>m.slots.filter(slot=>slot.length&&!slot.some(n=>ctx.ownedT.has(Army.key(n))&&Army.allowedTactic(ctx.tactics.get(Army.key(n)),t.troop))).map(slot=>slot[0]));
+    if(missingG.length||missingT.length){
+      acquisition.push([t.name,[missingG.length?'장수 '+missingG.join(' · '):'',missingT.length?'전법 '+[...new Set(missingT)].join(' · '):''].filter(Boolean).join(' / ')]);
+      continue;
+    }
+    const ids=t.members.map(m=>ctx.generals.get(Army.key(m.general)));
+    if(ids.some(g=>!g))continue;
+    const unready=ids.filter(g=>ctx.training[g.id]?.awakened!==true);
+    if(!unready.length)continue;
+    const future={...ctx,training:{...ctx.training,...Object.fromEntries(unready.map(g=>[g.id,{...ctx.training[g.id],awakened:true}]))}};
+    const plan=Army.builds(t,3,future,reserved,false).find(b=>!Army.validate([...teams,b.team],future,teams.filter(x=>x.locked),false).length);
+    if(plan)training.push([t.name,unready.map(g=>g.name+' 각성 '+(ctx.training[g.id]?.awakened===false?'필요':'확인 필요')).join(' · ')]);
+  }
+  const section=(label,rows)=>rows.length?`<details class="army-panel"><summary>${label} · ${rows.length}건</summary>${rows.map(([name,reason])=>`<p><b>${esc(name)}</b> · ${esc(reason)}</p>`).join('')}</details>`:'';
+  return section('육성 후 완성 가능한 덱',training)+section('자산 확보가 필요한 덱',acquisition);
 }
 function armyClick(event) {
   const button=event.target.closest('[data-army-action]');
@@ -1664,10 +1691,11 @@ function armyClick(event) {
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', initialize);
   </script>
-<script src="./inventory.js?v=4.2"></script>
-<script src="./army.js?v=4.2"></script>
-<script src="./inventory_ui.js?v=4.2"></script>
-<script src="./ocr_layout.js?v=4.2"></script>
-<script src="./ocr.js?v=4.2"></script><script src="./deck_evaluation.js?v=4.2"></script><script src="./v42.js?v=4.2"></script>
+<script src="./asset_reset.js?v=4.2.1"></script>
+<script src="./inventory.js?v=4.2.1"></script>
+<script src="./army.js?v=4.2.1"></script>
+<script src="./inventory_ui.js?v=4.2.1"></script>
+<script src="./ocr_layout.js?v=4.2.1"></script>
+<script src="./ocr.js?v=4.2.1"></script><script src="./deck_evaluation.js?v=4.2.1"></script><script src="./v42.js?v=4.2.1"></script>
 </body>
 </html>

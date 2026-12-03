@@ -14,7 +14,7 @@ const OCRLayout = (() => {
     if(ratio<1.75||ratio>2.2)return null;
     const {canvas,data}=raster(image,Math.min(1320,image.width));
     const w=canvas.width,h=canvas.height;
-    const dark=(x,y)=>Math.max(...data.subarray(4*(y*w+x),4*(y*w+x)+3))<55;
+    const dark=(x,y)=>{const i=4*(y*w+x);return data[i]<55&&data[i+1]<55&&data[i+2]<55;};
     for (const profile of [
       {columns:8,left:.004,pitch:.1247,start:.104,step:.177},
       {columns:6,left:.004,pitch:.164, start:.104,step:.254}

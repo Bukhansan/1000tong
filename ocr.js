@@ -61,6 +61,20 @@ const LocalOCR = (() => {
     });
     return found.filter(row=>!found.some(other=>other!==row&&clean(other.name).includes(clean(row.name))&&clean(other.name)!==clean(row.name)));
   }
+  const variantGroups=[
+    ['제갈량','SP제갈량'],['노식','SP노식'],['여포','40주년 여포']
+  ];
+  function variantChoices(item,records) {
+    const group=variantGroups.find(([base])=>clean(base)===clean(item.name));
+    if(!group)return [];
+    return group.slice(1).map(name=>records.find(g=>clean(g.name)===clean(name))).filter(Boolean);
+  }
+  function cardName(text) {
+    return clean(text).replace(/^(?:lv\.?)?\d{1,2}[^가-힣a-z0-9]*/i,(prefix,offset,whole)=>{
+      // Keep the 40주년 prefix if it occurs without a preceding level.
+      return /^40주년/.test(whole)?prefix:'';
+    });
+  }
   function proposal(item, options={}) {
     return {id:item?.id ?? '',name:item?.name ?? options.name ?? '이름 미인식',level:'',rank:'',awake:'',count:'',status:'',copy:'',
       include:false,normal:false,...options};
@@ -93,13 +107,13 @@ const LocalOCR = (() => {
         continue;
       }
       for (const item of exact) {
-        const variants=generals ? records.filter(r=>r.id!==item.id&&clean(r.name).endsWith(clean(item.name))) : [];
+        const variants=generals ? variantChoices(item,records) : [];
         const ownership=generals?'owned':tacticOwnership(line);
         if (ownership==='blocked') continue;
         const compact=clean(line);
         const textConfidence=group.words?.length ? Math.min(...group.words.filter(w=>/[가-힣]/.test(w.text)).map(w=>w.confidence)) : group.confidence;
         const confident=typeof textConfidence==='number' && Number.isFinite(textConfidence) && textConfidence>=72;
-        const nameLabel=compact.replace(/^[^가-힣]+/,'').replace(/[^가-힣]+$/,'');
+        const nameLabel=cardName(compact).replace(/^[^가-힣a-z]+/,'').replace(/[^가-힣a-z]+$/,'');
         const exactLine=generals ? nameLabel===clean(item.name)&&Boolean(group.spot)
           : exact.length===1&&ownership==='owned';
         const rankStarted=performance.now();
@@ -109,7 +123,7 @@ const LocalOCR = (() => {
           id:variants.length?'':item.id,choices:variants.length?[item,...variants]:null,
           normal:!variants.length&&confident&&exactLine&&ownership==='owned',
           reason:variants.length?'일반·SP·40주년 구분 필요':ownership==='unknown'?'실제 습득 여부 확인 필요':'이름 인식 확인', ownership,
-          observation:line, spot:group.spot, rankHint:rank,
+          observation:line, spot:group.spot, rankHint:rank, confidence:Number.isFinite(textConfidence)?textConfidence/100:null,engine:'tesseract',ownershipEvidence:generals?(group.spot?'장수 보유 목록의 카드 영역':'카드 영역 불확실'):'습득 상태를 표시한 전법 행',
           levelHint:(line.match(generals?/^\s*(\d{1,2})\s+[가-힣]/:/\bLv\.?\s*(\d{1,2})/i)?.[1] ?? '')
         }));
       }
@@ -132,8 +146,8 @@ const LocalOCR = (() => {
   async function recognizeNames(bitmap,grid,meter) {
     const start=performance.now();
     const copy=await createImageBitmap(bitmap);
-    const results=await new Promise((resolve,reject)=>{
-      const session=paddleWorker ??= new Worker(new URL('./paddle_worker.js',document.baseURI));
+    const result=await new Promise((resolve,reject)=>{
+      const session=paddleWorker ??= new Worker(new URL('./paddle_worker.js?v=4.2.1',document.baseURI));
       let settled=false;
       const finish=(error,rows)=>{
         if(settled)return;
@@ -148,30 +162,32 @@ const LocalOCR = (() => {
       };
       const timeout=setTimeout(()=>finish(new Error('장수 모델 응답 초과')),20000);
       paddleReject=finish;
-      session.onmessage=({data})=>finish(data.error?new Error(data.error):null,data.results);
+      session.onmessage=({data})=>finish(data.error?new Error(data.error):null,data);
       session.onerror=()=>finish(new Error('장수 모델 로딩 실패'));
       session.postMessage({bitmap:copy,layout:grid},[copy]);
     });
     meter.paddle=performance.now()-start;
+    meter.paddleInit=result.initMs;meter.paddleInference=result.inferenceMs;meter.paddleCold=result.cold;
+    const matchesStarted=performance.now();
     const names=new Map(docRows('general-list').map(g=>[clean(g.name),g]));
     const output=[];
-    for(const [i,text] of results.entries()) {
-      const normalized=clean(text);
-      const label=normalized.match(/^([1-9][0-9]?)[^가-힣a-z]*(sp|40주년)?([가-힣]+)$/);
-      const name=label?(label[2]??'')+label[3]:normalized;
-      const item=names.get(name);
+    for(const [i,{text,confidence}] of result.results.entries()) {
+      const normalized=clean(text), name=cardName(normalized), item=names.get(name);
       const column=i%grid.columns,line=Math.floor(i/grid.columns);
-      if(!item&&!/[가-힣]{2,}/.test(name)) continue;
+      if(!item&&!/[가-힣]{2,}/.test(name))continue;
       const spot={column,end:grid.rows[line],left:grid.left,pitch:grid.pitch,classic:Boolean(grid.classic)};
-      if(!item){output.push(proposal(null,{name,spot,reason:'카드 이름 확인'}));continue;}
-      const choices=docRows('general-list').filter(g=>g.id!==item.id&&clean(g.name).endsWith(name));
-      const level=Number(label?.[1]), rank=OCRLayout.iconRank(bitmap,spot,item.stars);
+      if(!item){output.push(proposal(null,{name,spot,confidence,engine:'paddle',reason:'기준 DB 이름 불일치'}));continue;}
+      const choices=variantChoices(item,[...names.values()]);
+      const level=number(normalized.match(/^(?:lv\.?)?(\d{1,2})(?=[가-힣a-z])/i)?.[1]??'',1,50);
+      const rank=OCRLayout.iconRank(bitmap,spot,item.stars);
+      const certain=confidence!=null&&confidence>=.60;
       output.push(proposal(item,{id:choices.length?'':item.id,choices:choices.length?[item,...choices]:null,
-        normal:Boolean(!choices.length&&level>=1&&level<=50),ownership:'owned',
-        levelHint:level>=1&&level<=50?String(level):'',rankHint:rank,spot,
-        reason:choices.length?'일반·SP·40주년 구분 필요':'이름 인식 확인'}));
+        normal:!choices.length&&certain,ownership:'owned',confidence,engine:'paddle',ownershipEvidence:'장수 보유 목록의 카드 영역',
+        levelHint:level??'',rankHint:rank,spot,
+        reason:choices.length?'일반·SP·40주년 구분 필요':certain?'기준 DB 이름 일치':'이름 인식 신뢰도 확인'}));
     }
-    return {rows:output,raw:results.join('\n')};
+    meter.match=performance.now()-matchesStarted;
+    return {rows:output,raw:result.results.map(row=>row.text).join('\n')};
   }
   async function recognize(bitmap, file, cycle, meter, ensureWorker) {
     const started=performance.now();
@@ -228,9 +244,8 @@ const LocalOCR = (() => {
       const linked=docRows('general-detail').filter(g=>signatures.some(t=>t.id===g.unique_tactic_id));
       if (linked.length===1) {
         if (cycle!==generation) return;
-        const level=await boxes([.464,.177,.235,.09],2.5,7);
-        return {kind:'general-detail',raw:signature.text+'\n'+level.text,rows:[proposal(linked[0],{
-          reason:'상세 화면 · 실제 보유 여부 확인',levelHint:level.text.match(/\bL[vVyY]\.?\s*(\d{1,2})/i)?.[1] ?? ''
+        return {kind:'general-detail',raw:signature.text,rows:[proposal(linked[0],{
+          reason:'상세 화면 · 실제 보유 여부 확인',engine:'tesseract',ownershipEvidence:'상세 화면만으로 보유 여부 미확인'
         })]};
       }
     }
@@ -239,11 +254,16 @@ const LocalOCR = (() => {
       const panel=await boxes([.046,.064,.81,.30],1.55,11);
       if (cycle!==generation) return;
       if (forced==='tactic-detail'||/훈련\s*조건|전승\s*출처|전법\s*(?:유형|등급|전승)/.test(panel.text)) {
-        const title=await boxes([.065,.075,.204,.138],3.0,11);
-        if (cycle!==generation) return;
         const records=docRows('tactic-detail');
-        const exact=matches(title.text,records);
-        const rows=(exact.length?exact:panel.text.split(/\n/).flatMap(l=>records.filter(t=>clean(t.name)===clean(l)))).map(t=>proposal(t));
+        const lines=new Set(panel.text.split(/\n/).map(clean));
+        let exact=records.filter(t=>lines.has(clean(t.name)));
+        if(exact.length!==1) {
+          const title=await boxes([.065,.075,.204,.138],3.0,11);
+          if(cycle!==generation)return;
+          const named=matches(title.text,records);
+          if(named.length)exact=named;
+        }
+        const rows=exact.map(t=>proposal(t));
         return {kind:'tactic-detail',raw:panel.text,rows};
       }
     }
@@ -390,7 +410,7 @@ const LocalOCR = (() => {
         let bitmap;
         try {
           bitmap=await createImageBitmap(f.file);
-          meter.decode=performance.now()-began;
+          meter.decode=performance.now()-began; f.resolution={width:bitmap.width,height:bitmap.height};
           if (cycle!==generation) return;
           if (bitmap.width*bitmap.height>24000000) throw new Error('2,400만 픽셀 이하 이미지를 사용하세요.');
           const result=await recognize(bitmap,f,cycle,meter,ensureWorker);
@@ -518,7 +538,7 @@ const LocalOCR = (() => {
     if (!isGeneral) {
       const previous=V4Inventory.tacticRow(item), count=number(r.count,1,item.equip_limit ?? 0);
       if (r.count!=='' && (count===null || count<tacticAssignments(item.name).length)) throw new Error(item.name+'의 장착 수량과 기존 편성을 확인하세요.');
-      userInventory().tactics[Army.key(item.name)]={learned:true,count:count ?? (previous.count===0 ? null : previous.count),level:level ?? previous.level};
+      userInventory().tactics[Army.key(item.name)]={...previous,learned:true,count:count ?? (previous.count===0 ? null : previous.count),level:level ?? previous.level};
       V4Inventory.setTactic(item,true);
       return;
     }
@@ -704,9 +724,39 @@ const LocalOCR = (() => {
     el('ocr-added').onclick=e=>{
       if (e.target.dataset.remove) {manual.delete(e.target.dataset.remove);renderSearch();updatePreview();}
     };
+    el('ocr-diagnostics').onclick=exportDiagnostics;
+    draw();
+  }
+  const browserErrors=[];
+  function logError(value) {
+    browserErrors.push(String(value??'').slice(0,300));
+    if(browserErrors.length>50)browserErrors.shift();
+  }
+  window.addEventListener('error',e=>logError(e.message));
+  window.addEventListener('unhandledrejection',e=>logError(e.reason?.message??e.reason));
+  function diagnostics() {
+    return {version:'4.2.1',timing:structuredClone(timing),browserErrors:[...browserErrors],images:files.map(f=>({
+      index:f.index,resolution:f.resolution??null,screen:f.kind??null,status:f.status, error:f.error??null,
+      items:f.rows.map(r=>({name:r.name,id:r.id||null,engine:r.engine??null,confidence:r.confidence??null,
+        ownership:r.ownership??'unknown',ownershipEvidence:r.ownershipEvidence??null,automatic:r.normal,
+        reason:r.reason??null,optionalMissing:{level:r.levelHint==null||r.levelHint==='',rank:r.rankHint==null,awakened:r.awakeHint==null}}))
+    }))};
+  }
+  function exportDiagnostics() {
+    const url=URL.createObjectURL(new Blob([JSON.stringify(diagnostics(),null,2)],{type:'application/json'}));
+    const download=document.createElement('a');
+    download.href=url;download.download='samjeon-ocr-diagnostics.json';download.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function clearTransient() {
+    if(running)cancel();
+    for(const img of el('ocr-files').querySelectorAll('img[data-url]'))URL.revokeObjectURL(img.dataset.url);
+    files.length=0;manual.clear();undo=null;detailProgress=0;
+    el('member-screenshot').value='';
+    el('ocr-progress').textContent='';
     draw();
   }
   window.addEventListener('DOMContentLoaded',bind);
   window.addEventListener('lab-catalog-ready',draw);
-  return {metrics:()=>structuredClone(timing),results:()=>files.map(({kind,status,rows,slots,index,raw})=>({kind,status,rows:structuredClone(rows),slots,index,raw}))};
+  return {clearTransient,diagnostics,metrics:()=>structuredClone(timing),results:()=>files.map(({kind,status,rows,slots,index,raw})=>({kind,status,rows:structuredClone(rows),slots,index,raw}))};
 })();
