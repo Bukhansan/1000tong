@@ -20,14 +20,14 @@ const Army = (() => {
     });
   }
 
-  function context(catalog, ownedGenerals, ownedTactics, cap, training) {
+  function context(catalog, ownedGenerals, ownedTactics, cap, training, personalTactics = {}) {
     const status = catalog?.server_availability?.states_by_name ?? {};
     const generals = new Map(catalog?.generals.map(g => [key(g.name),g]));
     const tactics = new Map(catalog?.inherit_tactics.map(t => [key(t.name),t]));
     const uniques = new Map(catalog?.unique_tactics.map(t => [t.id,t]));
     return {
       generals,tactics,uniques,status,cap,training:readTraining(training),
-      ownedG:new Set(ownedGenerals.map(key)),ownedT:new Set(ownedTactics.map(key))
+      ownedG:new Set(ownedGenerals.map(key)),ownedT:new Set(ownedTactics.map(key).filter(id=>personalTactics[id]?.count!==0&&personalTactics[id]?.learned!==false)),personalTactics
     };
   }
 
@@ -48,7 +48,7 @@ const Army = (() => {
   }
 
   function allowedTactic(t, troop) {
-    return Boolean(t?.type && t.type !== '내정' && troopStatus(t,troop)==='allowed');
+    return Boolean(t?.s1_available!==false && t?.equip_limit!==0 && t?.type && t.type !== '내정' && troopStatus(t,troop)==='allowed');
   }
 
   function compatibleOptions(options, troop, ctx) {
@@ -115,14 +115,21 @@ const Army = (() => {
     if (value && typeof value === 'object') return Math.max(0,...Object.values(value).map(peak));
     return 0;
   }
-  function power(t,g) {
+  function power(t,g,ctx) {
     const kinds = profile(t), roles = g?.analysis?.roles ?? [];
     const roleFit = Number(kinds.includes('weapon') && roles.includes('무력형')) +
       Number(kinds.includes('strategy') && roles.includes('지력형')) +
       Number(kinds.includes('heal') && roles.includes('힐러형')) +
       Number(kinds.includes('control') && roles.includes('제어형')) +
       Number(kinds.includes('support') && roles.some(role => ['탱커형','지원형'].includes(role)));
-    const stat = kinds.includes('weapon') ? g?.stats?.무력 : kinds.includes('strategy') || kinds.includes('heal') ? g?.stats?.지력 : null;
+    const name = kinds.includes('weapon') ? '무력' : kinds.includes('strategy') || kinds.includes('heal') ? '지력' : null;
+    const observed = name ? g?.stat_snapshot?.values?.[name] : null;
+    const value = name ? g?.stats?.[name] ?? observed : null;
+    const level = ctx?.training[g?.id]?.level;
+    const referenceLevel = Number.isFinite(g?.stats?.[name]) ? 1 : g?.stat_snapshot?.level;
+    const growth = g?.growth?.[name];
+    const stat = Number.isFinite(value) && Number.isFinite(level) && Number.isFinite(referenceLevel) &&
+      Number.isFinite(growth) && level>=referenceLevel ? value+(level-referenceLevel)*growth : value;
     const duration = Math.min(4,peak(t.duration));
     const rate = Number(t.activation_pct ?? 0)/100;
     return (t.rank==='S' ? 3 : t.rank==='A' ? 2 : 0) + roleFit*3 + (stat ?? 0)/60 +
@@ -130,16 +137,109 @@ const Army = (() => {
       duration*.4 + Number(kinds.includes('control')) - Number(Boolean(t.condition))*.5 -
       (t.prep_turns ?? 0)*.8 - Number(t.type==='돌격' && !roles.includes('무력형'))*.5;
   }
+  const functionsOf = t => t?.mechanics?.tags ?? [];
+  function mainFunctions(t) {
+    const f=functionsOf(t);
+    return f.filter(x=>['weapon','strategy','heal','control','reduce','support','combo','normal','activation','stats','debuff'].includes(x));
+  }
+  function suitable(t,g,ctx,target,explicit=false) {
+    const tags=functionsOf(t), own=functionsOf(ctx.uniques.get(g?.unique_tactic_id));
+    const roles=g?.analysis?.roles ?? [];
+    const intent=mainFunctions(target);
+    if (roles.includes('지력형')&&!roles.includes('무력형')&&tags.includes('weapon')&&!tags.includes('strategy')) return false;
+    if (tags.length===0) return explicit;
+    if (intent.includes('weapon')&&!intent.includes('strategy')) return tags.includes('weapon') ||
+      own.includes('combo')&&t.type==='돌격'&&tags.includes('debuff');
+    if (intent.includes('strategy')&&!intent.includes('weapon')) return tags.includes('strategy') ||
+      tags.includes('control') && !tags.includes('weapon');
+    if (intent.length) return tags.some(x=>intent.includes(x));
+    if (own.includes('combo')) return t.type==='돌격'||tags.includes('weapon')||tags.includes('normal');
+    if (own.includes('crit')||roles.includes('무력형')) return tags.some(x=>['weapon','normal','combo','crit'].includes(x));
+    if (roles.includes('지력형')) return tags.some(x=>['strategy','burn','control','activation'].includes(x));
+    if (own.includes('reduce')||roles.some(r=>['힐러형','지원형','탱커형'].includes(r))) return tags.some(x=>['heal','reduce','support','stats','control'].includes(x));
+    return tags.some(x=>['strategy','weapon','heal','control','reduce','support'].includes(x));
+  }
+  function synergy(t,g,ctx) {
+    const tags=functionsOf(t), own=functionsOf(ctx.uniques.get(g?.unique_tactic_id));
+    let score=0;
+    if(own.includes('crit')&&tags.includes('weapon'))score+=15;
+    if(own.includes('combo')&&t.type==='돌격')score+=18;
+    if(own.includes('weapon_team_trigger')&&tags.includes('weapon'))score+=13;
+    if(own.includes('burn')&&tags.includes('burn'))score+=16;
+    if(own.includes('strategy')&&tags.includes('strategy'))score+=7;
+    if(own.includes('control')&&tags.includes('control'))score+=6;
+    if(own.includes('insight')&&tags.includes('weapon'))score+=7;
+    if(own.includes('reduce')&&tags.some(x=>x==='heal'||x==='support'))score+=8;
+    return score;
+  }
+  function uniqueActiveSupport(generals,ctx,tacticLevel=10) {
+    const end=tacticLevel===1?0:1;
+    return generals.flatMap((caster,index)=>{
+      const support=ctx.uniques.get(caster?.unique_tactic_id)?.mechanics?.unique_active_support;
+      if(!support)return [];
+      const odd=support.odd_proc_pct[end], even=support.even_proc_pct[end];
+      const skip=(index===0?support.leader_skip_pct:support.skip_pct)[end];
+      const allies=generals.flatMap((ally,allyIndex)=>{
+        const innate=ctx.uniques.get(ally?.unique_tactic_id);
+        if(allyIndex===index||innate?.type!=='액티브')return [];
+        return [{name:ally.name,tactic:innate.name,prep:innate.prep_turns===1,
+          rate:innate.activation_pct??null}];
+      });
+      // Single ally; the proxy is bounded by the best applicable effect, not the sum of both allies.
+      const fit=allies.reduce((best,ally)=>Math.max(best,(ally.rate??0)/100*.75+Number(ally.prep)*skip/100*.55),0);
+      return [{caster:caster.name,leader:index===0,odd,even,skip,allies,
+        score:((odd+even)/200)*fit+(index===0?support.leader_healing_pct[end]/100*.23:0)}];
+    });
+  }
+
+  function synergyReport(team,ctx){
+    const generals=team.members.map(m=>ctx.generals.get(key(m.name)));
+    const records=team.members.flatMap(m=>m.slots.map(s=>ctx.tactics.get(key(s.name))).filter(Boolean));
+    const innate=generals.flatMap(g=>functionsOf(ctx.uniques.get(g?.unique_tactic_id)));
+    const tags=records.flatMap(functionsOf);
+    const merged=[...innate,...tags];
+    const factions=generals.filter(g=>g?.faction).map(g=>g.faction);
+    const classic={innate:25,equipped:25,roles:15,formation:10,reliability:10,resistance:10,investment:5};
+    const uniqueSupport=uniqueActiveSupport(generals,ctx);
+    const supportFit=uniqueSupport.reduce((sum,a)=>sum+a.score,0);
+    const pairs=Number(innate.includes('weapon_team_trigger'))*Math.min(3,tags.filter(f=>f==='weapon').length)
+     +Number(innate.includes('burn'))*Math.min(3,tags.filter(f=>f==='burn').length)
+     +Number(innate.includes('reduce')&&tags.some(f=>['weapon','strategy'].includes(f)))*2;
+    const pairScore=team.members.reduce((sum,m,i)=>sum+m.slots.reduce((a,s)=>{
+      const t=ctx.tactics.get(key(s.name));return a+(t?synergy(t,generals[i],ctx):0);
+    },0),0);
+    const roles=new Set(merged.filter(x=>['weapon','strategy','heal','reduce','control'].includes(x)));
+    const style=roles.has('heal')||roles.has('reduce')?'유지형':roles.has('control')?'제어형':'공격형';
+    const preset=style==='공격형'?{equipped:28,roles:12}:style==='제어형'?{resistance:13,formation:7}:{roles:18,equipped:22};
+    const weights={...classic,...preset,...ctx.weights};
+    const excess=Math.max(0,tags.filter(t=>t==='reduce').length-2)*.04;
+    const pace=records.filter(t=>t.prep_turns===1).length;
+    const factors={
+      innate:Math.min(1,.32+pairs*.11+supportFit*.8),
+      equipped:Math.min(1,.22+pairScore/110),
+      roles:Math.min(1,roles.size*.19)-excess,
+      formation:generals.reduce((n,g)=>n+Math.max(0,'CBAS'.indexOf(g?.aptitude?.[team.troop]??'?')),0)/12+Number(new Set(factions).size===1&&factions.length===3)*.25,
+      reliability:Math.max(0,records.reduce((n,t)=>n+(t.activation_pct ?? 0),0)/600-pace*.04),
+      resistance:merged.includes('insight')?1:0,
+      investment:generals.reduce((n,g)=>n+((ctx.training[g?.id]?.level??0)/50+Number(ctx.training[g?.id]?.awakened===true))/6,0)
+    };
+    return {style,factors,uniqueSupport,score:Object.entries(factors).reduce((n,[k,v])=>n+Math.max(0,v)*weights[k],0),
+      evidence:'행동 순서는 실제 전투 수치 확인 전까지 평가 보류'};
+  }
+
   function tacticsFor(options, troop, general, ctx, unavailable, researchMode = false, rankLimit = null) {
     const priorities = compatibleOptions(options,troop,ctx).map(key);
-    const target = priorities.map(id => ctx.tactics.get(id)).find(t => profile(t).length);
-    const targetProfile = profile(target);
+    const target = priorities.length ? ctx.tactics.get(priorities[0]) : null;
     return [...ctx.tactics].flatMap(([id,t]) => {
       if (!ctx.ownedT.has(id) || unavailable.has(id) || !allowedTactic(t,troop) || rankLimit && t.rank!==rankLimit) return [];
       const pick = priorities.indexOf(id);
-      const overlap = profile(t).filter(kind => targetProfile.includes(kind)).length;
-      if (pick < 0 && !overlap && !researchMode) return [];
-      return [{name:t.name, score:power(t,general) + (pick<0 ? overlap*3 : 23-pick*5), pick}];
+      if (!suitable(t,general,ctx,target,pick>=0)) return [];
+      if (!target && !researchMode && pick<0) return [];
+      const fit=synergy(t,general,ctx);
+      const retained=target ? mainFunctions(t).filter(kind=>mainFunctions(target).includes(kind)) : [];
+      const loss=target ? mainFunctions(target).filter(kind=>!retained.includes(kind)) : [];
+      return [{name:t.name, score:power(t,general,ctx)+fit+(pick>=0?Math.max(1,5-pick):0)+retained.length*2,
+        pick,reason:fit?'고유 전법 연계':'슬롯 기능 및 역할 적합',loss}];
     }).sort((a,b) => b.score-a.score || a.name.localeCompare(b.name,'ko'));
   }
 
@@ -159,9 +259,9 @@ const Army = (() => {
       if (usedCost+g.cost>ctx.cap) return [];
       let tacticsFit = 0;
       for (const [tid,t] of ctx.tactics) {
-        if (ctx.ownedT.has(tid) && !unavailableTactics.has(tid) && allowedTactic(t,troop)) tacticsFit = Math.max(tacticsFit,power(t,g));
+        if (ctx.ownedT.has(tid) && !unavailableTactics.has(tid) && allowedTactic(t,troop) && suitable(t,g,ctx,null)) tacticsFit = Math.max(tacticsFit,power(t,g,ctx));
       }
-      return [{name:g.name, score:aptitude*3+roleFit*4+effectFit*3+factionFit*2-g.cost*.35+tacticsFit*.28}];
+      return [{name:g.name, score:aptitude*3+roleFit*4+effectFit*3+factionFit*2-g.cost*.35+tacticsFit*.28+(ctx.training[g.id]?.level??0)*.15+(ctx.training[g.id]?.promoted??0)*.6+Number(ctx.training[g.id]?.awakened===true)*3}];
     }).sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name,'ko')).slice(0,3);
   }
 
@@ -223,7 +323,9 @@ const Army = (() => {
         const cost=known?a.g.cost+b.g.cost+c.g.cost:null;
         const attacks=Number(a.attack)+Number(b.attack)+Number(c.attack);
         const hasSustain=a.sustain||b.sustain||c.sustain, hasControl=a.control||b.control||c.control;
-        const score= (a.apt+b.apt+c.apt)*4+same*3+Math.min(attacks,2)*4+
+        const eligibleSupport=[a,b,c].some(e=>ctx.uniques.get(e.g.unique_tactic_id)?.mechanics?.unique_active_support);
+        const uniqueFit=eligibleSupport?uniqueActiveSupport([a.g,b.g,c.g],ctx).reduce((sum,r)=>sum+r.score,0)*10:0;
+        const score= uniqueFit+(a.apt+b.apt+c.apt)*4+same*3+Math.min(attacks,2)*4+
           Number(hasSustain)*6+Number(hasControl)*4+a.ready+b.ready+c.ready+(cost===null?0:(ctx.cap-cost)*.6);
         if(!known) {
           counts.unknown++;
@@ -247,6 +349,11 @@ const Army = (() => {
     }
     const shape = ({trio,type,score,cost,reason}) => {
       const ordered=[...trio].sort((a,b)=>Number(b.attack)-Number(a.attack)||b.apt-a.apt||b.ready-a.ready);
+      if(ordered.some(e=>ctx.uniques.get(e.g.unique_tactic_id)?.mechanics?.unique_active_support)){
+        const commanderOrders=ordered.map((e,i)=>[e,...ordered.filter((_,j)=>i!==j)]);
+        commanderOrders.sort((a,b)=>uniqueActiveSupport(b.map(e=>e.g),ctx)[0].score-uniqueActiveSupport(a.map(e=>e.g),ctx)[0].score);
+        ordered.splice(0,ordered.length,...commanderOrders[0]);
+      }
       const signature=trio.map(e=>e.id).sort().join('|')+'@'+type;
       return {id:'research-'+signature,name:ordered.map(e=>e.g.name).join(' · '),troop:type,
         research:true,researchScore:score,cost,reason,
@@ -296,11 +403,15 @@ const Army = (() => {
       for (let pos=0;pos<6 && variants.length;pos++) {
         const m = Math.floor(pos/2), slot = pos%2, options = template.members[m].slots?.[slot] ?? [];
         variants = variants.flatMap(v => tacticsFor(options,troop,ctx.generals.get(key(row.names[m])),ctx,v.reserved,template.research,template.rankLimit).slice(0,3).map(candidate => {
-          const members = v.members.map((entry,i)=>i===m ? {...entry,slots:[...entry.slots,{name:candidate.name,level:''}]} : entry);
+          const members = v.members.map((entry,i)=>i===m ? {...entry,slots:[...entry.slots,{name:candidate.name,level:ctx.personalTactics[key(candidate.name)]?.level ?? ''}]} : entry);
           return {members,score:v.score+candidate.score,reserved:new Set([...v.reserved,key(candidate.name)])};
         })).sort((a,b)=>b.score-a.score).slice(0,8);
       }
-      for (const v of variants) layouts.push({team:{index,troop,locked:false,members:v.members},template,score:v.score+(template.research ? template.researchScore : 0)});
+      for (const v of variants) {
+        const team={index,troop,locked:false,members:v.members};
+        const assessment=synergyReport(team,ctx);
+        layouts.push({team,template,assessment,score:v.score+assessment.score+(template.research ? template.researchScore : 0)});
+      }
     }
     return layouts.sort((a,b)=>b.score-a.score).slice(0,5);
   }
@@ -336,5 +447,5 @@ const Army = (() => {
     return tacticsFor(template.members[memberIndex].slots?.[slotIndex] ?? [],team.troop,
       ctx.generals.get(key(team.members[memberIndex].name)),ctx,used,template.research,template.rankLimit).slice(0,2);
   }
-  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,research,researchReason,readTraining};
+  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,tacticsFor,synergyReport,uniqueActiveSupport,research,researchReason,readTraining};
 })();

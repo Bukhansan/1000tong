@@ -1546,12 +1546,12 @@
       "server": "황금쾌속 55서버",
       "season": "시즌1",
       "troop": "창병",
-      "cost": null,
+      "cost": 19,
       "members": [
         {
           "general_id": "g-sp-zhuge-liang-pending",
           "role": "주장",
-          "aptitude": null,
+          "aptitude": "S",
           "slots": [
             {
               "primary_id": "t-563c2280ab5fdc15",
@@ -1707,19 +1707,23 @@
         }
       ],
       "rank_limit": null,
-      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "role_synergy": "SP제갈량의 고유 액티브 보조와 관우의 준비형 공격 연계. 장비의 고유 패시브에 해당 보조를 적용하지 않습니다. 체험 활성 및 보유 전법 확인이 필요합니다.",
       "favorable": null,
       "unfavorable": null,
       "battle": null,
       "sources": [
         {
           "type": "한국 기준 DB"
+        },
+        {
+          "type": "관리자 제공 SP제갈량 원본",
+          "file": "스크린샷 2026-12-03 161923.webp"
         }
       ],
       "checked_on": "2026-12-03",
-      "verification": "신규 조합 연구 가설",
-      "gameplay_eligible": false,
-      "exclusion_reason": "세 장수·코스트·병종 또는 주력 전법 확인 필요",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
       "kind": "기존 등록"
     },
     {

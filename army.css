@@ -24,3 +24,10 @@
   .army-table td:first-child{grid-column:1/-1;font-weight:700}
   .army-table td:not(:first-child)::before{content:attr(data-label);display:block;color:#b5c5db;font-size:.71rem}
 }
+.rank-mark{min-width:40px;min-height:40px;padding:.38rem;line-height:1}
+.rank-mark svg{width:1.2rem;height:1.2rem;fill:#98702e;stroke:#e8bc60;stroke-width:1.2}
+.rank-mark.rank-on svg{fill:#a63440;stroke:#f19a93}
+#inventory-panel .army-btn,#inventory-panel select{min-height:42px}
+#inventory-summary{margin:.45rem 0}
+#tactics-grid article>.army-btn{margin-top:.3rem}
+.army-alt .army-btn{margin-bottom:.25rem;text-align:left}
