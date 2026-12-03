@@ -22,6 +22,7 @@
       color: #f3d46b;
       border-bottom: 2px solid #d4af37;
     }
+    /* 커스텀 스크롤바 */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -37,6 +38,38 @@
       background: #d4af37;
     }
   </style>
+<style>
+#lab-status{margin-bottom:1rem;color:#b7c3d4;background:#172030;border:1px solid #273549;border-radius:.65rem;padding:.7rem .9rem;font-size:.86rem}
+#lab-status[data-error=true]{color:#ffd4ce;border-color:#904c4c}
+.lab-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.6rem}
+.lab-filters label{font-size:.76rem;color:#b7c3d4;display:grid;gap:.3rem}
+.lab-filters select{width:100%;background:#111824;color:#e0e9f5;border:1px solid #374357;border-radius:.48rem;padding:.4rem}
+#generals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,214px),1fr));gap:.8rem}
+.lab-card{background:#171e2b;border:1px solid #2c394e;border-radius:.75rem;padding:.85rem;min-width:0;color:#e9eff8;display:grid;gap:.55rem;align-content:start}
+.lab-card[data-owned=true]{border-color:#5980a1}
+.lab-card h3{font-size:1.3rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.lab-meta,.lab-note{font-size:.78rem;color:#aebbd0}
+.lab-meta,.lab-roles,.lab-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+.lab-stars[data-rarity=일반],.lab-card[data-rarity=일반] h3{color:#d2b576}
+.lab-stars[data-rarity=희귀],.lab-card[data-rarity=희귀] h3{color:#c8b3ee}
+.lab-role{display:inline-flex;gap:.23rem;align-items:center;font-size:.72rem}
+.lab-role svg{width:1.16rem;height:1.16rem}
+.lab-tech{display:grid;grid-template-columns:auto 1fr;gap:.25rem .5rem;font-size:.82rem;margin:0}
+.lab-tech dt,.lab-apt small{color:#aebbd0}
+.lab-apt{display:grid;grid-template-columns:repeat(5,1fr);gap:.16rem}
+.lab-apt span{display:grid;text-align:center;background:#101723;padding:.2rem .02rem;border-radius:.35rem;font-size:.84rem}
+.lab-apt small{font-size:.6rem}
+.lab-action{border:1px solid #4c607a;border-radius:.45rem;color:#dfeaf8;background:#243348;padding:.34rem .65rem;min-height:36px;font-size:.78rem}
+.lab-action[aria-pressed=true]{background:#254763;border-color:#6da2c7}
+#lab-detail{margin:auto;width:min(calc(100% - 1rem),580px);max-height:90vh;overflow:auto;padding:1.15rem;border:1px solid #40506a;border-radius:.8rem;background:#171e2b;color:#e9eff8}
+#lab-detail::backdrop{background:#080c15bb}
+#lab-detail form{float:right}
+#lab-detail h2{font-size:1.3rem;font-weight:700;margin-bottom:.7rem}
+#lab-detail h3{font-weight:700;margin:.8rem 0 .3rem}
+#lab-detail table{width:100%;margin:.45rem 0;text-align:left}
+#lab-detail td,#lab-detail th{padding:.27rem;border-bottom:1px solid #2a374a}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
 
@@ -102,7 +135,7 @@
 
     <!-- 4개 메인 탭 네비게이션 -->
     <nav class="max-w-7xl mx-auto px-2 sm:px-6 border-t border-gray-800/80">
-      <div class="grid grid-cols-4 gap-1 text-center">
+      <div class="grid grid-cols-5 gap-1 text-center">
         <button id="tab-btn-generals" onclick="switchTab('generals')" class="tab-active py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold rounded-t-lg transition flex items-center justify-center gap-1">
           <span>장수 & 체험</span>
         </button>
@@ -114,7 +147,10 @@
           <span id="ready-deck-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#d4af37] text-[#0f1115]">0</span>
         </button>
         <button id="tab-btn-db" onclick="switchTab('db')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">DB·한(漢) 관리</span>
+          <span class="truncate">개인 설정·백업</span>
+        </button>
+        <button id="tab-btn-member" onclick="switchTab('member')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
+          <span class="truncate">회원·스샷</span>
         </button>
       </div>
     </nav>
@@ -124,24 +160,19 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
 
     <!-- ==================== 탭 1: 보유 장수 & 체험 장수 선택 ==================== -->
+    <div id="lab-status" role="status">기준 DB를 불러오는 중입니다.</div>
     <section id="tab-generals" class="space-y-4">
       <!-- ⭐ 체험 장수 선택 전용 섹션 -->
       <div class="bg-gradient-to-br from-[#1c1a14] via-[#181c24] to-[#1f1618] border border-amber-500/40 rounded-xl p-3.5 sm:p-4 space-y-3 shadow-lg shadow-amber-500/5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-1.5">
-              <span>⭐ 체험 장수 선택 (하씨 / 체험 장수)</span>
+              <span>체험 장수 선택</span>
             </h2>
             <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
               체크한 체험 장수는 보유 장수 풀에 자동 합산되며, [추천 덱]에서 <span class="text-amber-300 font-semibold">[체험]</span> 뱃지로 구분됩니다.
             </p>
           </div>
-          <form onsubmit="addCustomTrialCandidate(event)" class="flex items-center gap-1.5">
-            <input id="quick-trial-input" type="text" placeholder="기타 체험 장수명 추가..." class="w-40 sm:w-44 bg-[#0f1115] border border-amber-500/30 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none" />
-            <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition shrink-0">
-              + 추가
-            </button>
-          </form>
         </div>
         <div id="trial-generals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
       </div>
@@ -149,10 +180,10 @@
       <!-- 장수 필터 박스 -->
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="search-general" type="text" oninput="renderGenerals()" placeholder="장수명 또는 고유/전승 전법 검색..." class="flex-1 bg-[#0f1115] border border-gray-700 focus:border-[#d4af37] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition" />
+          <input id="search-general" type="text" oninput="renderGenerals()" placeholder="장수명 또는 고유·전승 전법 검색" class="flex-1 bg-[#0f1115] border border-gray-700 focus:border-[#d4af37] rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 outline-none transition" />
           <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-gray-300 bg-[#0f1115] px-3 py-2 rounded-lg border border-gray-700 hover:border-gray-600 shrink-0">
             <input id="filter-owned-generals" type="checkbox" onchange="renderGenerals()" class="accent-[#d4af37] w-4 h-4 rounded" />
-            <span>보유/체험만 보기</span>
+            <span>보유 장수만</span>
           </label>
         </div>
 
@@ -173,8 +204,19 @@
         </div>
       </div>
 
-      <!-- 장수 카드 그리드 -->
-      <div id="generals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+<div class="lab-filters">
+  <label>목록<select id="lab-ownership"><option value="all">전체 장수</option><option value="owned">내 보유 장수</option><option value="unowned">미보유 장수</option><option value="trial">체험 장수</option></select></label>
+  <label>역할<select id="lab-role"><option value="">전체 역할</option></select></label>
+  <label>병종<select id="lab-troop"><option value="">전체 병종</option></select></label>
+  <label>최소 적성<select id="lab-aptitude"><option value="S">S</option><option value="A">A 이상</option><option value="B">B 이상</option><option value="C">C 이상</option></select></label>
+</div>
+<p id="lab-card-count" class="lab-note" aria-live="polite"></p>
+<dialog id="lab-detail" aria-labelledby="lab-detail-title">
+  <form method="dialog"><button autofocus class="lab-action">닫기</button></form>
+  <div id="lab-detail-body"></div>
+</dialog>
+
+      <div id="generals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
     </section>
 
     <!-- ==================== 탭 2: 보유 전법 선택 ==================== -->
@@ -246,6 +288,7 @@
     <!-- ==================== 탭 4: DB·한(漢) 관리 ==================== -->
     <section id="tab-db" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 1. 커스텀 장수 추가 -->
         <form onsubmit="addCustomGeneral(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 장수 추가 (한(漢) 진영 / 신규 장수)</h3>
           <div class="grid grid-cols-2 gap-2.5">
@@ -266,6 +309,7 @@
           <button type="submit" class="w-full py-2 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">장수 DB에 추가</button>
         </form>
 
+        <!-- 2. 커스텀 전법 추가 -->
         <form onsubmit="addCustomTactic(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
           <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 전법 추가 (신규 / 한(漢) 전승 전법)</h3>
           <div class="grid grid-cols-2 gap-2.5">
@@ -275,12 +319,13 @@
               <option value="A">A급</option>
             </select>
             <input id="ct-type" type="text" placeholder="유형 (예: 액티브/패시브)" class="bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
-            <input id="ct-sources" type="text" placeholder="전승 장수 (쉼표 구분, 예: SP조조, 하씨)" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
+            <input id="ct-sources" type="text" placeholder="전승 장수 (쉼표 구분, 예: 장합, 하씨)" class="col-span-2 bg-[#0f1115] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-[#d4af37]" />
           </div>
           <button type="submit" class="w-full py-2 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">전법 DB에 추가</button>
         </form>
       </div>
 
+      <!-- 3. 커스텀 덱 추가 (유리/카운터 입력 포함) -->
       <form onsubmit="addCustomDeck(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
         <h3 class="text-sm sm:text-base font-bold text-[#f3d46b]">➕ 커스텀 추천 덱 추가 (유리 / 피해야 하는 덱 포함)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -333,11 +378,12 @@
         <button type="submit" class="w-full py-2.5 rounded-lg text-sm font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">추천 덱 DB에 추가</button>
       </form>
 
+      <!-- 4. JSON 내보내기 / 불러오기 -->
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-bold text-white">💾 데이터 백업 / 맹원 공유 (JSON)</h3>
-            <p class="text-xs text-gray-400">보유 장수·체험·전법 및 추가한 한(漢) 커스텀 DB를 JSON으로 복사하거나 불러옵니다.</p>
+            <p class="text-xs text-gray-400">보유 장수·체험·전법 및 추가한 개인 추가 기록를 JSON으로 복사하거나 불러옵니다.</p>
           </div>
           <div id="custom-db-summary" class="text-xs text-[#f3d46b] font-semibold"></div>
         </div>
@@ -351,8 +397,37 @@
         </div>
       </div>
     </section>
+
+    <!-- 회원 개인 보유 데이터 + 브라우저 내 OCR 개발 기능 -->
+    <section id="tab-member" class="hidden space-y-4">
+      <div class="bg-[#181c24] border border-[#d4af37]/40 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 class="font-bold text-[#f3d46b]">회원 계정 연동</h2><p class="text-xs text-gray-400 mt-1">Google 로그인 후 개인 보유 데이터만 본인 계정에 저장합니다.</p></div>
+          <span id="member-auth-status" class="text-xs text-amber-300">Firebase 설정 전 · 이 브라우저에만 저장</span>
+        </div>
+        <div class="flex flex-wrap gap-2"><button id="member-login" onclick="memberLogin()" class="px-3 py-2 rounded-lg bg-[#d4af37] text-[#0f1115] text-xs font-bold">Google 로그인</button><button id="member-logout" onclick="memberLogout()" class="hidden px-3 py-2 rounded-lg bg-gray-700 text-white text-xs">로그아웃</button><button onclick="syncMemberData()" class="px-3 py-2 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs">내 데이터 동기화</button></div>
+        <p class="text-[11px] text-gray-500">※ Firebase 설정이 완료되기 전에는 로그인·클라우드 저장이 작동하지 않습니다. 현재 보유 현황은 기존 사이트의 브라우저 저장 기능을 사용합니다.</p>
+      </div>
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+        <div><h2 class="font-bold text-white">보유 장수 스크린샷 인식</h2><p class="text-xs text-gray-400 mt-1">이미지는 브라우저 메모리에서만 처리합니다. 서버로 업로드하지 않습니다.</p></div>
+        <input id="member-screenshot" type="file" accept="image/*" multiple class="block w-full text-xs text-gray-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#d4af37]/20 file:px-3 file:py-2 file:text-[#f3d46b]" />
+        <div class="flex flex-wrap gap-2"><button onclick="runLocalOcr()" class="px-3 py-2 rounded-lg bg-[#d4af37] text-[#0f1115] text-xs font-bold">이미지 문자 인식</button><button onclick="addOcrNamesToInventory()" class="px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">확인된 장수 보유 목록에 추가</button></div>
+        <div id="ocr-progress" class="text-xs text-gray-400">대기 중</div>
+        <label class="block text-xs text-gray-300">인식 결과 (틀린 글자는 직접 수정하세요)</label><textarea id="ocr-result" rows="7" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg p-3 text-xs text-gray-200" placeholder="OCR 인식 결과가 여기에 표시됩니다. 이름이 정확한지 확인한 뒤 추가하세요."></textarea>
+        <div id="ocr-candidates" class="flex flex-wrap gap-2"></div>
+        <p class="text-[11px] text-amber-300">주의: OCR은 오인식할 수 있습니다. 자동으로 보유 처리하지 않으며, 확인 후 추가해야 합니다.</p>
+      </div>
+      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
+        <h2 class="font-bold text-white">내 데이터 백업 / 이동</h2><p class="text-xs text-gray-400">개인 보유 장수·전법은 기존 데이터 형식으로 내보내거나 불러올 수 있습니다.</p>
+        <div class="flex flex-wrap gap-2"><button onclick="downloadMemberBackup()" class="px-3 py-2 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs">내 보유 데이터 JSON 저장</button><label class="px-3 py-2 rounded-lg bg-gray-700 text-white text-xs cursor-pointer">JSON 불러오기<input type="file" accept="application/json" onchange="importMemberBackup(event)" class="hidden"></label></div>
+      </div>
+      <div class="bg-[#181c24] border border-amber-500/30 rounded-xl p-4 space-y-2">
+        <h2 class="font-bold text-amber-300">기준 DB와 개인 기록</h2><p class="text-xs text-gray-300">공용 장수와 전법은 저장소의 기준 DB에서 읽습니다. 보유 선택과 직접 추가한 기록은 이 브라우저에 저장됩니다.</p><p class="text-[11px] text-gray-500">저장소 쓰기 권한을 가진 관리자만 기준 DB를 업데이트할 수 있습니다.</p>
+      </div>
+    </section>
   </main>
 
+  <!-- 커스텀 확인 모달 (alert/confirm 미사용) -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#181c24] border border-gray-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <h3 id="modal-title" class="text-base font-bold text-white">확인</h3>
@@ -364,9 +439,19 @@
     </div>
   </div>
 
+  <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#181c24] border border-[#d4af37]/60 text-[#f3d46b] text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
+    // =========================================================================
+    // 1. 기본 검증 DB (한국 서버 S1 + 황금55서버 한(漢) 진영 + 체험 장수)
+    // =========================================================================
+
+    // 병종 상성 규칙: 기병 > 방패병 > 궁병 > 창병 > 기병
     const TROOP_COUNTER_MAP = {
       '기병': { strongAgainst: '방패병', weakAgainst: '창병', color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
       '방패병': { strongAgainst: '궁병', weakAgainst: '기병', color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40' },
@@ -374,171 +459,6 @@
       '창병': { strongAgainst: '기병', weakAgainst: '궁병', color: 'bg-green-500/20 text-green-300 border-green-500/40' },
     };
 
-    const BASE_GENERALS = [
-      ...['제갈량', '조운', '유비', '관우', '장비', '마초', '황충', '서서', '법정', '진도', '왕평', '황월영'].map(name => ({ name, faction: '촉', rarity: 5 })),
-      { name: '위연', faction: '촉', rarity: 5, inherit: '인게임 확인 필요', note: '체험 장수 후보' },
-      { name: 'SP제갈량', faction: '촉', rarity: 5, inherit: '인게임 확인 필요', uniqueTactic: '금낭묘계', note: '체험 장수 후보' },
-      ...['마량', '유봉'].map(name => ({ name, faction: '촉', rarity: 4 })),
-      ...['조조', '하후돈', '정욱', '서황', '전위', '조인', '악진', '곽가', '방덕', '하후연', '허저', '조비', '등애', '종회', '순욱', '조식', '조진'].map(name => ({ name, faction: '위', rarity: 5 })),
-      ...['왕랑', '견희', '장패', '심배'].map(name => ({ name, faction: '위', rarity: 4 })),
-      ...['손권', '주유', '육손', '여몽', '감녕', '태사자', '정보', '황개', '손책', '손견', '대교', '소교'].map(name => ({ name, faction: '오', rarity: 5 })),
-      ...['장흠'].map(name => ({ name, faction: '오', rarity: 4 })),
-      ...['여포', '동탁', '초선', '화타', '좌자', '우길', '장각', '원소', '공손찬', '고순', '올돌골', '채문희', '이유', '문추', '안량', '여령기', '축융', '전풍'].map(name => ({ name, faction: '군', rarity: 5 })),
-      ...['주준', '장임', '황보숭', '장연', '이각', '관해'].map(name => ({ name, faction: '군', rarity: 4 })),
-      ...['SP조조', '하씨', 'SP노식', '유대', '포신'].map(name => ({ name, faction: '한', rarity: 5, inherit: '인게임 확인 필요', hanVerified: true })),
-    ];
-
-    const CATALOGED_OVERRIDE = [
-      {"name": "보연사", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "세심한 보필", "inherit": "불의의 습격"},
-      {"name": "호거아", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용맹한 행군", "inherit": "용맹한 행군"},
-      {"name": "봉기", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "복배수적", "inherit": "-"},
-      {"name": "기령", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "위풍당당", "inherit": "강공"},
-      {"name": "장수", "faction": "군", "rarity": 5, "cost": 6, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "세찬 동향", "inherit": "세찬 동향"},
-      {"name": "주준", "faction": "한", "rarity": 5, "cost": 6, "role_icon": "🛡️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "황건적 평정", "inherit": "성동격서"},
-      {"name": "문빙", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "날렵한 칼날", "inherit": "날렵한 칼날"},
-      {"name": "조창", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "좌절의 습격", "inherit": "좌절의 습격"},
-      {"name": "조홍", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "전투의 귀재", "inherit": "전투의 귀재"},
-      {"name": "종요", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "빛나는 쇠조각", "inherit": "겁쟁이"},
-      {"name": "조진", "faction": "위", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "무차별 도륙", "inherit": "무차별 도륙"},
-      {"name": "주창", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "굳센 의지", "inherit": "굳센 의지"},
-      {"name": "유봉", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "진퇴양난", "inherit": "진퇴양난"},
-      {"name": "관평", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "분투", "inherit": "분투"},
-      {"name": "비의", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "선견지명", "inherit": "휴전"},
-      {"name": "간옹", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "묘서명석", "inherit": "강공"},
-      {"name": "마속", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "뛰어난 기량", "inherit": "뛰어난 기량"},
-      {"name": "요화", "faction": "촉", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "거짓 항복", "inherit": "거짓 항복"},
-      {"name": "동습", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "자가 치유", "inherit": "자가 치유"},
-      {"name": "장흠", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "불벼락", "inherit": "불벼락"},
-      {"name": "정봉", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "백병전", "inherit": "백병전"},
-      {"name": "고옹", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "절처봉생", "inherit": "절처봉생"},
-      {"name": "여범", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "명찰추호", "inherit": "백동성강"},
-      {"name": "반장", "faction": "오", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "사명 완수", "inherit": "사명 완수"},
-      {"name": "곽사", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "가혹한 세금", "inherit": "가혹한 세금"},
-      {"name": "장로", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "조련의 장인", "inherit": "조련의 장인"},
-      {"name": "한수", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "숨겨진 계책", "inherit": "숨겨진 계책"},
-      {"name": "장연", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용감한 제비", "inherit": "용감한 제비"},
-      {"name": "장만성", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "신상사", "inherit": "신상사"},
-      {"name": "이각", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "출병 약탈", "inherit": "출병 약탈"},
-      {"name": "심배", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고성 사수", "inherit": "고성 사수"},
-      {"name": "장량", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "일격섬멸", "inherit": "일격섬멸"},
-      {"name": "마철", "faction": "군", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고지식", "inherit": "추방"},
-      {"name": "장윤", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🌿", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "정군안민", "inherit": "정군안민"},
-      {"name": "순우경", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "오소유한", "inherit": "오소유한"},
-      {"name": "포신", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🪭", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "식주선지", "inherit": "식주선지"},
-      {"name": "공융", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "겸양", "inherit": "겸양"},
-      {"name": "황보숭", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "🛡️", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "침착한 대응", "inherit": "침착한 대응"},
-      {"name": "장임", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "낙봉", "inherit": "낙봉"},
-      {"name": "노식", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "풍성한 오곡", "inherit": "풍성한 오곡"},
-      {"name": "진림", "faction": "한", "rarity": 5, "cost": 5, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "주렁주렁 열매", "inherit": "낙뢰"},
-      {"name": "왕랑", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "격렬한 설전", "inherit": "격렬한 설전"},
-      {"name": "장패", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "약점 간파", "inherit": "약점 간파"},
-      {"name": "곽회", "faction": "위", "rarity": 4, "cost": 4, "role_icon": "🛡️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "대항의 장벽", "inherit": "대항의 장벽"},
-      {"name": "마량", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "백미", "inherit": "백미"},
-      {"name": "사마가", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "용맹한 사수", "inherit": "용맹한 사수"},
-      {"name": "이엄", "faction": "촉", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "고아한 정취", "inherit": "정화"},
-      {"name": "제갈근", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "군대 양성", "inherit": "군대 양성"},
-      {"name": "서성", "faction": "오", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": true, "siege_hammer": false, "uniqueTactic": "의성", "inherit": "백동성강"},
-      {"name": "곽도", "faction": "군", "rarity": 4, "cost": 4, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "진언", "inherit": "진언"},
-      {"name": "관해", "faction": "군", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "무모", "inherit": "무모"},
-      {"name": "허공", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "음한유수", "inherit": "음한유수"},
-      {"name": "유우", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "🌿", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "은후덕중", "inherit": "은후덕중"},
-      {"name": "유대", "faction": "한", "rarity": 4, "cost": 4, "role_icon": "⚔️", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "수정출봉", "inherit": "수정출봉"},
-      {"name": "이만성", "faction": "위", "rarity": 4, "cost": 3, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "장자의 바람", "inherit": "장자의 바람"},
-      {"name": "장보", "faction": "군", "rarity": 4, "cost": 3, "role_icon": "🪭", "bow_only_s": false, "siege_hammer": true, "uniqueTactic": "요술", "inherit": "요술"},
-      {"name": "유장", "faction": "한", "rarity": 4, "cost": 3, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "폐경자안", "inherit": "폐경자안"},
-      {"name": "유표", "faction": "한", "rarity": 4, "cost": 3, "role_icon": "📜", "bow_only_s": false, "siege_hammer": false, "uniqueTactic": "시급한 사안", "inherit": "휴전"}
-    ];
-
-    const BASE_TRIAL_CANDIDATES = ['하씨', 'SP노식', 'SP조조', '조조', '위연', 'SP제갈량'];
-
-    const BASE_TACTICS = [
-      { name: '혼비백산', rank: 'S', type: '액티브', sources: ['채문희', '소교'] },
-      { name: '배수진', rank: 'S', type: '액티브', sources: ['유비', '손견'] },
-      { name: '관우의 상처', rank: 'S', type: '액티브', sources: ['화타'] },
-      { name: '잠피기봉', rank: 'S', type: '지휘', sources: ['서서', '방덕'] },
-      { name: '팔문금쇄진', rank: 'S', type: '진법', sources: ['조인'] },
-      { name: '기세등등', rank: 'S', type: '지휘', sources: ['장비', '여몽'] },
-      { name: '봉시진', rank: 'S', type: '진법', sources: ['주태', '악진', '원소'] },
-      { name: '함진영', rank: 'S', type: '병종', sources: ['고순'] },
-      { name: '등갑병', rank: 'S', type: '병종', sources: ['올돌골'] },
-      { name: '백마의종', rank: 'S', type: '병종', sources: ['공손찬'] },
-      { name: '백이병', rank: 'S', type: '병종', sources: ['진도'] },
-      { name: '무당비군', rank: 'S', type: '병종', sources: ['왕평'] },
-      { name: '적진함락', rank: 'S', type: '액티브', sources: ['장비', '문추'] },
-      { name: '일망타진', rank: 'S', type: '액티브', sources: ['관우'] },
-      { name: '천하무적', rank: 'S', type: '액티브', sources: ['여포'] },
-      { name: '일제사격', rank: 'S', type: '액티브', sources: ['황충'] },
-      { name: '좌우개궁', rank: 'S', type: '돌격', sources: ['태사자'] },
-      { name: '약점간파', rank: 'S', type: '돌격', sources: ['하후연'] },
-      { name: '극악무도', rank: 'S', type: '돌격', sources: ['안량'] },
-      { name: '사면초가', rank: 'S', type: '액티브', sources: ['이유', '순욱'] },
-      { name: '의심암귀', rank: 'S', type: '액티브', sources: ['우길', '좌자'] },
-      { name: '삼별삼일', rank: 'S', type: '지휘', sources: ['여몽'] },
-      { name: '풍조화세', rank: 'S', type: '액티브', sources: ['주유'] },
-      { name: '치열한 화공', rank: 'S', type: '액티브', sources: ['육손'] },
-      { name: '절대반격', rank: 'S', type: '패시브', sources: ['하후돈'] },
-      { name: '침착한 대응', rank: 'S', type: '지휘', sources: ['곽가', '법정'] },
-      { name: '고성사수', rank: 'S', type: '액티브', sources: ['조비', '정보'] },
-      { name: '격렬한 설전', rank: 'S', type: '액티브', sources: ['제갈량'] },
-      { name: '적군제압', rank: 'S', type: '돌격', sources: ['마초'] },
-      { name: '병봉', rank: 'S', type: '돌격', sources: ['장연', '조조'] },
-      { name: '낙봉', rank: 'A', type: '액티브', sources: ['장임'] },
-      { name: '백미', rank: 'A', type: '패시브', sources: ['마량'] },
-      { name: '무모', rank: 'A', type: '액티브', sources: ['유봉', '관해'] },
-      { name: '유혹', rank: 'A', type: '액티브', sources: ['견희'] },
-      { name: '수이필고', rank: 'A', type: '액티브', sources: ['심배'] },
-      { name: '피할 수 없는 공격', rank: 'A', type: '액티브', sources: ['장흠'] },
-      { name: '후발제인', rank: 'A', type: '패시브', sources: ['황보숭'] },
-      { name: '천리구원', rank: 'A', type: '액티브', sources: ['왕랑'] },
-      { name: '정예병', rank: 'A', type: '액티브', sources: ['관해'] },
-      { name: '강공', rank: 'A', type: '패시브', sources: ['기령', '이각', '간옹'] },
-      { name: '불의의 습격', rank: 'A', type: '액티브', sources: ['보연사'] },
-      { name: '용맹한 행군', rank: 'A', type: '액티브', sources: ['호거아'] },
-      { name: '세찬 동향', rank: 'A', type: '액티브', sources: ['장수'] },
-      { name: '성동격서', rank: 'A', type: '액티브', sources: ['주준'] },
-      { name: '날렵한 칼날', rank: 'A', type: '돌격', sources: ['문빙'] },
-      { name: '좌절의 습격', rank: 'A', type: '액티브', sources: ['조창'] },
-      { name: '전투의 귀재', rank: 'A', type: '액티브', sources: ['조홍'] },
-      { name: '겁쟁이', rank: 'A', type: '액티브', sources: ['종요', '봉기'] },
-      { name: '무차별 도륙', rank: 'A', type: '액티브', sources: ['조진'] },
-      { name: '굳센 의지', rank: 'A', type: '패시브', sources: ['주창'] },
-      { name: '진퇴양난', rank: 'A', type: '지휘', sources: ['유봉'] },
-      { name: '분투', rank: 'A', type: '패시브', sources: ['관평'] },
-      { name: '휴전', rank: 'A', type: '액티브', sources: ['비의', '유표'] },
-      { name: '뛰어난 기량', rank: 'A', type: '액티브', sources: ['마속'] },
-      { name: '거짓 항복', rank: 'A', type: '지휘', sources: ['요화'] },
-      { name: '자가 치유', rank: 'A', type: '패시브', sources: ['동습'] },
-      { name: '불벼락', rank: 'A', type: '액티브', sources: ['장흠'] },
-      { name: '백병전', rank: 'A', type: '액티브', sources: ['정봉'] },
-      { name: '절처봉생', rank: 'A', type: '내정', sources: ['고옹'] },
-      { name: '백동성강', rank: 'A', type: '패시브', sources: ['서성', '여범'] },
-      { name: '사명 완수', rank: 'A', type: '액티브', sources: ['반장'] },
-      { name: '가혹한 세금', rank: 'A', type: '액티브', sources: ['곽사'] },
-      { name: '조련의 장인', rank: 'A', type: '내정', sources: ['장로'] },
-      { name: '숨겨진 계책', rank: 'A', type: '돌격', sources: ['한수'] },
-      { name: '용감한 제비', rank: 'A', type: '액티브', sources: ['장연'] },
-      { name: '신상사', rank: 'A', type: '액티브', sources: ['장만성'] },
-      { name: '출병 약탈', rank: 'A', type: '액티브', sources: ['이각'] },
-      { name: '고성 사수', rank: 'A', type: '액티브', sources: ['심배'] },
-      { name: '일격섬멸', rank: 'A', type: '액티브', sources: ['장량'] },
-      { name: '추방', rank: 'A', type: '액티브', sources: ['마철'] },
-      { name: '정군안민', rank: 'A', type: '지휘', sources: ['장윤'] },
-      { name: '오소유한', rank: 'A', type: '액티브', sources: ['순우경'] },
-      { name: '식주선지', rank: 'A', type: '액티브', sources: ['포신'] },
-      { name: '겸양', rank: 'A', type: '액티브', sources: ['공융'] },
-      { name: '낙뢰', rank: 'A', type: '액티브', sources: ['진림'] },
-      { name: '대항의 장벽', rank: 'A', type: '지휘', sources: ['곽회'] },
-      { name: '용맹한 사수', rank: 'A', type: '돌격', sources: ['사마가'] },
-      { name: '정화', rank: 'A', type: '액티브', sources: ['이엄'] },
-      { name: '군대 양성', rank: 'A', type: '내정', sources: ['제갈근'] },
-      { name: '진언', rank: 'A', type: '액티브', sources: ['곽도'] },
-      { name: '음한유수', rank: 'A', type: '액티브', sources: ['허공'] },
-      { name: '은후덕중', rank: 'A', type: '돌격', sources: ['유우'] },
-      { name: '수정출봉', rank: 'A', type: '패시브', sources: ['유대'] },
-      { name: '장자의 바람', rank: 'A', type: '지휘', sources: ['이만성'] },
-      { name: '요술', rank: 'A', type: '액티브', sources: ['장보'] },
-      { name: '폐경자안', rank: 'A', type: '지휘', sources: ['유장'] },
-    ];
 
     const BASE_DECKS = [
       {
@@ -659,6 +579,7 @@
         weakAgainstDecks: '화공 덱, 제어기 많은 주력 덱, 고스펙 정규 덱',
         note: '5토 등 토지 개척용 1인 덱 (병종 기병/창병 유동 운용).',
       },
+      // 한(漢) 진영 및 체험 장수 활용 덱 5종
       {
         id: 'han-trial-1',
         name: 'SP노식 · 하후연 · 하씨 (한/위 개척·전투)',
@@ -673,7 +594,7 @@
         ],
         strongAgainstDecks: '병종 상성 우선 적용 (방패병 유리 / 황금55서버 실전 확인 후 수정 가능)',
         weakAgainstDecks: '병종 상성 우선 적용 (창병 불리 / 황금55서버 실전 확인 후 수정 가능)',
-        note: '한염장명 체험/한 진영 개척 및 전투 활용. 신규 전법은 [DB·한(漢) 관리]에서 추가 가능.',
+        note: '한염장명 체험/한 진영 개척 및 전투 활용. 신규 전법은 [개인 설정·백업]에서 추가 가능.',
       },
       {
         id: 'han-trial-2',
@@ -689,7 +610,7 @@
         ],
         strongAgainstDecks: '병종 상성 우선 적용 (기병 유리 / 황금55서버 실전 확인 후 수정 가능)',
         weakAgainstDecks: '병종 상성 우선 적용 (궁병 불리 / 황금55서버 실전 확인 후 수정 가능)',
-        note: 'SP제갈량 고유전법(금낭묘계)의 액티브 발동률 보조와 관우·장비 시너지.',
+        note: '서버 체험 장수 SP제갈량을 포함한 기존 조합.',
       },
       {
         id: 'han-trial-3',
@@ -723,24 +644,11 @@
         weakAgainstDecks: '병종 상성 우선 적용 (기병 불리 / 황금55서버 실전 확인 후 수정 가능)',
         note: '체험 조조 선택 시 바로 기용 가능한 안정형 위방패(정욱 보유 시 조하정 우선).',
       },
-      {
-        id: 'han-trial-5',
-        name: '한(漢) 왕실 조합 (SP조조 · SP노식 · 하씨)',
-        faction: '한',
-        troop: '방패병',
-        tier: '0.5티어',
-        isHanOrTrial: true,
-        members: [
-          { general: 'SP조조', slots: [['혼비백산', '잠피기봉'], ['의심암귀', '관우의 상처']] },
-          { general: 'SP노식', slots: [['팔문금쇄진', '기세등등'], ['삼별삼일', '사면초가']] },
-          { general: '하씨', slots: [['봉시진', '함진영'], ['고성사수', '유혹']] },
-        ],
-        strongAgainstDecks: '병종 상성 우선 적용 (궁병 유리 / 황금55서버 실전 확인 후 수정 가능)',
-        weakAgainstDecks: '병종 상성 우선 적용 (기병 불리 / 황금55서버 실전 확인 후 수정 가능)',
-        note: '한(漢) 왕실 진영 시너지 템플릿. 미확인 신규 전법은 S1 대체 전법으로 표기되었으며 [DB·한(漢) 관리]에서 추가 가능.',
-      },
     ];
 
+    // =========================================================================
+    // 2. 상태 관리 및 localStorage 연동
+    // =========================================================================
     const STORAGE_KEY = 'sgz_s1_gold55_state_v1';
 
     let state = {
@@ -795,17 +703,233 @@
       }
     }
 
-    function getAllGenerals() { return [...BASE_GENERALS, ...state.customGenerals]; }
-    function getAllTactics() { return [...BASE_TACTICS, ...state.customTactics]; }
-    function getAllDecks() { return [...BASE_DECKS, ...state.customDecks]; }
-    function getEffectiveOwnedGenerals() { return Array.from(new Set([...state.ownedGenerals, ...state.trialGenerals])); }
+    const TROOPS = ['기병', '방패병', '궁병', '창병', '병기'];
+    const ROLES = {
+      '지력형': ['#98bde2','M5 17C1 12 4 6 8 8c0-6 5-6 6-3 4-3 8 1 6 5-1 5-8 8-13 8l-3 3m4-5 2-8m1 8 4-10m-1 9 4-6'],
+      '무력형': ['#dc9999','m3 3 4 1 12 13-2 2L4 7 3 3Zm18 0-4 1-4 4m-4 4-5 5 2 2 5-5m5 5 4-4m-16 4 4 4m10-4 2 2'],
+      '탱커형': ['#aebccd','M12 3c3 2 5 3 8 3v6c0 4-3 7-8 10-5-3-8-6-8-10V6c3 0 5-1 8-3Zm0 4v10'],
+      '힐러형': ['#a1ca97','M3 13h18c-1 5-4 7-9 7s-8-2-9-7Zm8 0C7 10 7 5 8 4c4 0 6 3 5 7m0-1c1-5 4-6 7-6 0 4-2 6-6 7'],
+      '지원형': ['#8ac8c4','m2 10 4-4 4 1 2-1 4 1 5 5-4 6-4 1-7-3-4-6Zm8-3-3 4 2 2 4-3 5 5m-7 0 4 3'],
+      '제어형': ['#bdabe2','M4 3c0 3 0 14 0 18m4-18v18m4-18v18m4-18v18m4-18v18M2 8h20M2 16h20'],
+      '내정형': ['#caa780','M3 14h18v3H3zM6 17v4m12-4v4M7 12h7l5-8m-1-1 2 1-4 7m-9 1v-2h5v2'],
+      '공성형': ['#deaa83','M3 11 12 4l9 7H3Zm3 0v7m12-7v7M3 18h18M10 13h12l-2 2H9m-2 3v3m10-3v3']
+    };
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
+      ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+    const normalizedName = value => String(value ?? '').normalize('NFC').toLowerCase().replace(/\s+/g,'');
+    const showValue = value => esc(value ?? '미확인');
+    let catalog = null;
+    let tacticById = new Map();
+    let catalogError = '';
+
+    async function loadCatalog() {
+      const response = await fetch('./s1_55_db.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (data.schema_version !== 1 || !['partial','verified'].includes(data.status) ||
+          ![data.generals,data.unique_tactics,data.inherit_tactics].every(Array.isArray) || !data.generals.length) {
+        throw new Error('JSON 형식이 맞지 않습니다.');
+      }
+      const availability = data.server_availability;
+      const states = availability?.states_by_name;
+      if (availability?.server !== '황금쾌속 55서버' || availability.season !== 1 ||
+          !states || typeof states !== 'object' || Array.isArray(states) ||
+          !Object.values(states).every(value => ['special','trial','unavailable'].includes(value))) {
+        throw new Error('서버 장수 등장 정보가 올바르지 않습니다.');
+      }
+      const tactics = new Map();
+      for (const [category, records] of [['unique',data.unique_tactics],['inherit',data.inherit_tactics]]) {
+        for (const entry of records) {
+          if (typeof entry.id !== 'string' || !entry.id || typeof entry.name !== 'string' || !entry.name ||
+              entry.category !== category || tactics.has(entry.id) || !['partial','verified'].includes(entry.verification_status)) {
+            throw new Error('전법 정보 또는 ID가 올바르지 않습니다.');
+          }
+          tactics.set(entry.id,entry);
+        }
+      }
+      const ids = new Set();
+      const names = new Set();
+      for (const general of data.generals) {
+        if (typeof general.id !== 'string' || !general.id || typeof general.name !== 'string' || !general.name ||
+            ids.has(general.id) || names.has(general.name) || !['partial','verified'].includes(general.verification_status)) {
+          throw new Error('장수 정보 또는 ID가 올바르지 않습니다.');
+        }
+        for (const [field, category] of [['unique_tactic_id','unique'],['inherit_tactic_id','inherit']]) {
+          const id = general[field];
+          if (id !== null && tactics.get(id)?.category !== category) throw new Error('연결된 전법을 찾을 수 없습니다.');
+        }
+        ids.add(general.id);
+        names.add(general.name);
+      }
+      tacticById = tactics;
+      catalog = data;
+    }
+
+    function serverStatus(name) {
+      const statuses = catalog?.server_availability.states_by_name;
+      return statuses && Object.hasOwn(statuses,name) ? statuses[name] : null;
+    }
+
+    function trialCandidates() {
+      return Object.entries(catalog?.server_availability.states_by_name ?? {})
+        .filter(([,status]) => status === 'trial').map(([name]) => name);
+    }
+
+    function activeTrials() {
+      return trialCandidates().filter(name => state.trialGenerals.includes(name));
+    }
+
+    function getAllGenerals() {
+      const canon = (catalog?.generals ?? []).map(g => ({
+        ...g,
+        rarity: g.stars,
+        rarityClass: g.rarity,
+        uniqueTactic: tacticById.get(g.unique_tactic_id)?.name,
+        inherit: tacticById.get(g.inherit_tactic_id)?.name
+      }));
+      const list = new Map(canon.map(g => [g.name,g]));
+      for (const g of state.customGenerals) if (g && typeof g.name === 'string' && !list.has(g.name)) list.set(g.name,g);
+      for (const name of trialCandidates()) {
+        if (!list.has(name)) list.set(name,{name,variant:name.startsWith('SP') ? 'SP' : undefined,trialOnly:true});
+      }
+      for (const name of state.ownedGenerals) {
+        if (typeof name === 'string' && !list.has(name)) list.set(name,{name,legacy:true});
+      }
+      return [...list.values()].filter(g => serverStatus(g.name) !== 'unavailable');
+    }
+
+    function getAllTactics() {
+      const list = new Map();
+      for (const t of catalog?.inherit_tactics ?? []) list.set(normalizedName(t.name),{...t,sources:t.sources ?? []});
+      for (const t of state.customTactics) if (t && typeof t.name === 'string' && !list.has(normalizedName(t.name))) list.set(normalizedName(t.name),t);
+      for (const name of state.ownedTactics) {
+        if (typeof name === 'string' && !list.has(normalizedName(name))) list.set(normalizedName(name),{name,sources:[],legacy:true});
+      }
+      return [...list.values()];
+    }
+
+    function ownsTactic(name) {
+      return state.ownedTactics.some(value => normalizedName(value) === normalizedName(name));
+    }
+
+    function roleBadges(g) {
+      return (g.analysis?.roles ?? []).filter(role => Object.hasOwn(ROLES,role)).map(role => {
+        const [color,path] = ROLES[role];
+        return `<span class="lab-role" style="color:${color}" title="자체 분석 역할"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>${role}</span>`;
+      }).join('');
+    }
+
+    function tacticLabel(tactic, local) {
+      const name = tactic?.name ?? local;
+      return name ? `${esc(name)}${tactic?.rank ? ' · '+esc(tactic.rank) : ''}` : '미확인';
+    }
+
+    function renderGenerals() {
+      const grid = document.getElementById('generals-grid');
+      const query = normalizedName(document.getElementById('search-general').value);
+      const ownership = document.getElementById('lab-ownership').value;
+      const exactOwned = document.getElementById('filter-owned-generals').checked;
+      const role = document.getElementById('lab-role').value;
+      const troop = document.getElementById('lab-troop').value;
+      const minimum = document.getElementById('lab-aptitude').value;
+      const ranks = 'CBAS';
+      const list = getAllGenerals().filter(g => {
+        const owned = !g.trialOnly && state.ownedGenerals.includes(g.name);
+        const trial = activeTrials().includes(g.name);
+        if (uiFilter.gFaction !== '전체' && g.faction !== uiFilter.gFaction) return false;
+        if (uiFilter.gRarity !== '전체' && Number(g.rarity) !== Number(uiFilter.gRarity)) return false;
+        if (exactOwned && !owned) return false;
+        if (ownership === 'owned' && !owned || ownership === 'trial' && !trial || ownership === 'unowned' && owned) return false;
+        if (role && !g.analysis?.roles?.includes(role)) return false;
+        if (troop && (!g.aptitude?.[troop] || ranks.indexOf(g.aptitude[troop]) < ranks.indexOf(minimum))) return false;
+        return !query || [g.name,g.uniqueTactic,g.inherit].some(value => normalizedName(value).includes(query));
+      });
+      document.getElementById('lab-card-count').textContent = `${list.length}명`;
+      grid.innerHTML = list.map((g,i) => {
+        const owned = !g.trialOnly && state.ownedGenerals.includes(g.name);
+        const trial = activeTrials().includes(g.name);
+        const unique = tacticById.get(g.unique_tactic_id);
+        const inherit = tacticById.get(g.inherit_tactic_id);
+        const rarity = g.rarity === 5 ? g.rarityClass : null;
+        return `<article class="lab-card" data-owned="${owned}" data-rarity="${esc(rarity)}">
+          <div class="lab-meta"><span>${showValue(g.faction)}</span>${g.rarity ? `<span class="lab-stars" data-rarity="${esc(rarity)}">${esc(g.rarity)}성 ${esc(rarity)}</span>` : ''}
+          ${g.variant === 'SP' ? '<span>SP</span>' : ''}${trial ? '<span>체험</span>' : ''}
+          ${serverStatus(g.name) === 'special' ? '<span>특별 등장</span>' : ''}${g.legacy ? '<span>개인 기록</span>' : ''}</div>
+          <h3>${esc(g.name)}</h3>
+          <div class="lab-roles">${roleBadges(g)}</div>
+          <dl class="lab-tech"><dt>고유</dt><dd>${tacticLabel(unique,g.uniqueTactic)}</dd><dt>전승</dt><dd>${tacticLabel(inherit,g.inherit)}</dd></dl>
+          <div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type => `<span><small>${type}</small><b>${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div>
+          <div class="lab-actions">${g.trialOnly ? '<span class="lab-note">체험 장수 선택에서 이용</span>' : `<button class="lab-action" data-select="${i}" aria-pressed="${owned}">${owned ? '보유 중' : '보유 추가'}</button>`}<button class="lab-action" data-detail="${i}">상세</button></div>
+        </article>`;
+      }).join('') || '<p class="lab-note">조건에 맞는 장수가 없습니다.</p>';
+      grid.onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button.dataset.select !== undefined) toggleGeneral(list[Number(button.dataset.select)].name);
+        if (button.dataset.detail !== undefined) showGeneralDetails(list[Number(button.dataset.detail)]);
+      };
+    }
+
+    function showGeneralDetails(g) {
+      const descriptions = [ ['고유 전법', tacticById.get(g.unique_tactic_id)], ['전승 전법', tacticById.get(g.inherit_tactic_id)] ];
+      const content = descriptions.map(([label,t]) => {
+        const activation = typeof t?.activation_pct === 'number' ? t.activation_pct+'%' : null;
+        return `<h3>${label} · ${tacticLabel(t)}</h3><p class="lab-note">유형 ${showValue(t?.type)} · 발동률 ${showValue(activation)} · 대상 ${showValue(t?.target)}</p>
+        <p>${esc(t?.summary ?? '효과 검증 중')}</p>
+        ${t?.sources?.length ? `<p class="lab-note">전승 출처 ${esc(t.sources.join(', '))}</p>` : ''}
+        ${t?.troop_restrictions?.length ? `<p class="lab-note">병종 제한 ${esc(t.troop_restrictions.join(', '))}</p>` : ''}`;
+      }).join('');
+      document.getElementById('lab-detail-body').innerHTML = `<h2 id="lab-detail-title">${esc(g.name)}</h2><p class="lab-note">코스트 ${showValue(g.cost)} ·
+      희귀도 ${showValue(g.rarityClass)} · 첫 등장 시즌 ${showValue(g.season_introduced)}</p>
+      <table><thead><tr><th>능력치</th><th>표시 수치</th><th>성장치</th></tr></thead><tbody>${['무력','지력','통솔','속도','정치','매력'].map(key => `<tr><th scope="row">${key}</th><td>${showValue(g.stats?.[key])}</td><td>${showValue(g.growth?.[key])}</td></tr>`).join('')}</tbody></table>
+      ${content}`;
+      document.getElementById('lab-detail').showModal();
+    }
+
+    function renderCatalogStatus() {
+      const status = document.getElementById('lab-status');
+      status.dataset.error = Boolean(catalogError);
+      status.textContent = catalogError || (catalog?.status === 'partial'
+        ? '기준 DB 일부 검증 완료 · 확인 중인 수치와 희귀도는 미확인으로 표시됩니다.'
+        : '기준 DB 연결 완료');
+    }
+
+    async function initialize() {
+      loadState();
+      const role = document.getElementById('lab-role');
+      const troop = document.getElementById('lab-troop');
+      Object.keys(ROLES).forEach(value => role.add(new Option(value,value)));
+      TROOPS.forEach(value => troop.add(new Option(value,value)));
+      for (const id of ['lab-role','lab-troop','lab-ownership','lab-aptitude']) {
+        document.getElementById(id).addEventListener('change',renderGenerals);
+      }
+      try {
+        await loadCatalog();
+      } catch (error) {
+        catalogError = `기준 DB를 불러오지 못했습니다. index.html과 s1_55_db.json이 같은 폴더에 있는지 확인하세요. (${error.message})`;
+      }
+      renderCatalogStatus();
+      updateHeaderCounts();
+      renderTrialGenerals();
+      renderGenerals();
+      renderTactics();
+      renderDecks();
+      renderCustomSummary();
+    }
+
+    function getAllDecks() { return [...BASE_DECKS, ...state.customDecks].filter(deck => deck.members.every(member => serverStatus(member.general) !== 'unavailable')); }
+    function getEffectiveOwnedGenerals() { return [...new Set([...state.ownedGenerals.filter(name => !trialCandidates().includes(name) || catalog.generals.some(g => g.name === name)), ...activeTrials()])].filter(name => serverStatus(name) !== 'unavailable'); }
 
     function getInheritTacticName(general) {
       if (general.inherit) return general.inherit;
+      if (general.id) return '미확인';
       const found = getAllTactics().find(t => (t.sources || []).includes(general.name));
       return found ? found.name : '-';
     }
 
+    // =========================================================================
+    // 3. UI 유틸 (탭 전환, 토스트, 모달)
+    // =========================================================================
     let modalCallback = null;
 
     function openModal(title, message, onConfirm) {
@@ -835,7 +959,7 @@
     }
 
     function switchTab(tabName) {
-      ['generals', 'tactics', 'decks', 'db'].forEach(t => {
+      ['generals', 'tactics', 'decks', 'db', 'member'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tabName) {
@@ -855,7 +979,7 @@
     function updateHeaderCounts() {
       const effectiveOwned = getEffectiveOwnedGenerals();
       document.getElementById('header-general-count').textContent = effectiveOwned.length;
-      document.getElementById('header-trial-count').textContent = state.trialGenerals.length;
+      document.getElementById('header-trial-count').textContent = activeTrials().length;
       document.getElementById('header-tactic-count').textContent = state.ownedTactics.length;
 
       const readyCount = getAllDecks().filter(deck =>
@@ -883,7 +1007,11 @@
       );
     }
 
+    // =========================================================================
+    // 4. 탭 1: 체험 장수 & 보유 장수
+    // =========================================================================
     function toggleTrialGeneral(name) {
+      if (serverStatus(name) !== 'trial') return;
       const idx = state.trialGenerals.indexOf(name);
       if (idx >= 0) state.trialGenerals.splice(idx, 1);
       else state.trialGenerals.push(name);
@@ -893,35 +1021,18 @@
       renderGenerals();
     }
 
-    function addCustomTrialCandidate(e) {
-      e.preventDefault();
-      const input = document.getElementById('quick-trial-input');
-      const name = input.value.trim();
-      if (!name) return;
-
-      const allPool = [...BASE_TRIAL_CANDIDATES, ...state.customTrialPool];
-      if (!allPool.includes(name)) state.customTrialPool.push(name);
-      if (!state.trialGenerals.includes(name)) state.trialGenerals.push(name);
-      saveState();
-      input.value = '';
-      updateHeaderCounts();
-      renderTrialGenerals();
-      renderGenerals();
-      showToast(`체험 장수 [${name}] 추가 및 선택 완료!`);
-    }
-
     function renderTrialGenerals() {
       const grid = document.getElementById('trial-generals-grid');
       if (!grid) return;
       const allGenerals = getAllGenerals();
-      const pool = Array.from(new Set([...BASE_TRIAL_CANDIDATES, ...state.customTrialPool]));
+      const pool = trialCandidates();
 
       grid.innerHTML = pool.map(name => {
         const isSelected = state.trialGenerals.includes(name);
         const info = allGenerals.find(g => g.name === name);
-        const faction = info ? info.faction : '한';
+        const faction = info?.faction ?? '미확인';
         const fMeta = FACTION_META[faction] || FACTION_META['한'];
-        const subText = info && info.uniqueTactic ? `고유: ${info.uniqueTactic}` : `${faction} 진영 체험`;
+        const subText = info && info.uniqueTactic ? `고유: ${info.uniqueTactic}` : `서버 체험`;
 
         return `
           <button type="button" onclick="toggleTrialGeneral('${name.replace(/'/g, "\\'")}')"
@@ -956,4 +1067,459 @@
           btn.classList.remove('bg-[#0f1115]', 'text-gray-400', 'border-gray-700');
         } else {
           btn.classList.remove('bg-[#d4af37]/20', 'text-[#f3d46b]', 'border-[#d4af37]/40');
-          btn.classList.add('bg-[#0f1115]', 'text-
+          btn.classList.add('bg-[#0f1115]', 'text-gray-400', 'border-gray-700');
+        }
+      });
+      renderGenerals();
+    }
+
+    function toggleGeneral(name) {
+      const idx = state.ownedGenerals.indexOf(name);
+      if (idx >= 0) state.ownedGenerals.splice(idx, 1);
+      else state.ownedGenerals.push(name);
+      saveState();
+      updateHeaderCounts();
+      renderGenerals();
+    }
+
+    // =========================================================================
+    // 5. 탭 2: 보유 전법
+    // =========================================================================
+    function setTacticRank(rank) {
+      uiFilter.tRank = rank;
+      document.querySelectorAll('.trank-btn').forEach(btn => {
+        if (btn.dataset.trank === rank) btn.classList.add('ring-2', 'ring-[#d4af37]');
+        else btn.classList.remove('ring-2', 'ring-[#d4af37]');
+      });
+      renderTactics();
+    }
+
+    function toggleTactic(name) {
+      if (ownsTactic(name)) state.ownedTactics = state.ownedTactics.filter(value => normalizedName(value) !== normalizedName(name));
+      else state.ownedTactics.push(name);
+      saveState();
+      updateHeaderCounts();
+      renderTactics();
+    }
+
+    function requestAutoCheckTactics() {
+      const effectiveOwned = getEffectiveOwnedGenerals();
+      if (effectiveOwned.length === 0) {
+        showToast('먼저 [장수 & 체험] 탭에서 보유하거나 체험 중인 장수를 선택해 주세요.');
+        return;
+      }
+      openModal(
+        '전승 가능 전법 자동 체크',
+        '현재 보유/체험 중인 장수로 전승할 수 있는 모든 전법을 자동으로 보유 체크할까요? (기존 체크는 유지됩니다)',
+        () => {
+          let added = 0;
+          getAllTactics().forEach(t => {
+            const canInherit = (t.sources || []).some(src => effectiveOwned.includes(src));
+            if (canInherit && !ownsTactic(t.name)) {
+              state.ownedTactics.push(t.name);
+              added++;
+            }
+          });
+          saveState();
+          updateHeaderCounts();
+          renderTactics();
+          showToast(added > 0 ? `전승 가능 전법 ${added}개가 자동 체크되었습니다.` : '새로 추가할 전승 가능 전법이 없습니다.');
+        }
+      );
+    }
+
+    function renderTactics() {
+      const grid = document.getElementById('tactics-grid');
+      const query = normalizedName(document.getElementById('search-tactic').value);
+      const ownedOnly = document.getElementById('filter-owned-tactics').checked;
+
+      const list = getAllTactics().filter(t => {
+        if (uiFilter.tRank !== '전체' && t.rank !== uiFilter.tRank) return false;
+        if (ownedOnly && !ownsTactic(t.name)) return false;
+        if (query) {
+          const srcText = normalizedName((t.sources || []).join(','));
+          if (!normalizedName(t.name).includes(query) && !srcText.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-gray-500">조건에 맞는 전법이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((t, index) => {
+        const owned = ownsTactic(t.name);
+        const rankBadge = t.rank === 'S'
+          ? 'bg-[#d4af37]/20 text-[#f3d46b] border-[#d4af37]/40'
+          : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+        const srcText = t.sources?.length ? t.sources.join(', ') : (t.id ? '미확인' : '개인 기록');
+
+        return `
+          <button type="button" data-tactic-index="${index}"
+            class="text-left p-3 rounded-xl bg-[#181c24] hover:bg-[#1f2530] border transition flex items-center justify-between gap-2 ${owned ? 'gold-glow border-[#d4af37]' : 'border-gray-800'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${rankBadge}">${t.rank ? esc(t.rank)+'급' : '등급 미확인'}</span>
+                <span class="text-[11px] text-gray-400">${esc(t.type || '유형 미확인')}</span>
+              </div>
+              <div class="text-sm font-bold text-white mt-1 truncate">${esc(t.name)}</div>
+              <div class="text-[11px] text-gray-400 truncate">전승: ${esc(srcText)}</div>
+            </div>
+            <span class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold ${owned ? 'bg-[#d4af37] text-[#0f1115]' : 'bg-[#0f1115] border border-gray-700 text-transparent'}">✓</span>
+          </button>
+        `;
+      }).join('');
+      grid.onclick = event => {
+        const button = event.target.closest('[data-tactic-index]');
+        if (button) toggleTactic(list[Number(button.dataset.tacticIndex)].name);
+      };
+    }
+
+    // =========================================================================
+    // 6. 탭 3: 추천 덱 평가 및 렌더링 (병종 상성 + 유리/카운터 덱 표시)
+    // =========================================================================
+    function evaluateDeck(deck) {
+      const effectiveOwned = getEffectiveOwnedGenerals();
+      const totalGenerals = deck.members.length;
+      const ownedGeneralsCount = deck.members.filter(m => effectiveOwned.includes(m.general)).length;
+      const generalRatio = totalGenerals > 0 ? ownedGeneralsCount / totalGenerals : 0;
+
+      let totalSlots = 0;
+      let filledSlots = 0;
+      deck.members.forEach(m => {
+        (m.slots || []).forEach(slotOptions => {
+          if (slotOptions && slotOptions.length > 0) {
+            totalSlots++;
+            if (slotOptions.some(opt => ownsTactic(opt))) filledSlots++;
+          }
+        });
+      });
+      const tacticRatio = totalSlots > 0 ? filledSlots / totalSlots : 0;
+
+      return { ...deck, ownedGeneralsCount, totalGenerals, generalRatio, filledSlots, totalSlots, tacticRatio };
+    }
+
+    function renderDecks() {
+      if (catalogError) {
+        document.getElementById('decks-list').textContent = '기준 DB를 다시 불러온 뒤 추천 덱을 확인할 수 있습니다.';
+        return;
+      }
+      const container = document.getElementById('decks-list');
+      const readyOnly = document.getElementById('filter-ready-decks').checked;
+      const hanTrialOnly = document.getElementById('filter-han-trial-decks').checked;
+      const troopFilter = document.getElementById('filter-deck-troop').value;
+      const factionFilter = document.getElementById('filter-deck-faction').value;
+      const effectiveOwned = getEffectiveOwnedGenerals();
+
+      let evaluated = getAllDecks().map(evaluateDeck).filter(d => {
+        if (readyOnly && d.generalRatio < 1) return false;
+        if (hanTrialOnly && !d.isHanOrTrial && d.faction !== '한') return false;
+        if (troopFilter !== '전체' && d.troop !== troopFilter) return false;
+        if (factionFilter !== '전체' && d.faction !== factionFilter) return false;
+        return true;
+      });
+
+      // 정렬: 장수 충족률 -> 전법 충족률 -> 티어 순
+      evaluated.sort((a, b) => {
+        if (b.generalRatio !== a.generalRatio) return b.generalRatio - a.generalRatio;
+        if (b.tacticRatio !== a.tacticRatio) return b.tacticRatio - a.tacticRatio;
+        return (TIER_ORDER[a.tier] ?? 99) - (TIER_ORDER[b.tier] ?? 99);
+      });
+
+      if (evaluated.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 bg-[#181c24] border border-gray-800 rounded-xl text-sm text-gray-400">조건에 맞는 추천 덱이 없습니다. 필터를 조정하거나 장수를 추가 선택해 보세요.</div>`;
+        return;
+      }
+
+      container.innerHTML = evaluated.map(deck => {
+        const fMeta = FACTION_META[deck.faction] || FACTION_META['군'];
+        const tMeta = TROOP_COUNTER_MAP[deck.troop] || { strongAgainst: '-', weakAgainst: '-', color: 'bg-gray-700 text-gray-200 border-gray-600' };
+        const genPct = Math.round(deck.generalRatio * 100);
+        const tacPct = Math.round(deck.tacticRatio * 100);
+        const isReady = deck.generalRatio === 1;
+
+        const membersHtml = deck.members.map((m, idx) => {
+          const isOwned = state.ownedGenerals.includes(m.general);
+          const isTrial = activeTrials().includes(m.general);
+          const hasGen = effectiveOwned.includes(m.general);
+          const roleLabel = idx === 0 ? '주장' : '부장';
+
+          const slotsHtml = (m.slots || []).map(opts => {
+            if (!opts || opts.length === 0) return '';
+            return `<div class="flex flex-wrap gap-1">${opts.map(opt => {
+              const hasTac = ownsTactic(opt);
+              return `<span class="px-1.5 py-0.5 rounded text-[11px] font-medium border ${hasTac ? 'bg-[#d4af37]/20 text-[#f3d46b] border-[#d4af37]/50' : 'bg-[#181c24] text-gray-500 border-gray-800'}">${opt}</span>`;
+            }).join('')}</div>`;
+          }).join('');
+
+          return `
+            <div class="bg-[#0f1115] rounded-lg p-2.5 border ${hasGen ? (isTrial && !isOwned ? 'border-amber-400/60' : 'border-green-500/40') : 'border-gray-800'} space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] text-gray-500 font-semibold">${roleLabel}</span>
+                ${isTrial
+                  ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-[#0f1115]">체험</span>`
+                  : `<span class="text-xs font-bold ${hasGen ? 'text-green-400' : 'text-gray-500'}">${hasGen ? '보유' : '미보유'}</span>`
+                }
+              </div>
+              <div class="text-sm font-bold ${hasGen ? 'text-white' : 'text-gray-500'}">${m.general}</div>
+              <div class="space-y-1.5 pt-1 border-t border-gray-800/80">${slotsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-[#181c24] rounded-xl p-4 border ${isReady ? 'border-[#d4af37]/70 gold-glow' : 'border-gray-800'} space-y-3.5">
+            <!-- 덱 헤더 & 병종 상성 뱃지 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded border ${fMeta.badge}">${deck.faction}</span>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded border ${tMeta.color}">${deck.troop}</span>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">${deck.tier}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white ml-0.5">${deck.name}</h3>
+                </div>
+                <!-- 자동 계산된 병종 유리/불리 뱃지 -->
+                <div class="flex items-center gap-2 flex-wrap text-[11px]">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                    ▲ 유리 병종: ${tMeta.strongAgainst}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
+                    ▼ 불리 병종: ${tMeta.weakAgainst}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 충족률 요약 -->
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-[#0f1115] border border-gray-800">
+                  장수 <strong class="${isReady ? 'text-green-400' : 'text-[#f3d46b]'}">${deck.ownedGeneralsCount}/${deck.totalGenerals}</strong> (${genPct}%)
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#0f1115] border border-gray-800">
+                  전법 <strong class="text-blue-400">${deck.filledSlots}/${deck.totalSlots}</strong> (${tacPct}%)
+                </span>
+              </div>
+            </div>
+
+            <!-- 장수 & 전법 구성 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${membersHtml}
+            </div>
+
+            <!-- 2단 상성 박스: 이길 수 있는 덱 vs 피해야 하는 덱 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+              <div class="rounded-lg p-3 bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+                <div class="text-xs font-bold text-emerald-300">🟢 이길 수 있는 덱 (유리)</div>
+                <p class="text-xs text-gray-200 leading-relaxed">${deck.strongAgainstDecks || `병종 상성 우선 적용 (${tMeta.strongAgainst} 유리)`}</p>
+              </div>
+              <div class="rounded-lg p-3 bg-rose-500/10 border border-rose-500/30 space-y-1">
+                <div class="text-xs font-bold text-rose-300">🔴 피해야 하는 덱 (카운터)</div>
+                <p class="text-xs text-gray-200 leading-relaxed">${deck.weakAgainstDecks || `병종 상성 우선 적용 (${tMeta.weakAgainst} 불리)`}</p>
+              </div>
+            </div>
+
+            ${deck.note ? `<p class="text-xs text-gray-400 bg-[#0f1115]/70 px-3 py-2 rounded-lg border border-gray-800/80">💡 ${deck.note}</p>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. 탭 4: 커스텀 DB 추가 및 JSON 백업/복원
+    // =========================================================================
+    function addCustomGeneral(e) {
+      e.preventDefault();
+      const name = document.getElementById('cg-name').value.trim();
+      const faction = document.getElementById('cg-faction').value;
+      const rarity = Number(document.getElementById('cg-rarity').value);
+      const inherit = document.getElementById('cg-inherit').value.trim() || '직접 추가';
+
+      if (!name) return;
+      state.customGenerals.push({ name, faction, rarity, inherit, hanVerified: faction === '한' });
+      saveState();
+      e.target.reset();
+      renderGenerals();
+      renderCustomSummary();
+      showToast(`장수 [${name}] DB에 추가 완료!`);
+    }
+
+    function addCustomTactic(e) {
+      e.preventDefault();
+      const name = document.getElementById('ct-name').value.trim();
+      const rank = document.getElementById('ct-rank').value;
+      const type = document.getElementById('ct-type').value.trim() || '전법';
+      const sources = document.getElementById('ct-sources').value.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (!name) return;
+      state.customTactics.push({ name, rank, type, sources });
+      saveState();
+      e.target.reset();
+      renderTactics();
+      renderCustomSummary();
+      showToast(`전법 [${name}] DB에 추가 완료!`);
+    }
+
+    function addCustomDeck(e) {
+      e.preventDefault();
+      const name = document.getElementById('cd-name').value.trim();
+      const faction = document.getElementById('cd-faction').value;
+      const troop = document.getElementById('cd-troop').value;
+      const tier = document.getElementById('cd-tier').value;
+      const strongAgainstDecks = document.getElementById('cd-strong').value.trim();
+      const weakAgainstDecks = document.getElementById('cd-weak').value.trim();
+      const note = document.getElementById('cd-note').value.trim();
+
+      const parseSlots = (id1, id2) => {
+        const s1 = document.getElementById(id1).value.split(',').map(x => x.trim()).filter(Boolean);
+        const s2 = document.getElementById(id2).value.split(',').map(x => x.trim()).filter(Boolean);
+        const res = [];
+        if (s1.length) res.push(s1);
+        if (s2.length) res.push(s2);
+        return res;
+      };
+
+      const members = [];
+      [1, 2, 3].forEach(i => {
+        const gName = document.getElementById(`cd-m${i}`).value.trim();
+        if (gName) {
+          members.push({ general: gName, slots: parseSlots(`cd-m${i}-t1`, `cd-m${i}-t2`) });
+        }
+      });
+
+      if (!name || members.length === 0) return;
+
+      state.customDecks.push({
+        id: 'custom-' + Date.now(),
+        name,
+        faction,
+        troop,
+        tier,
+        isHanOrTrial: faction === '한',
+        members,
+        strongAgainstDecks: strongAgainstDecks || `병종 상성 우선 적용 (${TROOP_COUNTER_MAP[troop]?.strongAgainst || '-'} 유리)`,
+        weakAgainstDecks: weakAgainstDecks || `병종 상성 우선 적용 (${TROOP_COUNTER_MAP[troop]?.weakAgainst || '-'} 불리)`,
+        note,
+      });
+
+      saveState();
+      e.target.reset();
+      updateHeaderCounts();
+      renderDecks();
+      renderCustomSummary();
+      showToast(`추천 덱 [${name}] 추가 완료!`);
+    }
+
+    function renderCustomSummary() {
+      const el = document.getElementById('custom-db-summary');
+      if (el) {
+        el.textContent = `추가됨: 장수 ${state.customGenerals.length} · 전법 ${state.customTactics.length} · 덱 ${state.customDecks.length}`;
+      }
+    }
+
+    function exportJsonData() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = jsonStr;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON 데이터가 클립보드에 복사되었습니다!');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 수동으로 복사해 주세요.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function toggleImportBox() {
+      document.getElementById('import-box').classList.toggle('hidden');
+    }
+
+    function applyImportJson() {
+      const raw = document.getElementById('import-json-text').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        state.ownedGenerals = Array.isArray(parsed.ownedGenerals) ? parsed.ownedGenerals : state.ownedGenerals;
+        state.trialGenerals = Array.isArray(parsed.trialGenerals) ? parsed.trialGenerals : state.trialGenerals;
+        state.customTrialPool = Array.isArray(parsed.customTrialPool) ? parsed.customTrialPool : state.customTrialPool;
+        state.ownedTactics = Array.isArray(parsed.ownedTactics) ? parsed.ownedTactics : state.ownedTactics;
+        state.customGenerals = Array.isArray(parsed.customGenerals) ? parsed.customGenerals : state.customGenerals;
+        state.customTactics = Array.isArray(parsed.customTactics) ? parsed.customTactics : state.customTactics;
+        state.customDecks = Array.isArray(parsed.customDecks) ? parsed.customDecks : state.customDecks;
+
+        saveState();
+        updateHeaderCounts();
+        renderTrialGenerals();
+        renderGenerals();
+        renderTactics();
+        renderDecks();
+        renderCustomSummary();
+        document.getElementById('import-box').classList.add('hidden');
+        document.getElementById('import-json-text').value = '';
+        showToast('JSON 데이터를 성공적으로 불러왔습니다!');
+      } catch (e) {
+        showToast('올바른 JSON 형식이 아닙니다.');
+      }
+    }
+
+
+    // =========================================================================
+    // 4. 회원 데이터 / 로컬 OCR / Firebase 선택 연동 (개발판)
+    // =========================================================================
+    let memberFirebase = null;
+    let memberAuth = null;
+    let memberDb = null;
+    let currentMember = null;
+    // 실제 배포 전 Firebase 콘솔에서 발급한 값으로 아래 설정을 채우세요.
+    const FIREBASE_CONFIG = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+
+
+    function setMemberStatus(msg) { const el=document.getElementById('member-auth-status'); if(el) el.textContent=msg; }
+    function loadFirebaseSdk() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) { setMemberStatus('Firebase 설정 전 · 이 브라우저에만 저장'); return false; }
+      return true;
+    }
+    async function memberLogin() {
+      if (!loadFirebaseSdk()) { showToast('Firebase 설정값을 먼저 입력해야 합니다.'); return; }
+      try {
+        if (!window.firebase) { showToast('Firebase SDK를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'); return; }
+        if (!memberFirebase) { memberFirebase=window.firebase.initializeApp(FIREBASE_CONFIG); memberAuth=window.firebase.auth(); memberDb=window.firebase.firestore(); memberAuth.onAuthStateChanged(async user=>{ currentMember=user||null; setMemberStatus(user ? `로그인: ${user.email||user.uid}` : '로그아웃 상태'); document.getElementById('member-login').classList.toggle('hidden',!!user); document.getElementById('member-logout').classList.toggle('hidden',!user); }); }
+        const provider=new window.firebase.auth.GoogleAuthProvider(); await memberAuth.signInWithPopup(provider);
+      } catch(e) { console.error(e); showToast('로그인 실패: '+(e.message||e.code)); }
+    }
+    async function memberLogout() { if(memberAuth) await memberAuth.signOut(); }
+    function memberPayload() { return { schemaVersion:1, ownedGenerals:state.ownedGenerals, trialGenerals:state.trialGenerals, ownedTactics:state.ownedTactics, updatedAt:new Date().toISOString() }; }
+    async function syncMemberData() {
+      if(!currentMember || !memberDb) { showToast('먼저 Firebase Google 로그인을 완료하세요.'); return; }
+      try { await memberDb.collection('users').doc(currentMember.uid).set({ inventory:memberPayload(), updatedAt:window.firebase.firestore.FieldValue.serverTimestamp() },{merge:true}); showToast('내 계정에 보유 데이터 저장 완료'); }
+      catch(e){ console.error(e); showToast('저장 실패: '+(e.message||e.code)); }
+    }
+    async function runLocalOcr() {
+      const files=document.getElementById('member-screenshot').files; const progress=document.getElementById('ocr-progress');
+      if(!files || !files.length){ showToast('먼저 스크린샷을 선택하세요.'); return; }
+      if(!window.Tesseract){ progress.textContent='OCR 엔진 로딩 실패. 새로고침 후 다시 시도하세요.'; return; }
+      progress.textContent='브라우저에서 이미지 처리 중… 원본 파일은 업로드하지 않습니다.'; let all='';
+      try { for(let i=0;i<files.length;i++){ progress.textContent=`이미지 ${i+1}/${files.length} 인식 중…`; const result=await Tesseract.recognize(files[i],'kor+eng',{ logger:m=>{ if(m.status==='recognizing text') progress.textContent=`이미지 ${i+1}/${files.length}: ${Math.round((m.progress||0)*100)}%`; } }); all+=`\n[${files[i].name}]\n`+result.data.text+'\n'; }
+        document.getElementById('ocr-result').value=all.trim(); renderOcrCandidates(); progress.textContent='인식 완료. 아래 후보를 반드시 확인하세요.';
+      } catch(e){ console.error(e); progress.textContent='인식 오류: '+e.message; }
+    }
+    function renderOcrCandidates(){
+      const raw=document.getElementById('ocr-result').value; const known=[...new Set(getAllGenerals().filter(g=>!g.trialOnly).map(g=>g.name))];
+      const found=known.filter(n=>raw.includes(n)); const box=document.getElementById('ocr-candidates');
+      box.innerHTML=found.length?found.map(n=>`<label class="inline-flex items-center gap-1 rounded-lg border border-gray-700 bg-[#0f1115] px-2 py-1 text-xs"><input type="checkbox" class="ocr-name-check accent-[#d4af37]" value="${n.replace(/"/g,'&quot;')}" checked> ${n}</label>`).join(''):'<span class="text-xs text-gray-500">기준 DB와 일치하는 장수명이 없습니다. 결과를 직접 수정하거나 아래 수동 입력을 이용하세요.</span>';
+    }
+    function addOcrNamesToInventory(){
+      renderOcrCandidates(); const selected=[...document.querySelectorAll('.ocr-name-check:checked')].map(x=>x.value);
+      if(!selected.length){ showToast('확인된 장수 후보를 선택하세요.'); return; }
+      state.ownedGenerals=[...new Set([...state.ownedGenerals,...selected])]; saveState(); updateHeaderCounts(); renderGenerals(); renderDecks(); showToast(`${selected.length}명 보유 목록에 추가했습니다.`);
+    }
+    function downloadMemberBackup(){ const blob=new Blob([JSON.stringify({schemaVersion:1,...memberPayload()},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='삼전랩_개인보유데이터.json'; a.click(); URL.revokeObjectURL(a.href); }
+    function importMemberBackup(event){ const f=event.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d.ownedGenerals))state.ownedGenerals=d.ownedGenerals; if(Array.isArray(d.trialGenerals))state.trialGenerals=d.trialGenerals; if(Array.isArray(d.ownedTactics))state.ownedTactics=d.ownedTactics; saveState(); updateHeaderCounts(); renderTrialGenerals(); renderGenerals(); renderTactics(); renderDecks(); showToast('개인 데이터 불러오기 완료'); }catch(e){showToast('JSON 파일을 읽을 수 없습니다.');} }; r.readAsText(f); }
+    document.addEventListener('input',e=>{if(e.target?.id==='ocr-result')renderOcrCandidates();});
+
+    // 초기화 실행
+    window.addEventListener('DOMContentLoaded', initialize);
+  </script>
+</body>
+</html>
