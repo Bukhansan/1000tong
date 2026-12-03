@@ -1,0 +1,611 @@
+{
+  "schema_version": 1,
+  "decks": [
+    {
+      "id": "CN-LZ-001",
+      "name": "SP노식·일반 여포·허유 궁병 참고",
+      "server": "중국",
+      "season": null,
+      "troop": "궁병",
+      "cost": null,
+      "role_synergy": "방어 지원으로 일반 여포가 공격을 이어가는지 검토",
+      "members": [
+        {
+          "general_id": "g-a84a91009858444c",
+          "raw_general": "SP卢植",
+          "role": "주장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "雁形阵",
+              "kr_id": "t-e14a98eac2179998",
+              "mapping_status": "matched",
+              "mapping_evidence": {
+                "foreign": [
+                  "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                  "https://junshipt.cn/tw/t/yanhangzhen.html"
+                ],
+                "dimensions": [
+                  "SP노식 전승",
+                  "진법",
+                  "표시 발동률 100%",
+                  "궁병·병기",
+                  "통솔 판정 및 피해 감소·약화 효과 전이"
+                ],
+                "kr_source": "스크린샷 2026-12-02 234222.jpg"
+              },
+              "alternatives": []
+            },
+            {
+              "raw": "草船借箭",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-4c9a420533472c4c",
+          "raw_general": "吕布",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "当锋摧决",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "摧锋断刃",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-ba2ceb817c19020b",
+          "raw_general": "许攸",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "临危救主",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "横戈跃马",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        }
+      ],
+      "stages": null,
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "url": "https://news.17173.com/content/10252025/052706143.shtml",
+          "checked_on": "2026-12-03"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "해외 공략 참고",
+      "gameplay_eligible": false,
+      "exclusion_reason": "한국 시즌1 적용과 다수 전법 미확인"
+    },
+    {
+      "id": "CN-LZ-002",
+      "name": "SP노식·장각·좌자 궁병 참고",
+      "server": "중국",
+      "season": null,
+      "troop": "궁병",
+      "cost": null,
+      "role_synergy": "방어 지원과 장각의 책략 피해를 결합하는 역할 배치 참고",
+      "members": [
+        {
+          "general_id": "g-a84a91009858444c",
+          "raw_general": "SP卢植",
+          "role": "주장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "雁形阵",
+              "kr_id": "t-e14a98eac2179998",
+              "mapping_status": "matched",
+              "mapping_evidence": {
+                "foreign": [
+                  "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                  "https://junshipt.cn/tw/t/yanhangzhen.html"
+                ],
+                "dimensions": [
+                  "SP노식 전승",
+                  "진법",
+                  "표시 발동률 100%",
+                  "궁병·병기",
+                  "통솔 판정 및 피해 감소·약화 효과 전이"
+                ],
+                "kr_source": "스크린샷 2026-12-02 234222.jpg"
+              },
+              "alternatives": []
+            },
+            {
+              "raw": "草船借箭",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-b2a694bd5660a0e1",
+          "raw_general": "张角",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "太平道法",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "士别三日",
+              "kr_id": "t-f72d2c372168525f",
+              "mapping_status": "matched",
+              "mapping_evidence": {
+                "foreign": [
+                  "https://sgz.ejoy.com/m/station/detail-350659307657771017-367353730802137089",
+                  "https://tqccl.com/zh/tra-cuu/chien-phap/si-biet-tam-nhat/"
+                ],
+                "dimensions": [
+                  "여몽 전승",
+                  "패시브",
+                  "표시 발동률 100%",
+                  "첫 3턴 일반 공격 불가·회피",
+                  "4턴 지력 상승 및 책략 피해"
+                ],
+                "kr_source": "스크린샷 2026-12-02 233641.jpg"
+              },
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-3a1abdf8dc0dcc8c",
+          "raw_general": "左慈",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "竭力佐谋",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "刮骨疗毒",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        }
+      ],
+      "stages": null,
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "url": "https://news.17173.com/content/10252025/052706143.shtml",
+          "checked_on": "2026-12-03"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "해외 공략 참고",
+      "gameplay_eligible": false,
+      "exclusion_reason": "한국 시즌1 적용과 다수 전법 미확인"
+    },
+    {
+      "id": "TW-LZ-003",
+      "name": "SP노식 중심 대만 궁병 참고",
+      "server": "대만",
+      "season": "PK-S27",
+      "troop": "궁병",
+      "cost": null,
+      "role_synergy": "방어 역할과 보조 피해 담당의 배치 참고",
+      "members": [
+        {
+          "general_id": "g-a84a91009858444c",
+          "raw_general": "SP 盧植",
+          "role": "주장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "雁行陣",
+              "kr_id": "t-e14a98eac2179998",
+              "mapping_status": "matched",
+              "mapping_evidence": {
+                "foreign": [
+                  "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                  "https://junshipt.cn/tw/t/yanhangzhen.html"
+                ],
+                "dimensions": [
+                  "SP노식 전승",
+                  "진법",
+                  "표시 발동률 100%",
+                  "궁병·병기",
+                  "통솔 판정 및 피해 감소·약화 효과 전이"
+                ],
+                "kr_source": "스크린샷 2026-12-02 234222.jpg"
+              },
+              "alternatives": []
+            },
+            {
+              "raw": "剛柔並濟",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": null,
+          "raw_general": "SP 董卓",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "桃園結義",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "上兵伐謀",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": null,
+          "raw_general": "SP 貂蟬",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "深藏若虛",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "勠力同心",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        }
+      ],
+      "stages": null,
+      "favorable": null,
+      "unfavorable": null,
+      "battle": {
+        "source_kind": "해외 게시글 소개문",
+        "confirmed_same_season": false,
+        "summary": "소개문에 승리 1건과 무승부 1건이 언급됨. 해당 대만 시즌의 동일 편성으로 확인되지 않음."
+      },
+      "sources": [
+        {
+          "url": "https://sgsdeck.com/recommended/s27-han-luzhi-taishi-gong",
+          "checked_on": "2026-12-03"
+        },
+        {
+          "url": "https://www.233leyuan.com/post-detail/1980638685100715623",
+          "checked_on": "2026-12-03"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "해외 서버 실전 참고",
+      "gameplay_eligible": false,
+      "exclusion_reason": "대만 PK-S27 전용 시스템과 미확인 장수 판본"
+    },
+    {
+      "id": "CN-LZ-004",
+      "name": "SP노식 육성·완성 단계 참고",
+      "server": "중국",
+      "season": null,
+      "troop": "궁병",
+      "cost": null,
+      "role_synergy": "육성에서 완성으로 교체되는 슬롯과 임시 투자 경고에 참고",
+      "members": [
+        {
+          "general_id": null,
+          "raw_general": "SP曹操",
+          "role": "주장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "草船借箭",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "桃园结义",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-a84a91009858444c",
+          "raw_general": "SP卢植",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "先登死士",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "雁行阵",
+              "kr_id": "t-e14a98eac2179998",
+              "mapping_status": "matched",
+              "mapping_evidence": {
+                "foreign": [
+                  "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                  "https://junshipt.cn/tw/t/yanhangzhen.html"
+                ],
+                "dimensions": [
+                  "SP노식 전승",
+                  "진법",
+                  "표시 발동률 100%",
+                  "궁병·병기",
+                  "통솔 판정 및 피해 감소·약화 효과 전이"
+                ],
+                "kr_source": "스크린샷 2026-12-02 234222.jpg"
+              },
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "general_id": null,
+          "raw_general": "SP貂蝉",
+          "role": "부장",
+          "aptitude": null,
+          "slots": [
+            {
+              "raw": "深藏若虚",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            },
+            {
+              "raw": "勠力同心",
+              "kr_id": null,
+              "mapping_status": "unconfirmed",
+              "mapping_evidence": null,
+              "alternatives": []
+            }
+          ]
+        }
+      ],
+      "stages": [
+        {
+          "label": "육성",
+          "members": [
+            {
+              "general_id": null,
+              "raw_general": "SP曹操",
+              "role": "주장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "先登死士",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "桃园结义",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                }
+              ]
+            },
+            {
+              "general_id": "g-a84a91009858444c",
+              "raw_general": "SP卢植",
+              "role": "부장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "刚柔并济",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "雁行阵",
+                  "kr_id": "t-e14a98eac2179998",
+                  "mapping_status": "matched",
+                  "mapping_evidence": {
+                    "foreign": [
+                      "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                      "https://junshipt.cn/tw/t/yanhangzhen.html"
+                    ],
+                    "dimensions": [
+                      "SP노식 전승",
+                      "진법",
+                      "표시 발동률 100%",
+                      "궁병·병기",
+                      "통솔 판정 및 피해 감소·약화 효과 전이"
+                    ],
+                    "kr_source": "스크린샷 2026-12-02 234222.jpg"
+                  },
+                  "alternatives": []
+                }
+              ]
+            },
+            {
+              "general_id": null,
+              "raw_general": "SP貂蝉",
+              "role": "부장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "深藏若虚",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "勠力同心",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "완성",
+          "members": [
+            {
+              "general_id": null,
+              "raw_general": "SP曹操",
+              "role": "주장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "草船借箭",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "桃园结义",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                }
+              ]
+            },
+            {
+              "general_id": "g-a84a91009858444c",
+              "raw_general": "SP卢植",
+              "role": "부장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "先登死士",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "雁行阵",
+                  "kr_id": "t-e14a98eac2179998",
+                  "mapping_status": "matched",
+                  "mapping_evidence": {
+                    "foreign": [
+                      "https://tqccl.com/zh/tra-cuu/chien-phap/nhan-hanh-tran/",
+                      "https://junshipt.cn/tw/t/yanhangzhen.html"
+                    ],
+                    "dimensions": [
+                      "SP노식 전승",
+                      "진법",
+                      "표시 발동률 100%",
+                      "궁병·병기",
+                      "통솔 판정 및 피해 감소·약화 효과 전이"
+                    ],
+                    "kr_source": "스크린샷 2026-12-02 234222.jpg"
+                  },
+                  "alternatives": []
+                }
+              ]
+            },
+            {
+              "general_id": null,
+              "raw_general": "SP貂蝉",
+              "role": "부장",
+              "aptitude": null,
+              "slots": [
+                {
+                  "raw": "深藏若虚",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                },
+                {
+                  "raw": "勠力同心",
+                  "kr_id": null,
+                  "mapping_status": "unconfirmed",
+                  "mapping_evidence": null,
+                  "alternatives": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "url": "https://www.kunduo.com/strategy/48645.html",
+          "checked_on": "2026-12-03"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "사용 불가 또는 시즌 불일치",
+      "gameplay_eligible": false,
+      "exclusion_reason": "SP조조 시즌1 미등장 및 전법 다수 미확인"
+    }
+  ]
+}

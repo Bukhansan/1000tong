@@ -31,12 +31,12 @@
         "병기": "B"
       },
       "stats": {
-        "무력": 72.0,
-        "지력": 91.0,
-        "통솔": 99.0,
-        "속도": 64.0,
-        "정치": 94.0,
-        "매력": 96.0
+        "무력": 72,
+        "지력": 91,
+        "통솔": 99,
+        "속도": 64,
+        "정치": 94,
+        "매력": 96
       },
       "growth": {
         "무력": 1.33,
@@ -86,12 +86,12 @@
         "병기": "C"
       },
       "stats": {
-        "무력": 77.0,
-        "지력": 78.0,
-        "통솔": 81.0,
-        "속도": 41.0,
-        "정치": 80.0,
-        "매력": 99.0
+        "무력": 77,
+        "지력": 78,
+        "통솔": 81,
+        "속도": 41,
+        "정치": 80,
+        "매력": 99
       },
       "growth": {
         "무력": 1.36,
@@ -142,12 +142,12 @@
         "병기": "B"
       },
       "stats": {
-        "무력": 97.0,
-        "지력": 44.0,
-        "통솔": 93.0,
-        "속도": 78.0,
-        "정치": 26.0,
-        "매력": 82.0
+        "무력": 97,
+        "지력": 44,
+        "통솔": 93,
+        "속도": 78,
+        "정치": 26,
+        "매력": 82
       },
       "growth": {
         "무력": 2.65,
@@ -196,16 +196,16 @@
         "병기": "S"
       },
       "stats": {
-        "무력": 38.0,
-        "지력": 100.0,
-        "통솔": 98.0,
-        "속도": 37.0,
-        "정치": 95.0,
-        "매력": 92.0
+        "무력": 38,
+        "지력": 100,
+        "통솔": 98,
+        "속도": 37,
+        "정치": 95,
+        "매력": 92
       },
       "growth": {
         "무력": 0.41,
-        "지력": 3.0,
+        "지력": 3,
         "통솔": 2.36,
         "속도": 0.55,
         "정치": 2.61,
@@ -1593,27 +1593,27 @@
       "variant": "일반",
       "cost": 6,
       "aptitude": {
-        "기병": null,
-        "방패병": null,
-        "궁병": null,
-        "창병": null,
-        "병기": null
+        "기병": "A",
+        "방패병": "S",
+        "궁병": "C",
+        "창병": "S",
+        "병기": "C"
       },
       "stats": {
-        "무력": null,
-        "지력": null,
-        "통솔": null,
-        "속도": null,
-        "정치": null,
-        "매력": null
+        "무력": 98,
+        "지력": 30,
+        "통솔": 94,
+        "속도": 70,
+        "정치": 22,
+        "매력": 45
       },
       "growth": {
-        "무력": null,
-        "지력": null,
-        "통솔": null,
-        "속도": null,
-        "정치": null,
-        "매력": null
+        "무력": 2.69,
+        "지력": 0.22,
+        "통솔": 1.69,
+        "속도": 1.26,
+        "정치": 0.2,
+        "매력": 0.34
       },
       "unique_tactic_id": "u-e131b3432c4caec2",
       "inherit_tactic_id": "t-25e125e09edf2ec7",
@@ -1629,10 +1629,11 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name",
-        "stars",
+        "aptitude",
+        "cost",
         "faction",
-        "cost"
+        "name",
+        "stars"
       ]
     },
     {
@@ -7334,6 +7335,106 @@
         "cost",
         "aptitude"
       ]
+    },
+    {
+      "id": "g-sp-zhuge-liang-pending",
+      "name": "SP제갈량",
+      "variant": "SP",
+      "faction": null,
+      "stars": null,
+      "rarity": null,
+      "cost": null,
+      "aptitude": {
+        "기병": null,
+        "방패병": null,
+        "궁병": null,
+        "창병": null,
+        "병기": null
+      },
+      "stats": {},
+      "growth": {},
+      "unique_tactic_id": null,
+      "inherit_tactic_id": null,
+      "source_files": [],
+      "identity_evidence": "관리자 확정 서버 체험 명단",
+      "research_only": true,
+      "verification_status": "partial",
+      "verified_fields": [
+        "name",
+        "variant"
+      ]
+    },
+    {
+      "id": "g-40-lu-bu-pending",
+      "name": "40주년 여포",
+      "variant": "40주년",
+      "faction": "한",
+      "stars": 5,
+      "rarity": null,
+      "cost": 7,
+      "aptitude": {
+        "기병": null,
+        "방패병": null,
+        "궁병": "S",
+        "창병": null,
+        "병기": null
+      },
+      "stats": {},
+      "growth": {},
+      "unique_tactic_id": "u-anniversary-lu-bu-kr-s1",
+      "inherit_tactic_id": null,
+      "source_files": [
+        "image(20261203-063200).webp"
+      ],
+      "identity_evidence": "실사용 보유 장수 사례의 판본명",
+      "research_only": true,
+      "verification_status": "partial",
+      "verified_fields": [
+        "aptitude",
+        "cost",
+        "faction",
+        "name",
+        "stars",
+        "unique_tactic_id",
+        "variant"
+      ]
+    },
+    {
+      "id": "g-zhou-yu-kr-s1",
+      "name": "주유",
+      "variant": "일반",
+      "verification_status": "partial",
+      "verified_fields": [
+        "aptitude",
+        "cost",
+        "faction",
+        "inherit_tactic_id",
+        "stars",
+        "unique_tactic_id"
+      ],
+      "faction": "오",
+      "stars": 5,
+      "cost": 6,
+      "aptitude": {
+        "기병": null,
+        "방패병": null,
+        "궁병": "S",
+        "창병": null,
+        "병기": null
+      },
+      "stats": {},
+      "growth": {},
+      "analysis": {
+        "roles": [
+          "지력형"
+        ],
+        "basis": "신화계의 책략 공격 효과"
+      },
+      "unique_tactic_id": "u-0737aa9f3a64b1aa",
+      "inherit_tactic_id": "t-b32b9a0fc1ecbd2e",
+      "source_files": [
+        "image(20261203-063048).webp"
+      ]
     }
   ],
   "unique_tactics": [
@@ -8468,28 +8569,37 @@
       "id": "u-0737aa9f3a64b1aa",
       "name": "신화계",
       "category": "unique",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
+      "rank": "S",
+      "type": "패시브",
+      "activation_pct": 100,
       "target": null,
-      "damage_rates": null,
+      "damage_rates": [
+        34,
+        68
+      ],
       "healing_rates": null,
       "buffs": null,
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": null,
       "source_general_ids": null,
-      "summary": null,
+      "summary": "자신의 액티브 전법 발동 성공 시 일정 확률로 적 전체를 책략 공격하며 연소 대상에게 추가 피해. 주장일 때 책략 피해 후 연소를 부여할 수 있음.",
       "source_files": [
         "스크린샷 2026-12-02 233822.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "damage_rates",
+        "name",
+        "rank",
+        "summary",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -9634,7 +9744,7 @@
       "id": "u-d7a69ec3327f249b",
       "name": "뛰어난 언변",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9655,14 +9765,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-12aa5ec8aafa467f",
       "name": "정확한 예측",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9683,14 +9794,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-cab84b681994bd91",
       "name": "화려한 기략",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9711,14 +9823,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-b1ac08e82a4beb9a",
       "name": "임기응변",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9739,14 +9852,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-4d8cbeaac57fe273",
       "name": "절차탁마",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9767,14 +9881,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-5c30b13eba84e6de",
       "name": "여강의 상갑",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9795,14 +9910,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-ca07946c0e6aa269",
       "name": "천 리의 구원",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9823,7 +9939,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -9841,11 +9958,13 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "궁병"
+      ],
       "level_values": null,
       "sources": null,
       "source_general_ids": null,
-      "summary": null,
+      "summary": "회심 확률을 높이고 적 1명에게 무기 피해를 줌. 기병 대상에게는 추가 상태를 부여할 수 있음.",
       "source_files": [
         "스크린샷 2026-12-03 000033.jpg"
       ],
@@ -9854,6 +9973,8 @@
         "activation_pct",
         "name",
         "rank",
+        "summary",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -9861,7 +9982,7 @@
       "id": "u-2f93fbd91a8c8774",
       "name": "세심한 보필",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9882,14 +10003,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-23bdc9696a6c0c4c",
       "name": "용맹한 행군",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9910,14 +10032,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-4fba9607e6794aae",
       "name": "복배수적",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9938,14 +10061,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-928f9226a80668d9",
       "name": "위풍당당",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9966,14 +10090,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-f9849255f1acb756",
       "name": "세찬 동향",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -9994,14 +10119,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-76302bd8c25ff3e2",
       "name": "황건적 평정",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10022,14 +10148,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-efd869b246c28e27",
       "name": "날렵한 칼날",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10050,14 +10177,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-ced3049b2b38c2bc",
       "name": "좌절의 습격",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10078,14 +10206,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-255b44a325f83700",
       "name": "전투의 귀재",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10106,14 +10235,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-ff4f746a86d54e6b",
       "name": "빛나는 쇠조각",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10134,14 +10264,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-5fb192dcc6b747b9",
       "name": "무차별 도륙",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10162,14 +10293,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-eade6a25facd15e7",
       "name": "굳센 의지",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10190,14 +10322,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-29c7ad50fe1b27b9",
       "name": "진퇴양난",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10218,14 +10351,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-6facd5c21b93a0ac",
       "name": "분투",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10246,14 +10380,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-419530ee2529b618",
       "name": "선견지명",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10274,14 +10409,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-6fa51c2f0fb75c31",
       "name": "묘서명석",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10302,14 +10438,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-c74bbf8086fd0eac",
       "name": "뛰어난 기량",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10330,14 +10467,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-4b89097883e4e87b",
       "name": "거짓 항복",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10358,14 +10496,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-cc8020477dfdec07",
       "name": "자가 치유",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10386,7 +10525,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -10424,7 +10564,7 @@
       "id": "u-396bdc6f89d3c6ab",
       "name": "백병전",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10445,14 +10585,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-a77dc4896a0b3ad1",
       "name": "절처봉생",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10473,14 +10614,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-f44c513ea6fe18d3",
       "name": "명찰추호",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10501,14 +10643,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-d0b125891aad4964",
       "name": "사명 완수",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10529,14 +10672,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-4421ac72f0ee9932",
       "name": "가혹한 세금",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10557,14 +10701,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-062a8627a515bbbf",
       "name": "조련의 장인",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10585,14 +10730,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-1dacc7fb245ea63b",
       "name": "숨겨진 계책",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10613,14 +10759,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-e8627ffe75ce7415",
       "name": "용감한 제비",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10641,14 +10788,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-04fde7db3b0d1577",
       "name": "신상사",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10669,14 +10817,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-ccc4c65947022f55",
       "name": "출병 약탈",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10697,7 +10846,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -10735,7 +10885,7 @@
       "id": "u-30b721e961a7fd94",
       "name": "일격섬멸",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10756,14 +10906,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-3460466de403bf15",
       "name": "고지식",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10784,7 +10935,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -10829,7 +10981,7 @@
       "id": "u-179b62be0dc50fa0",
       "name": "오소유한",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10850,14 +11002,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-6949810352192b07",
       "name": "식주선지",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10878,14 +11031,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-f7454f8103386b4e",
       "name": "겸양",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10906,14 +11060,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-d4ceaf93cecc98ea",
       "name": "침착한 대응",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10934,14 +11089,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-07d4b2eb21da8c10",
       "name": "낙봉",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10962,14 +11118,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-91fa6cea6435a2b8",
       "name": "풍성한 오곡",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -10990,14 +11147,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-91518ae9bc7424fd",
       "name": "주렁주렁 열매",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11018,14 +11176,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-76249656b260ddfd",
       "name": "격렬한 설전",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11046,14 +11205,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-4c185f7171702fe1",
       "name": "약점 간파",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11074,14 +11234,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-8a41d5d3ea823146",
       "name": "대항의 장벽",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11102,14 +11263,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-2b1d85537ed6414f",
       "name": "백미",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11130,14 +11292,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-0beb0128a8be02ed",
       "name": "용맹한 사수",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11158,14 +11321,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-0fbf3fa651c96bfb",
       "name": "고아한 정치",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11186,14 +11350,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-c808f665935dd1d1",
       "name": "군대 양성",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11214,14 +11379,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-3f69f6d2455bfb6e",
       "name": "의성",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11242,14 +11408,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-3db0beb5f4f16171",
       "name": "진언",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11270,14 +11437,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-282517d670add416",
       "name": "무모",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11298,14 +11466,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-7f0965745d585cf8",
       "name": "음한유수",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11326,14 +11495,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-2fe4cae124634a26",
       "name": "은후덕중",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11354,14 +11524,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-8d57877c92e7c140",
       "name": "수정출봉",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11382,14 +11553,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-12e7aa8ea9fdd176",
       "name": "장자의 바람",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11410,14 +11582,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-3761e6e9b99f7952",
       "name": "요술",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11438,14 +11611,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-caa9b5d9b4842367",
       "name": "폐경자안",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11466,14 +11640,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "u-ea9714675d205485",
       "name": "시급한 사안",
       "category": "unique",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -11494,7 +11669,26 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
+      ]
+    },
+    {
+      "id": "u-anniversary-lu-bu-kr-s1",
+      "category": "unique",
+      "name": "천위효진",
+      "rank": "S",
+      "type": null,
+      "activation_pct": null,
+      "troop_restrictions": null,
+      "summary": null,
+      "source_files": [
+        "image(20261203-063200).webp"
+      ],
+      "verification_status": "partial",
+      "verified_fields": [
+        "name",
+        "rank"
       ]
     }
   ],
@@ -11514,7 +11708,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "조조"
@@ -11534,12 +11728,13 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
     {
       "id": "t-6e141fa7617a5b5a",
-      "name": "의심소일",
+      "name": "의심소열",
       "category": "inherit",
       "rank": "S",
       "type": "지휘",
@@ -11552,7 +11747,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "유비"
@@ -11569,9 +11764,11 @@
         "activation_pct",
         "name",
         "rank",
+        "source_general_ids",
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11625,7 +11822,14 @@
         "target",
         "troop_restrictions",
         "type"
-      ]
+      ],
+      "troop_restriction_evidence": {
+        "source_file": "스크린샷 2026-12-02 231856.jpg",
+        "observed_text": "기병,방패병,창병,병기 전용",
+        "verified_excluded": [
+          "궁병"
+        ]
+      }
     },
     {
       "id": "t-6c9bcc01a33bda63",
@@ -11642,7 +11846,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "제갈량"
@@ -11662,6 +11866,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11683,7 +11888,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 0,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "관우",
@@ -11709,6 +11914,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11727,7 +11933,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장소",
@@ -11750,6 +11956,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11768,7 +11975,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "육손"
@@ -11788,6 +11995,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11812,7 +12020,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 1,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "좌자",
@@ -11838,6 +12046,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11856,7 +12065,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "여포"
@@ -11876,6 +12085,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11894,7 +12104,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "동탁"
@@ -11914,6 +12124,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11921,28 +12132,46 @@
       "id": "t-aa2d8bb462f45f93",
       "name": "별구장심",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
-      "target": null,
+      "rank": "S",
+      "type": "내정",
+      "activation_pct": 100,
+      "target": "자신",
       "damage_rates": null,
       "healing_rates": null,
-      "buffs": null,
+      "buffs": {
+        "매력": [
+          15,
+          30
+        ]
+      },
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "마균"
+      ],
+      "source_general_ids": [
+        "g-19887e37f0118eac"
+      ],
+      "summary": "자신의 매력 15→30 증가.",
       "source_files": [
         "스크린샷 2026-12-02 232352.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "buffs",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "target",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -11960,7 +12189,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "왕이"
@@ -11978,6 +12207,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -11996,7 +12226,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "손견",
@@ -12017,6 +12247,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12035,7 +12266,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "정욱",
@@ -12056,6 +12287,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12074,7 +12306,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "창병"
+      ],
       "level_values": null,
       "sources": [
         "장합"
@@ -12092,6 +12326,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12110,7 +12345,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "조인"
@@ -12128,6 +12363,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12146,7 +12382,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "대교",
@@ -12169,6 +12405,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12187,7 +12424,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "순욱",
@@ -12208,6 +12445,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12226,7 +12464,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "태사자",
@@ -12249,6 +12487,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12270,7 +12509,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "서황",
@@ -12294,6 +12533,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12312,7 +12552,11 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병",
+        "방패병",
+        "창병"
+      ],
       "level_values": null,
       "sources": [
         "하후돈",
@@ -12334,6 +12578,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12352,7 +12597,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "종회",
@@ -12375,6 +12620,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12393,7 +12639,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "마대"
@@ -12411,6 +12657,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12474,7 +12721,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "위연"
@@ -12492,6 +12739,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12560,7 +12808,12 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병",
+        "방패병",
+        "창병",
+        "병기"
+      ],
       "level_values": null,
       "sources": [
         "장비"
@@ -12578,6 +12831,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12596,7 +12850,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "마충"
@@ -12614,6 +12868,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12632,7 +12887,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "손권"
@@ -12652,6 +12907,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12670,7 +12926,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병"
+      ],
       "level_values": null,
       "sources": [
         "감녕"
@@ -12690,6 +12948,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12697,28 +12956,50 @@
       "id": "t-f72d2c372168525f",
       "name": "사별삼일",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
-      "target": null,
-      "damage_rates": null,
+      "rank": "S",
+      "type": "패시브",
+      "activation_pct": 100,
+      "target": "자신 / 적군 전체",
+      "damage_rates": [
+        90,
+        180
+      ],
       "healing_rates": null,
-      "buffs": null,
+      "buffs": {
+        "지력": [
+          34,
+          68
+        ]
+      },
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "여몽"
+      ],
+      "source_general_ids": [
+        "g-4166cf6924b75f80"
+      ],
+      "summary": "첫 3턴 일반 공격 불가. 15→30% 확률로 모면. 4턴에 지력 34→68 증가와 적 전체 책략 피해 90→180%(지력).",
       "source_files": [
         "스크린샷 2026-12-02 233641.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "buffs",
+        "damage_rates",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "target",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -12736,7 +13017,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "육항",
@@ -12757,6 +13038,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12775,7 +13057,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "주유",
@@ -12795,6 +13077,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12813,7 +13096,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "허유"
@@ -12831,6 +13114,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12838,28 +13122,50 @@
       "id": "t-47f06bad8eb0baef",
       "name": "형기군략",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
-      "target": null,
-      "damage_rates": null,
+      "rank": "S",
+      "type": "액티브",
+      "activation_pct": 40,
+      "target": "적군 1명",
+      "damage_rates": {
+        "무기": [
+          105,
+          210
+        ],
+        "책략": [
+          90,
+          180
+        ]
+      },
       "healing_rates": null,
       "buffs": null,
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "원술"
+      ],
+      "source_general_ids": [
+        "g-86fd69fd290c99f3"
+      ],
+      "summary": "적 1명에게 무기 피해 105→210%와 책략 피해 90→180%(지력).",
       "source_files": [
         "스크린샷 2026-12-02 233916.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "damage_rates",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "target",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -12877,7 +13183,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "축융부인",
@@ -12898,6 +13204,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12905,10 +13212,10 @@
       "id": "t-c65febfc50ff0e4e",
       "name": "등갑병",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
-      "target": null,
+      "rank": "S",
+      "type": "병종",
+      "activation_pct": 100,
+      "target": "아군 전체",
       "damage_rates": null,
       "healing_rates": null,
       "buffs": null,
@@ -12916,17 +13223,31 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "방패병"
+      ],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "올돌골"
+      ],
+      "source_general_ids": [
+        "g-c78b40c04836f5a4"
+      ],
+      "summary": "방패병 전용. 아군 받는 무기 피해 12→24% 감소(통솔). 연소 중 매 턴 추가 손실(피해율 300%, 올돌골 보유 시 250%).",
       "source_files": [
         "스크린샷 2026-12-02 234059.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "target",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -12944,7 +13265,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "궁병"
+      ],
       "level_values": null,
       "sources": [
         "공손찬"
@@ -12964,6 +13287,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -12971,28 +13295,48 @@
       "id": "t-a5fdf9814ccfda38",
       "name": "황천태평",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
-      "target": null,
+      "rank": "S",
+      "type": "액티브",
+      "activation_pct": 40,
+      "target": "자신 / 적군 2명",
       "damage_rates": null,
       "healing_rates": null,
       "buffs": null,
-      "debuffs": null,
-      "duration": null,
+      "debuffs": [
+        "허망",
+        "자신 혼란"
+      ],
+      "duration": {
+        "허망 턴": 2
+      },
       "condition": null,
-      "prep_turns": null,
-      "troop_restrictions": null,
+      "prep_turns": 1,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "장각"
+      ],
+      "source_general_ids": [
+        "g-b2a694bd5660a0e1"
+      ],
+      "summary": "1턴 준비 후 자신에게 혼란, 적 2명에게 허망 2턴. 발동률 25→40%.",
       "source_files": [
         "스크린샷 2026-12-02 234158.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "debuffs",
+        "duration",
+        "name",
+        "prep_turns",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "target",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -13010,7 +13354,10 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "궁병",
+        "병기"
+      ],
       "level_values": null,
       "sources": [
         "SP노식"
@@ -13018,7 +13365,7 @@
       "source_general_ids": [
         "g-a84a91009858444c"
       ],
-      "summary": null,
+      "summary": "매 턴 통솔에 영향을 받는 독립 판정으로 피해 감소 효과 전이, 약화 상태 전이, 아군의 통솔 보조를 시도하는 궁병·병기 진법.",
       "source_files": [
         "스크린샷 2026-12-02 234222.jpg"
       ],
@@ -13028,6 +13375,8 @@
         "name",
         "rank",
         "sources",
+        "summary",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13046,7 +13395,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병"
+      ],
       "level_values": null,
       "sources": [
         "조순"
@@ -13064,6 +13415,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13082,7 +13434,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "정보",
@@ -13104,6 +13456,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13122,7 +13475,11 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병",
+        "방패병",
+        "창병"
+      ],
       "level_values": null,
       "sources": [
         "황월영",
@@ -13143,6 +13500,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13156,12 +13514,21 @@
       "target": "아군",
       "damage_rates": null,
       "healing_rates": null,
-      "buffs": null,
+      "buffs": {
+        "무기 피해 감소": [
+          20,
+          40
+        ],
+        "책략 피해 감소": [
+          20,
+          40
+        ]
+      },
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "방덕",
@@ -13179,11 +13546,13 @@
       "verification_status": "partial",
       "verified_fields": [
         "activation_pct",
+        "buffs",
         "name",
         "rank",
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13202,7 +13571,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "곽가",
@@ -13223,6 +13592,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13241,7 +13611,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "궁병"
+      ],
       "level_values": null,
       "sources": [
         "왕평"
@@ -13259,6 +13631,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13280,7 +13653,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 1,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "손책",
@@ -13305,6 +13678,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13323,7 +13697,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "방패병"
+      ],
       "level_values": null,
       "sources": [
         "고순"
@@ -13341,6 +13717,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13359,7 +13736,9 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [
+        "기병"
+      ],
       "level_values": null,
       "sources": [
         "마등"
@@ -13377,6 +13756,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13395,7 +13775,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "사마휘",
@@ -13416,6 +13796,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13434,7 +13815,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "안량",
@@ -13457,6 +13838,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13475,7 +13857,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "화타"
@@ -13493,6 +13875,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13511,7 +13894,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "하씨"
@@ -13531,6 +13914,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13549,7 +13933,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "초선"
@@ -13567,6 +13951,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13585,7 +13970,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "소교",
@@ -13608,6 +13993,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13615,7 +14001,7 @@
       "id": "t-27f263909dcbcce2",
       "name": "뛰어난 언변",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13636,14 +14022,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-6575d4fffa1378fa",
       "name": "정확한 예측",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13664,7 +14051,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -13682,7 +14070,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "황권"
@@ -13700,6 +14088,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13707,7 +14096,7 @@
       "id": "t-523b8c7dad242808",
       "name": "임기응변",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13728,7 +14117,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -13746,7 +14136,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "동윤",
@@ -13769,6 +14159,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13776,7 +14167,7 @@
       "id": "t-c1b43189fa434eba",
       "name": "여강의 상갑",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13797,7 +14188,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -13815,7 +14207,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "주환"
@@ -13833,6 +14225,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13851,7 +14244,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "보연사"
@@ -13869,6 +14262,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13876,7 +14270,7 @@
       "id": "t-cef9bcbc67b1ac50",
       "name": "용맹한 행군",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13897,7 +14291,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -13915,7 +14310,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "간옹",
@@ -13936,6 +14331,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -13943,7 +14339,7 @@
       "id": "t-43e7e9a52b2795dc",
       "name": "세찬 동향",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13964,14 +14360,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-42dfd4237e75614a",
       "name": "날렵한 칼날",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -13992,14 +14389,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-ec9d4994c420e4e0",
       "name": "좌절의 습격",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14020,14 +14418,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-6fcfaa98cbc47988",
       "name": "전투의 귀재",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14048,14 +14447,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-a4a7a80083e8624a",
       "name": "겁쟁이",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14076,14 +14476,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-0713665b80a78be2",
       "name": "무차별 도륙",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14104,14 +14505,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-b04520a786c08f47",
       "name": "굳센 의지",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14132,7 +14534,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -14153,7 +14556,7 @@
       "duration": null,
       "condition": "자신 또는 우군이 일반 공격을 받을 때",
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": {
         "효과 발동 확률": [
           20,
@@ -14181,6 +14584,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14199,7 +14603,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "관평"
@@ -14217,6 +14621,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14224,7 +14629,7 @@
       "id": "t-783b132c8f785acb",
       "name": "휴전",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14246,14 +14651,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-1969014b42951603",
       "name": "뛰어난 기량",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14274,14 +14680,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-283bc20642fc8956",
       "name": "거짓 항복",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14302,42 +14709,58 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-12ee1e1a42bcb63d",
       "name": "자가 치유",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
+      "rank": "A",
+      "type": "패시브",
+      "activation_pct": 100,
       "target": null,
       "damage_rates": null,
-      "healing_rates": null,
+      "healing_rates": [
+        50,
+        100
+      ],
       "buffs": null,
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "동습"
+      ],
+      "source_general_ids": [
+        "g-c6ee13d309eb69d2"
+      ],
+      "summary": "자신에게 휴식 효과 부여. 회복률 50→100%.",
       "source_files": [
         "스크린샷 2026-12-03 000759.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "healing_rates",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
       "id": "t-be643458929e0a96",
       "name": "불바다",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14358,14 +14781,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-527eeb18848d0d73",
       "name": "백병전",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14386,14 +14810,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-3c1b7a123c0de606",
       "name": "정책봉행",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14414,14 +14839,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-602c57d093e244b7",
       "name": "백동성강",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14443,14 +14869,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-7d47200534599cc8",
       "name": "사명 완수",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14471,14 +14898,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-330ac7539358bf3c",
       "name": "가혹한 세금",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14499,14 +14927,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-919b773f45d7dba5",
       "name": "조련의 장인",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14527,14 +14956,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-7eb5504a4767e624",
       "name": "숨겨진 계책",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14555,7 +14985,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -14576,7 +15007,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장연"
@@ -14597,6 +15028,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14604,7 +15036,7 @@
       "id": "t-891a2a923a09da31",
       "name": "신상사",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14625,7 +15057,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -14650,7 +15083,7 @@
       },
       "condition": null,
       "prep_turns": 0,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "이각"
@@ -14674,6 +15107,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14695,7 +15129,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 0,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "심배"
@@ -14717,6 +15151,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14724,7 +15159,7 @@
       "id": "t-f41d5fd6e670ddbf",
       "name": "일격섬멸",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14745,14 +15180,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-6a99f6fd8bc2221a",
       "name": "추방",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14773,7 +15209,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -14794,7 +15231,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장온"
@@ -14815,6 +15252,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14822,7 +15260,7 @@
       "id": "t-ccd9178919ec7ff9",
       "name": "오소유한",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14843,14 +15281,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-00693e294b7ee0bc",
       "name": "식주선지",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14871,14 +15310,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-6205f06f5828f3f3",
       "name": "겸양",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -14899,7 +15339,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -14920,7 +15361,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "황보숭"
@@ -14941,6 +15382,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14964,7 +15406,7 @@
       },
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장임"
@@ -14986,6 +15428,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -14993,7 +15436,7 @@
       "id": "t-7a98944814012f14",
       "name": "풍성한 오곡",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15014,35 +15457,51 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-3e4a9378f0fa2741",
       "name": "낙뢰",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
+      "rank": "A",
+      "type": "액티브",
+      "activation_pct": 50,
       "target": null,
-      "damage_rates": null,
+      "damage_rates": [
+        85,
+        170
+      ],
       "healing_rates": null,
       "buffs": null,
       "debuffs": null,
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
-      "sources": null,
-      "source_general_ids": null,
-      "summary": null,
+      "sources": [
+        "진림"
+      ],
+      "source_general_ids": [
+        "g-d52e05f948a7eb67"
+      ],
+      "summary": "임의 대상에게 책략 피해를 주고 받는 책략 피해를 2턴 늘림. 5% 확률로 우군을 대상으로 함.",
       "source_files": [
         "스크린샷 2026-12-03 001701.jpg"
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "damage_rates",
+        "name",
+        "rank",
+        "source_general_ids",
+        "sources",
+        "summary",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
@@ -15063,7 +15522,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 0,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "왕랑"
@@ -15085,6 +15544,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15106,7 +15566,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 0,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장패"
@@ -15128,6 +15588,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15153,7 +15614,7 @@
       },
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "곽회"
@@ -15175,6 +15636,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15193,7 +15655,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "마량"
@@ -15213,6 +15675,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15220,9 +15683,9 @@
       "id": "t-99826066b052c011",
       "name": "용맹한 사수",
       "category": "inherit",
-      "rank": null,
-      "type": null,
-      "activation_pct": null,
+      "rank": "A",
+      "type": "돌격",
+      "activation_pct": 40,
       "target": null,
       "damage_rates": null,
       "healing_rates": null,
@@ -15231,7 +15694,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": null,
       "source_general_ids": null,
@@ -15241,14 +15704,18 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "activation_pct",
+        "name",
+        "rank",
+        "troop_restrictions",
+        "type"
       ]
     },
     {
       "id": "t-e1c85f9aab8fca6e",
       "name": "정화",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15269,14 +15736,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-71a0dd22801482e7",
       "name": "군대 양성",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15297,7 +15765,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -15315,7 +15784,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "곽도"
@@ -15333,6 +15802,7 @@
         "name",
         "rank",
         "sources",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15340,7 +15810,7 @@
       "id": "t-1f7a08982351bfb4",
       "name": "무모",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15361,14 +15831,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-1ba7a950e61c829d",
       "name": "음한유수",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15389,14 +15860,15 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
       "id": "t-c6413a5c2a5f3c34",
       "name": "은후덕중",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15417,7 +15889,8 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     },
     {
@@ -15440,7 +15913,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "유대"
@@ -15461,6 +15934,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15488,7 +15962,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": null,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "이만성"
@@ -15509,6 +15983,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15530,7 +16005,7 @@
       "duration": null,
       "condition": null,
       "prep_turns": 1,
-      "troop_restrictions": null,
+      "troop_restrictions": [],
       "level_values": null,
       "sources": [
         "장보"
@@ -15552,6 +16027,7 @@
         "sources",
         "summary",
         "target",
+        "troop_restrictions",
         "type"
       ]
     },
@@ -15559,7 +16035,7 @@
       "id": "t-97e4fe899f66d8ac",
       "name": "폐경자안",
       "category": "inherit",
-      "rank": null,
+      "rank": "A",
       "type": null,
       "activation_pct": null,
       "target": null,
@@ -15580,8 +16056,13 @@
       ],
       "verification_status": "partial",
       "verified_fields": [
-        "name"
+        "name",
+        "rank"
       ]
     }
-  ]
+  ],
+  "tactic_aliases": {
+    "의심소일": "의심소열",
+    "삼별삼일": "사별삼일"
+  }
 }

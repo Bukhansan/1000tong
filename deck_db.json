@@ -1,0 +1,3886 @@
+{
+  "schema_version": 1,
+  "decks": [
+    {
+      "id": "base-1",
+      "name": "제조유 (촉창)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "창병",
+      "cost": 20,
+      "members": [
+        {
+          "general_id": "g-05889fd409a6e789",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c3e1ec24230cefa7",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-c3e1ec24230cefa7",
+                  "rank": "S",
+                  "sources": [
+                    "소교",
+                    "채문희"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-4ce5f8e6246bc784",
+              "alternative_ids": [
+                "t-a9f7dd2623f50c0a"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4ce5f8e6246bc784",
+                  "rank": "S",
+                  "sources": [
+                    "좌자",
+                    "우길"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-a9f7dd2623f50c0a",
+                  "rank": "S",
+                  "sources": [
+                    "순욱",
+                    "이유"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-eac88f836e1e608f",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-42817059484cb439",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-9b77fa2dd30b9896",
+          "role": "부장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [
+                "t-cdaa2ec7795d3533",
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-cdaa2ec7795d3533",
+                  "rank": "S",
+                  "sources": [
+                    "진도"
+                  ],
+                  "troop_restrictions": [
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6e141fa7617a5b5a",
+              "alternative_ids": [
+                "t-11a718541bf8951a"
+              ],
+              "criteria": [
+                {
+                  "id": "t-6e141fa7617a5b5a",
+                  "rank": "S",
+                  "sources": [
+                    "유비"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://shylian.tistory.com/1657"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-2",
+      "name": "감태정 (오궁)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "궁병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-b05608e83b911f03",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-0054a4efcd5addd5",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-0054a4efcd5addd5",
+                  "rank": "S",
+                  "sources": [
+                    "황충",
+                    "하후연"
+                  ],
+                  "troop_restrictions": [
+                    "궁병"
+                  ]
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-47f06bad8eb0baef",
+              "alternative_ids": [
+                "t-df534d0655ac06e6"
+              ],
+              "criteria": [
+                {
+                  "id": "t-47f06bad8eb0baef",
+                  "rank": "S",
+                  "sources": [
+                    "원술"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-7a3c449fa4384545",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c121031135126815",
+              "alternative_ids": [
+                "t-7b22ef596c06cf5a"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c121031135126815",
+                  "rank": "S",
+                  "sources": [
+                    "태사자",
+                    "전위"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-7b22ef596c06cf5a",
+                  "rank": "S",
+                  "sources": [
+                    "동탁"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-b8cf07ac906c8124",
+          "role": "부장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-efaa5bb849aab320",
+              "alternative_ids": [
+                "t-34c3c9d2c80639bb"
+              ],
+              "criteria": [
+                {
+                  "id": "t-efaa5bb849aab320",
+                  "rank": "S",
+                  "sources": [
+                    "공손찬"
+                  ],
+                  "troop_restrictions": [
+                    "궁병"
+                  ]
+                },
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-c612c67bde9a271c"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-3",
+      "name": "도원방패 (유관장)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 20,
+      "members": [
+        {
+          "general_id": "g-9b77fa2dd30b9896",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-49aa40c450ee6417",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-49aa40c450ee6417",
+                  "rank": "S",
+                  "sources": [
+                    "고순"
+                  ],
+                  "troop_restrictions": [
+                    "방패병"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-86ff23f30d0c186a",
+          "role": "부장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-e24d38ab86b27cd4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-e24d38ab86b27cd4",
+                  "rank": "A",
+                  "sources": [
+                    "마량"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-42817059484cb439",
+              "alternative_ids": [
+                "t-df534d0655ac06e6"
+              ],
+              "criteria": [
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4ce47cf650b96257",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-6c1b9cb9990111fe",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-6caa22be85ac2119"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://gall.dcinside.com/mgallery/board/view/?id=3kingdoms&no=366851"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-4",
+      "name": "위방패 (조조·전위/허저·조인)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-02ce6bec7b2167ba",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c65febfc50ff0e4e",
+              "alternative_ids": [
+                "t-34c3c9d2c80639bb"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c65febfc50ff0e4e",
+                  "rank": "S",
+                  "sources": [
+                    "올돌골"
+                  ],
+                  "troop_restrictions": [
+                    "방패병"
+                  ]
+                },
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-54aace95d6086f9a",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-6caa22be85ac2119",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-df534d0655ac06e6"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-9d3659554f1691b2",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-4bba53756d265097",
+              "alternative_ids": [
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4bba53756d265097",
+                  "rank": "S",
+                  "sources": [
+                    "황월영",
+                    "악진"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-c612c67bde9a271c",
+              "alternative_ids": [
+                "t-cc3733a875517371"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-cc3733a875517371",
+                  "rank": "S",
+                  "sources": [
+                    "정욱",
+                    "조식"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-5",
+      "name": "조하정 (위기병)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "기병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-02ce6bec7b2167ba",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-6bf4789873204543",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-a9f7dd2623f50c0a",
+              "alternative_ids": [
+                "t-a5fdf9814ccfda38"
+              ],
+              "criteria": [
+                {
+                  "id": "t-a9f7dd2623f50c0a",
+                  "rank": "S",
+                  "sources": [
+                    "순욱",
+                    "이유"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-a5fdf9814ccfda38",
+                  "rank": "S",
+                  "sources": [
+                    "장각"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-f72d2c372168525f",
+              "alternative_ids": [
+                "t-e24d38ab86b27cd4"
+              ],
+              "criteria": [
+                {
+                  "id": "t-f72d2c372168525f",
+                  "rank": "S",
+                  "sources": [
+                    "여몽"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-e24d38ab86b27cd4",
+                  "rank": "A",
+                  "sources": [
+                    "마량"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-6810de72b970d207",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-47db9c2e5d7be3a8",
+              "alternative_ids": [
+                "t-477ec1240b3eb565"
+              ],
+              "criteria": [
+                {
+                  "id": "t-47db9c2e5d7be3a8",
+                  "rank": "S",
+                  "sources": [
+                    "하후돈",
+                    "여령기"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-4bd9bf4dba2ed7ad",
+              "alternative_ids": [
+                "t-c612c67bde9a271c"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4bd9bf4dba2ed7ad",
+                  "rank": "S",
+                  "sources": [
+                    "대교",
+                    "견희"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-6",
+      "name": "오도독 (주유·육손·여몽)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "궁병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-zhou-yu-kr-s1",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c3e1ec24230cefa7",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-c3e1ec24230cefa7",
+                  "rank": "S",
+                  "sources": [
+                    "소교",
+                    "채문희"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-e540dbe464178f07",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-efaa5bb849aab320",
+              "alternative_ids": [
+                "t-142e8301ac219734"
+              ],
+              "criteria": [
+                {
+                  "id": "t-efaa5bb849aab320",
+                  "rank": "S",
+                  "sources": [
+                    "공손찬"
+                  ],
+                  "troop_restrictions": [
+                    "궁병"
+                  ]
+                },
+                {
+                  "id": "t-142e8301ac219734",
+                  "rank": "S",
+                  "sources": [
+                    "왕평"
+                  ],
+                  "troop_restrictions": [
+                    "궁병"
+                  ]
+                }
+              ]
+            },
+            {
+              "primary_id": "t-a9f7dd2623f50c0a",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-a9f7dd2623f50c0a",
+                  "rank": "S",
+                  "sources": [
+                    "순욱",
+                    "이유"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4166cf6924b75f80",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-563c2280ab5fdc15",
+              "alternative_ids": [
+                "t-4ce5f8e6246bc784"
+              ],
+              "criteria": [
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-4ce5f8e6246bc784",
+                  "rank": "S",
+                  "sources": [
+                    "좌자",
+                    "우길"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://gall.dcinside.com/mgallery/board/view/?id=3kingdoms&no=366851"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-7",
+      "name": "여동초 / 여포 돌격 (군기병)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "기병",
+      "cost": 18,
+      "members": [
+        {
+          "general_id": "g-4c9a420533472c4c",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-7b22ef596c06cf5a",
+              "alternative_ids": [
+                "t-6caa22be85ac2119"
+              ],
+              "criteria": [
+                {
+                  "id": "t-7b22ef596c06cf5a",
+                  "rank": "S",
+                  "sources": [
+                    "동탁"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-6bc4b1c284515a33",
+          "role": "부장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-4bba53756d265097",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-4bba53756d265097",
+                  "rank": "S",
+                  "sources": [
+                    "황월영",
+                    "악진"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                }
+              ]
+            },
+            {
+              "primary_id": "t-47db9c2e5d7be3a8",
+              "alternative_ids": [
+                "t-477ec1240b3eb565"
+              ],
+              "criteria": [
+                {
+                  "id": "t-47db9c2e5d7be3a8",
+                  "rank": "S",
+                  "sources": [
+                    "하후돈",
+                    "여령기"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-f310f7d8812c0d3e",
+          "role": "부장",
+          "aptitude": "B",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "base-8",
+      "name": "하후돈 솔플 (개척/2군)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "기병",
+      "cost": 6,
+      "members": [
+        {
+          "general_id": "g-6810de72b970d207",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": "t-477ec1240b3eb565",
+              "alternative_ids": [
+                "t-47db9c2e5d7be3a8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-47db9c2e5d7be3a8",
+                  "rank": "S",
+                  "sources": [
+                    "하후돈",
+                    "여령기"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "신규 조합 연구 가설",
+      "gameplay_eligible": false,
+      "exclusion_reason": "세 장수·코스트·병종 또는 주력 전법 확인 필요",
+      "kind": "기존 등록"
+    },
+    {
+      "id": "han-trial-1",
+      "name": "SP노식 · 하후연 · 하씨 (한/위 개척·전투)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "기병",
+      "cost": 15,
+      "members": [
+        {
+          "general_id": "g-a84a91009858444c",
+          "role": "주장",
+          "aptitude": "B",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-b67c2440f189438e",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6caa22be85ac2119",
+              "alternative_ids": [
+                "t-c121031135126815"
+              ],
+              "criteria": [
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                },
+                {
+                  "id": "t-c121031135126815",
+                  "rank": "S",
+                  "sources": [
+                    "태사자",
+                    "전위"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-1072a0e2f7692fa3",
+          "role": "부장",
+          "aptitude": "C",
+          "slots": [
+            {
+              "primary_id": "t-4bba53756d265097",
+              "alternative_ids": [
+                "t-6c1b9cb9990111fe"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4bba53756d265097",
+                  "rank": "S",
+                  "sources": [
+                    "황월영",
+                    "악진"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "신규 조합 연구 가설",
+      "gameplay_eligible": false,
+      "exclusion_reason": "SP노식의 기병 적성이 낮고 해당 기병 배치의 슬롯 근거가 불완전함",
+      "kind": "기존 등록"
+    },
+    {
+      "id": "han-trial-2",
+      "name": "SP제갈량 촉창 (체험 SP제갈량)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "창병",
+      "cost": null,
+      "members": [
+        {
+          "general_id": "g-sp-zhuge-liang-pending",
+          "role": "주장",
+          "aptitude": null,
+          "slots": [
+            {
+              "primary_id": "t-563c2280ab5fdc15",
+              "alternative_ids": [
+                "t-34c3c9d2c80639bb"
+              ],
+              "criteria": [
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-cdaa2ec7795d3533"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-cdaa2ec7795d3533",
+                  "rank": "S",
+                  "sources": [
+                    "진도"
+                  ],
+                  "troop_restrictions": [
+                    "창병"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-86ff23f30d0c186a",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-e24d38ab86b27cd4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-e24d38ab86b27cd4",
+                  "rank": "A",
+                  "sources": [
+                    "마량"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [
+                "t-42817059484cb439"
+              ],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4ce47cf650b96257",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-6c1b9cb9990111fe",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-6caa22be85ac2119"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "신규 조합 연구 가설",
+      "gameplay_eligible": false,
+      "exclusion_reason": "세 장수·코스트·병종 또는 주력 전법 확인 필요",
+      "kind": "기존 등록"
+    },
+    {
+      "id": "han-trial-3",
+      "name": "유비 · 위연 · 장비 (체험 위연 촉방패)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-9b77fa2dd30b9896",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-49aa40c450ee6417",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-49aa40c450ee6417",
+                  "rank": "S",
+                  "sources": [
+                    "고순"
+                  ],
+                  "troop_restrictions": [
+                    "방패병"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-48b1042804722510",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [
+                "t-42817059484cb439"
+              ],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6caa22be85ac2119",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4ce47cf650b96257",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-6c1b9cb9990111fe",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "han-trial-4",
+      "name": "체험 조조 위방패 (조조 · 하후돈 · 조인)",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-02ce6bec7b2167ba",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c65febfc50ff0e4e",
+              "alternative_ids": [
+                "t-34c3c9d2c80639bb"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c65febfc50ff0e4e",
+                  "rank": "S",
+                  "sources": [
+                    "올돌골"
+                  ],
+                  "troop_restrictions": [
+                    "방패병"
+                  ]
+                },
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-11a718541bf8951a",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-11a718541bf8951a",
+                  "rank": "S",
+                  "sources": [
+                    "화타"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-6810de72b970d207",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-47db9c2e5d7be3a8",
+              "alternative_ids": [
+                "t-477ec1240b3eb565"
+              ],
+              "criteria": [
+                {
+                  "id": "t-47db9c2e5d7be3a8",
+                  "rank": "S",
+                  "sources": [
+                    "하후돈",
+                    "여령기"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-4bd9bf4dba2ed7ad",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-4bd9bf4dba2ed7ad",
+                  "rank": "S",
+                  "sources": [
+                    "대교",
+                    "견희"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-9d3659554f1691b2",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-4bba53756d265097",
+              "alternative_ids": [
+                "t-563c2280ab5fdc15"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4bba53756d265097",
+                  "rank": "S",
+                  "sources": [
+                    "황월영",
+                    "악진"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병"
+                  ]
+                },
+                {
+                  "id": "t-563c2280ab5fdc15",
+                  "rank": "S",
+                  "sources": [
+                    "조인"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-c612c67bde9a271c",
+              "alternative_ids": [
+                "t-cc3733a875517371"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-cc3733a875517371",
+                  "rank": "S",
+                  "sources": [
+                    "정욱",
+                    "조식"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "기존 등록 편성. 확인된 주력과 대체 전법으로 자산 배정 검사.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "기존 등록"
+    },
+    {
+      "id": "kr-alt-1",
+      "name": "제조장",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "창병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-05889fd409a6e789",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-c3e1ec24230cefa7",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-c3e1ec24230cefa7",
+                  "rank": "S",
+                  "sources": [
+                    "소교",
+                    "채문희"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-4ce5f8e6246bc784",
+              "alternative_ids": [
+                "t-a9f7dd2623f50c0a"
+              ],
+              "criteria": [
+                {
+                  "id": "t-4ce5f8e6246bc784",
+                  "rank": "S",
+                  "sources": [
+                    "좌자",
+                    "우길"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-a9f7dd2623f50c0a",
+                  "rank": "S",
+                  "sources": [
+                    "순욱",
+                    "이유"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-eac88f836e1e608f",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6caa22be85ac2119",
+              "alternative_ids": [
+                "t-ccd8d42c512ada78"
+              ],
+              "criteria": [
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                },
+                {
+                  "id": "t-ccd8d42c512ada78",
+                  "rank": "S",
+                  "sources": [
+                    "손권"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4ce47cf650b96257",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-6c1b9cb9990111fe",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-42817059484cb439",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "제조유의 유비 대신 장비를 투입하는 창병 대안.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://shylian.tistory.com/1657"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "국내 자료 확인"
+    },
+    {
+      "id": "kr-alt-2",
+      "name": "유조장",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "창병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-9b77fa2dd30b9896",
+          "role": "주장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-34c3c9d2c80639bb",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-34c3c9d2c80639bb",
+                  "rank": "S",
+                  "sources": [
+                    "방덕",
+                    "서서"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6c1b9cb9990111fe",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-6c1b9cb9990111fe",
+                  "rank": "S",
+                  "sources": [
+                    "안량",
+                    "조비"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-eac88f836e1e608f",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-df534d0655ac06e6",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-df534d0655ac06e6",
+                  "rank": "S",
+                  "sources": [
+                    "손책",
+                    "문추"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-6caa22be85ac2119",
+              "alternative_ids": [
+                "t-ccd8d42c512ada78"
+              ],
+              "criteria": [
+                {
+                  "id": "t-6caa22be85ac2119",
+                  "rank": "S",
+                  "sources": [
+                    "마초",
+                    "허저"
+                  ],
+                  "troop_restrictions": [
+                    "기병",
+                    "방패병",
+                    "창병",
+                    "병기"
+                  ]
+                },
+                {
+                  "id": "t-ccd8d42c512ada78",
+                  "rank": "S",
+                  "sources": [
+                    "손권"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-4ce47cf650b96257",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-42817059484cb439",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-42817059484cb439",
+                  "rank": "S",
+                  "sources": [
+                    "관우",
+                    "조운"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "회복·보호와 무기 공격을 분담.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://shylian.tistory.com/1657"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "국내 자료 확인"
+    },
+    {
+      "id": "kr-a-1",
+      "name": "원주장 A급 궁병",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "궁병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-c4fa5219eaa5b3db",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-c612c67bde9a271c"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [
+                "t-3e40464d94e6ead5"
+              ],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-e3b09343a04082ea",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-b30c8d6066cf51c8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-12ee1e1a42bcb63d",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-12ee1e1a42bcb63d",
+                  "rank": "A",
+                  "sources": [
+                    "동습"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-b849f10fc78e3293",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-bf897b7a9de57857",
+              "alternative_ids": [
+                "t-ce9df0c2a1b1a891"
+              ],
+              "criteria": [
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-e24d38ab86b27cd4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-e24d38ab86b27cd4",
+                  "rank": "A",
+                  "sources": [
+                    "마량"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "공개 시즌1 A급 예시의 주력 배치와 한국 기준 DB에서 확인한 대체 전법.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://gall.dcinside.com/mgallery/board/view/?id=3kingdoms&no=366851"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "국내 자료 확인"
+    },
+    {
+      "id": "kr-a-2",
+      "name": "조허서 A급 방패",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-02ce6bec7b2167ba",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [
+                "t-3e40464d94e6ead5"
+              ],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-b30c8d6066cf51c8",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-54aace95d6086f9a",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-bf897b7a9de57857",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-332680fdf981026d",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-94965e359e2bce2d",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-94965e359e2bce2d",
+                  "rank": "A",
+                  "sources": [
+                    "유봉"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-477ec1240b3eb565",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "조조 보호·회복과 허저·서황의 무기 피해를 분담하는 자산형 후보.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        },
+        {
+          "type": "공개 참고",
+          "url": "https://namu.moe/w/삼국지%20전략판"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "kr-a-3",
+      "name": "조인·허저·서황 A급 방패",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "방패병",
+      "cost": 18,
+      "members": [
+        {
+          "general_id": "g-9d3659554f1691b2",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [
+                "t-b30c8d6066cf51c8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-3e40464d94e6ead5"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-54aace95d6086f9a",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-bf897b7a9de57857",
+              "alternative_ids": [
+                "t-3b8372764faea181"
+              ],
+              "criteria": [
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-332680fdf981026d",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-94965e359e2bce2d",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-94965e359e2bce2d",
+                  "rank": "A",
+                  "sources": [
+                    "유봉"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-477ec1240b3eb565",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-477ec1240b3eb565",
+                  "rank": "A",
+                  "sources": [
+                    "황보숭"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "조인 보호와 허저·서황의 공격을 분리한 A급 편성 후보.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "kr-a-4",
+      "name": "악진·곽가·조조 A급 기병",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "기병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-12f7ffa81803d774",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-bf897b7a9de57857"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [
+                "t-20280cc4f69bfd77"
+              ],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-20280cc4f69bfd77",
+                  "rank": "A",
+                  "sources": [
+                    "장연"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-271b1e7ef232830f",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-3e4a9378f0fa2741",
+              "alternative_ids": [
+                "t-68d172f1e6bf41ec"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3e4a9378f0fa2741",
+                  "rank": "A",
+                  "sources": [
+                    "진림"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-68d172f1e6bf41ec",
+                  "rank": "A",
+                  "sources": [
+                    "동윤",
+                    "주준"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3e40464d94e6ead5",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-02ce6bec7b2167ba",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-b30c8d6066cf51c8",
+              "alternative_ids": [
+                "t-dc6c0ced59172fab"
+              ],
+              "criteria": [
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "악진의 무기 피해와 곽가·조조의 지원을 활용하는 보유 A급 조합.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "kr-a-5",
+      "name": "관조법 A급 창병",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "창병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-86ff23f30d0c186a",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-e24d38ab86b27cd4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-e24d38ab86b27cd4",
+                  "rank": "A",
+                  "sources": [
+                    "마량"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3b8372764faea181",
+              "alternative_ids": [
+                "t-bf897b7a9de57857"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3b8372764faea181",
+                  "rank": "A",
+                  "sources": [
+                    "장임"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-eac88f836e1e608f",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-bf897b7a9de57857",
+              "alternative_ids": [
+                "t-20280cc4f69bfd77"
+              ],
+              "criteria": [
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-20280cc4f69bfd77",
+                  "rank": "A",
+                  "sources": [
+                    "장연"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-8126ae9f9120652f",
+          "role": "부장",
+          "aptitude": "A",
+          "slots": [
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-b30c8d6066cf51c8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "관우·조운의 무기 공격과 법정 지원을 결합한 연구 배치.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "kr-s-1",
+      "name": "SP노식·육손·하씨 궁병 연구",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "궁병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-a84a91009858444c",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-e14a98eac2179998",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-e14a98eac2179998",
+                  "rank": "S",
+                  "sources": [
+                    "SP노식"
+                  ],
+                  "troop_restrictions": [
+                    "궁병",
+                    "병기"
+                  ]
+                }
+              ]
+            },
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [
+                "t-3e40464d94e6ead5"
+              ],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-e540dbe464178f07",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-ae6eeb27bfae0645",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-ae6eeb27bfae0645",
+                  "rank": "S",
+                  "sources": [
+                    "육손"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-3e4a9378f0fa2741",
+              "alternative_ids": [
+                "t-68d172f1e6bf41ec"
+              ],
+              "criteria": [
+                {
+                  "id": "t-3e4a9378f0fa2741",
+                  "rank": "A",
+                  "sources": [
+                    "진림"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-68d172f1e6bf41ec",
+                  "rank": "A",
+                  "sources": [
+                    "동윤",
+                    "주준"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-1072a0e2f7692fa3",
+          "role": "부장",
+          "aptitude": "B",
+          "slots": [
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-b30c8d6066cf51c8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-c612c67bde9a271c",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "SP노식 중심 방어, 육손의 책략 공격, 하씨의 제어를 결합한 국내 구성 후보.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "kr-a-6",
+      "name": "여포·원소·하씨 A급 궁병",
+      "server": "황금쾌속 55서버",
+      "season": "시즌1",
+      "troop": "궁병",
+      "cost": 17,
+      "members": [
+        {
+          "general_id": "g-4c9a420533472c4c",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-99826066b052c011",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-99826066b052c011",
+                  "rank": "A",
+                  "sources": null,
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-ce9df0c2a1b1a891",
+              "alternative_ids": [
+                "t-bf897b7a9de57857"
+              ],
+              "criteria": [
+                {
+                  "id": "t-ce9df0c2a1b1a891",
+                  "rank": "A",
+                  "sources": [
+                    "장패"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-bf897b7a9de57857",
+                  "rank": "A",
+                  "sources": [
+                    "이각"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-c4fa5219eaa5b3db",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": "t-3e40464d94e6ead5",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-3e40464d94e6ead5",
+                  "rank": "A",
+                  "sources": [
+                    "이만성"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-2bc18323aa8435f4",
+              "alternative_ids": [],
+              "criteria": [
+                {
+                  "id": "t-2bc18323aa8435f4",
+                  "rank": "A",
+                  "sources": [
+                    "곽회"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "general_id": "g-1072a0e2f7692fa3",
+          "role": "부장",
+          "aptitude": "B",
+          "slots": [
+            {
+              "primary_id": "t-dc6c0ced59172fab",
+              "alternative_ids": [
+                "t-b30c8d6066cf51c8"
+              ],
+              "criteria": [
+                {
+                  "id": "t-dc6c0ced59172fab",
+                  "rank": "A",
+                  "sources": [
+                    "심배"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-b30c8d6066cf51c8",
+                  "rank": "A",
+                  "sources": [
+                    "장온"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            },
+            {
+              "primary_id": "t-c612c67bde9a271c",
+              "alternative_ids": [
+                "t-3e4a9378f0fa2741"
+              ],
+              "criteria": [
+                {
+                  "id": "t-c612c67bde9a271c",
+                  "rank": "A",
+                  "sources": [
+                    "왕랑"
+                  ],
+                  "troop_restrictions": []
+                },
+                {
+                  "id": "t-3e4a9378f0fa2741",
+                  "rank": "A",
+                  "sources": [
+                    "진림"
+                  ],
+                  "troop_restrictions": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rank_limit": "A",
+      "role_synergy": "일반 여포의 공격을 원소·하씨 지원으로 보완하는 A급 연구 배치.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": null,
+      "sources": [
+        {
+          "type": "한국 기준 DB"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 구성 검증",
+      "gameplay_eligible": true,
+      "exclusion_reason": null,
+      "kind": "보유 자산 대안"
+    },
+    {
+      "id": "KR-S1-LZ-001",
+      "name": "육노주",
+      "server": null,
+      "season": null,
+      "troop": "궁병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-e540dbe464178f07",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-a84a91009858444c",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-zhou-yu-kr-s1",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "관리자 제공 한국어 전투 결과 화면을 판독한 관측 기록.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": {
+        "source_file": "image(20261203-063048).webp",
+        "confirmed_on": "2026-12-03",
+        "server_confirmed": null,
+        "season_confirmed": null,
+        "outcome": "승리",
+        "own": {
+          "members": [
+            "육손",
+            "SP노식",
+            "주유"
+          ],
+          "aptitude": [
+            "S",
+            "S",
+            "S"
+          ],
+          "cost": 19,
+          "levels": [
+            48,
+            48,
+            48
+          ],
+          "initial": 29400,
+          "remaining": 27995,
+          "injured": 0,
+          "morale": 100,
+          "unique_tactics": [
+            {
+              "name": "화소연영",
+              "rank": "S",
+              "activations": 4,
+              "kills": 21571
+            },
+            {
+              "name": "국지정간",
+              "rank": "S",
+              "activations": 1,
+              "healing": 1475
+            },
+            {
+              "name": "신화계",
+              "rank": "S",
+              "activations": 4,
+              "kills": 3860
+            }
+          ],
+          "equipped_tactic_ids": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "opponent": {
+          "members": [
+            "조조",
+            "허저",
+            "서황"
+          ],
+          "troop": "방패병",
+          "aptitude": [
+            "S",
+            "S",
+            "S"
+          ],
+          "levels": [
+            50,
+            50,
+            50
+          ],
+          "initial": 30000,
+          "remaining": 0,
+          "injured": 13752,
+          "morale": 68
+        },
+        "notes": "병력 감소 1,405. 상대 사기와 장착 전법 차이 때문에 방패병 전체에 유리하다고 단정할 수 없음."
+      },
+      "sources": [
+        {
+          "type": "관리자 게임 캡처",
+          "file": "image(20261203-063048).webp"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 실전 검증",
+      "gameplay_eligible": false,
+      "exclusion_reason": "장착 전법 6개와 전투의 서버·시즌 추가 확인",
+      "kind": "실전 관측"
+    },
+    {
+      "id": "KR-S1-LZ-002",
+      "name": "원여노",
+      "server": null,
+      "season": null,
+      "troop": "궁병",
+      "cost": 19,
+      "members": [
+        {
+          "general_id": "g-c4fa5219eaa5b3db",
+          "role": "주장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-40-lu-bu-pending",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        },
+        {
+          "general_id": "g-a84a91009858444c",
+          "role": "부장",
+          "aptitude": "S",
+          "slots": [
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            },
+            {
+              "primary_id": null,
+              "alternative_ids": [],
+              "criteria": []
+            }
+          ]
+        }
+      ],
+      "rank_limit": null,
+      "role_synergy": "관리자 제공 한국어 전투 결과 화면을 판독한 관측 기록.",
+      "favorable": null,
+      "unfavorable": null,
+      "battle": {
+        "source_file": "image(20261203-063200).webp",
+        "confirmed_on": "2026-12-03",
+        "server_confirmed": null,
+        "season_confirmed": null,
+        "outcome": "무승부",
+        "own": {
+          "members": [
+            "원소",
+            "40주년 여포",
+            "SP노식"
+          ],
+          "aptitude": [
+            "S",
+            "S",
+            "S"
+          ],
+          "cost": 19,
+          "levels": [
+            50,
+            50,
+            50
+          ],
+          "initial": 30000,
+          "remaining": 7954,
+          "injured": 6837,
+          "morale": 118,
+          "unique_tactics": [
+            {
+              "name": "이어지는 명성",
+              "rank": "S",
+              "activations": 2,
+              "kills": 6246
+            },
+            {
+              "name": "천위효진",
+              "rank": "S",
+              "activations": 4,
+              "kills": 4465
+            },
+            {
+              "name": "국지정간",
+              "rank": "S",
+              "activations": 1,
+              "healing": 3778
+            }
+          ],
+          "equipped_tactic_ids": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        "opponent": {
+          "members": [
+            "종회",
+            "사마가",
+            "한당"
+          ],
+          "troop": "궁병",
+          "aptitude": [
+            "S",
+            "A",
+            "S"
+          ],
+          "levels": [
+            50,
+            50,
+            50
+          ],
+          "initial": 45000,
+          "remaining": 26418,
+          "injured": 7443,
+          "morale": 100
+        },
+        "notes": "토지 수비군과 초기 병력 차이 있음. 40주년 여포 잔여 병력 0. 일반적인 대인전 성능으로 해석하지 않음."
+      },
+      "sources": [
+        {
+          "type": "관리자 게임 캡처",
+          "file": "image(20261203-063200).webp"
+        }
+      ],
+      "checked_on": "2026-12-03",
+      "verification": "한국 서버 실전 검증",
+      "gameplay_eligible": false,
+      "exclusion_reason": "장착 전법 6개와 전투의 서버·시즌 추가 확인",
+      "kind": "실전 관측"
+    }
+  ]
+}
