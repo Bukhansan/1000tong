@@ -4,13 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>삼국지 전략판 S1 덱 추천기 (황금55서버 · 한염장명)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' blob: data:; worker-src 'self'; object-src 'none'; form-action 'none'">
+  <script src="./site_vendor/tailwind-v3.js"></script>
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background-color: #0f1115;
       color: #e5e7eb;
     }
@@ -61,16 +59,9 @@
 .lab-apt small{font-size:.6rem}
 .lab-action{border:1px solid #4c607a;border-radius:.45rem;color:#dfeaf8;background:#243348;padding:.34rem .65rem;min-height:36px;font-size:.78rem}
 .lab-action[aria-pressed=true]{background:#254763;border-color:#6da2c7}
-#lab-detail{margin:auto;width:min(calc(100% - 1rem),580px);max-height:90vh;overflow:auto;padding:1.15rem;border:1px solid #40506a;border-radius:.8rem;background:#171e2b;color:#e9eff8}
-#lab-detail::backdrop{background:#080c15bb}
-#lab-detail > form{float:right}
-#lab-detail h2{font-size:1.3rem;font-weight:700;margin-bottom:.7rem}
-#lab-detail h3{font-weight:700;margin:.8rem 0 .3rem}
-#lab-detail table{width:100%;margin:.45rem 0;text-align:left}
-#lab-detail td,#lab-detail th{padding:.27rem;border-bottom:1px solid #2a374a}
 
 </style>
-<link rel="stylesheet" href="./army.css?v=3.4.1">
+<link rel="stylesheet" href="./army.css?v=4">
 </head>
 <body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
 
@@ -85,7 +76,7 @@
           <div>
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
               <span>삼국지 전략판 S1 덱 추천기</span>
-              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버</span>
+              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버 · V4</span>
             </h1>
             <p class="text-[11px] sm:text-xs text-gray-400">한염장명 · 한(漢) 진영 · 체험 장수 · 병종/덱 상성 지원</p>
           </div>
@@ -99,13 +90,13 @@
       <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 flex-wrap">
         <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
           <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
-            보유 장수 <strong id="header-general-count" class="text-[#d4af37] ml-1">0</strong>명
+            보유 장수 <strong id="header-general-count" class="text-[#d4af37] ml-1">0</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300">
-            체험 <strong id="header-trial-count" class="text-amber-400 ml-1">0</strong>명
+            체험 <strong id="header-trial-count" class="text-amber-400 ml-1">0</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
-            보유 전법 <strong id="header-tactic-count" class="text-[#d4af37] ml-1">0</strong>개
+            보유 전법 <strong id="header-tactic-count" class="text-[#d4af37] ml-1">0</strong>
           </span>
         </div>
         <button onclick="requestResetAll()" class="hidden md:inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition">
@@ -151,7 +142,7 @@
           <span class="truncate">개인 설정·백업</span>
         </button>
         <button id="tab-btn-member" onclick="switchTab('member')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">회원·스샷</span>
+          <span class="truncate">스크린샷 등록</span>
         </button>
       </div>
     </nav>
@@ -241,6 +232,7 @@
         </div>
       </div>
 
+      <p id="v4-tactic-summary" class="lab-note"></p>
       <div id="tactics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3"></div>
     </section>
 
@@ -395,23 +387,25 @@
 
     <!-- 회원 개인 보유 데이터 + 브라우저 내 OCR 개발 기능 -->
     <section id="tab-member" class="hidden space-y-4">
-      <div class="bg-[#181c24] border border-[#d4af37]/40 rounded-xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 class="font-bold text-[#f3d46b]">회원 계정 연동</h2><p class="text-xs text-gray-400 mt-1">Google 로그인 후 개인 보유 데이터만 본인 계정에 저장합니다.</p></div>
-          <span id="member-auth-status" class="text-xs text-amber-300">Firebase 설정 전 · 이 브라우저에만 저장</span>
-        </div>
-        <div class="flex flex-wrap gap-2"><button id="member-login" onclick="memberLogin()" class="px-3 py-2 rounded-lg bg-[#d4af37] text-[#0f1115] text-xs font-bold">Google 로그인</button><button id="member-logout" onclick="memberLogout()" class="hidden px-3 py-2 rounded-lg bg-gray-700 text-white text-xs">로그아웃</button><button onclick="syncMemberData()" class="px-3 py-2 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs">내 데이터 동기화</button></div>
-        <p class="text-[11px] text-gray-500">※ Firebase 설정이 완료되기 전에는 로그인·클라우드 저장이 작동하지 않습니다. 현재 보유 현황은 기존 사이트의 브라우저 저장 기능을 사용합니다.</p>
-      </div>
-      <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
-        <div><h2 class="font-bold text-white">보유 장수 스크린샷 인식</h2><p class="text-xs text-gray-400 mt-1">이미지는 브라우저 메모리에서만 처리합니다. 서버로 업로드하지 않습니다.</p></div>
-        <input id="member-screenshot" type="file" accept="image/*" multiple class="block w-full text-xs text-gray-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#d4af37]/20 file:px-3 file:py-2 file:text-[#f3d46b]" />
-        <div class="flex flex-wrap gap-2"><button onclick="runLocalOcr()" class="px-3 py-2 rounded-lg bg-[#d4af37] text-[#0f1115] text-xs font-bold">이미지 문자 인식</button><button onclick="addOcrNamesToInventory()" class="px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">확인된 장수 보유 목록에 추가</button></div>
-        <div id="ocr-progress" class="text-xs text-gray-400">대기 중</div>
-        <label class="block text-xs text-gray-300">인식 결과 (틀린 글자는 직접 수정하세요)</label><textarea id="ocr-result" rows="7" class="w-full bg-[#0f1115] border border-gray-700 rounded-lg p-3 text-xs text-gray-200" placeholder="OCR 인식 결과가 여기에 표시됩니다. 이름이 정확한지 확인한 뒤 추가하세요."></textarea>
-        <div id="ocr-candidates" class="flex flex-wrap gap-2"></div>
-        <p class="text-[11px] text-amber-300">주의: OCR은 오인식할 수 있습니다. 자동으로 보유 처리하지 않으며, 확인 후 추가해야 합니다.</p>
-      </div>
+      <section class="army-panel" id="ocr-panel">
+        <h2 class="army-heading">스크린샷으로 보유 정보 등록</h2>
+        <p>한 번에 같은 유형의 이미지를 선택하세요. 처음 사용하면 사이트에서 OCR 엔진과 언어 파일을 받습니다. 이후 브라우저 캐시를 사용합니다. 이미지는 기기에서 순서대로 처리합니다. 진급·각성 아이콘이나 장수 변형이 불명확하면 원본을 보고 직접 선택하세요.</p>
+        <label>화면 유형 <select id="ocr-kind">
+          <option value="general-list">보유 장수 목록</option><option value="general-detail">보유 장수 상세</option>
+          <option value="tactic-list">보유 전법 목록</option><option value="tactic-detail">전법 상세 (검증 자료)</option>
+        </select></label>
+        <label id="ocr-drop" for="member-screenshot">이미지 선택 또는 끌어놓기
+          <input id="member-screenshot" type="file" accept="image/*" multiple>
+        </label>
+        <div class="v4-row"><button id="ocr-run" class="army-btn">인식 시작</button>
+        <button id="ocr-cancel" class="army-btn" disabled>처리 취소</button>
+        <button id="ocr-retry" class="army-btn" disabled>실패 이미지 다시 인식</button>
+        <button id="ocr-clear" class="army-btn">첨부 비우기</button></div>
+        <progress id="ocr-meter" max="1" value="0" aria-label="이미지 처리 진행률"></progress>
+        <p id="ocr-progress" role="status">이미지를 선택하세요.</p>
+        <div id="ocr-files"></div>
+        <div class="v4-row"><button id="ocr-commit" class="army-btn" disabled>선택한 결과 최종 등록</button><button id="ocr-undo" class="army-btn" disabled>직전 OCR 등록 취소</button></div>
+      </section>
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
         <h2 class="font-bold text-white">내 데이터 백업 / 이동</h2><p class="text-xs text-gray-400">개인 보유 장수·전법은 기존 데이터 형식으로 내보내거나 불러올 수 있습니다.</p>
         <div class="flex flex-wrap gap-2"><button onclick="downloadMemberBackup()" class="px-3 py-2 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs">내 보유 데이터 JSON 저장</button><label class="px-3 py-2 rounded-lg bg-gray-700 text-white text-xs cursor-pointer">JSON 불러오기<input type="file" accept="application/json" onchange="importMemberBackup(event)" class="hidden"></label></div>
@@ -437,10 +431,6 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#181c24] border border-[#d4af37]/60 text-[#f3d46b] text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     // =========================================================================
     // 1. 기본 검증 DB (한국 서버 S1 + 황금55서버 한(漢) 진영 + 체험 장수)
@@ -499,6 +489,7 @@
           state.armies = Army.read(parsed.armies);
           state.generalTraining = Army.readTraining(parsed.generalTraining);
           state.inventory = Inventory.read(parsed.inventory);
+          state.ocrHashes = Array.isArray(parsed.ocrHashes) ? parsed.ocrHashes.filter(hash => /^[a-f0-9]{64}$/.test(hash)).slice(-500) : [];
           state.armyCap = parsed.armyCap;
           state.armyPriority = parsed.armyPriority;
           state.customGenerals = Array.isArray(parsed.customGenerals) ? parsed.customGenerals : [];
@@ -514,8 +505,10 @@
       armyProposal = null;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
       } catch (e) {
         console.error('상태 저장 오류:', e);
+        return false;
       }
     }
 
@@ -643,7 +636,7 @@
 
     function renderGenerals() {
       const summary=document.getElementById('inventory-summary');
-      if(summary)summary.textContent=inventoryTotals();
+      if(summary)summary.textContent=V4Inventory.generalSummary();
       const grid = document.getElementById('generals-grid');
       const query = normalizedName(document.getElementById('search-general').value);
       const ownership = document.getElementById('lab-ownership').value;
@@ -678,34 +671,10 @@
           <div class="lab-roles">${roleBadges(g)}</div>
           <dl class="lab-tech"><dt>고유</dt><dd>${tacticLabel(unique,g.uniqueTactic)}</dd><dt>전승</dt><dd>${tacticLabel(inherit,g.inherit)}</dd></dl>
           <div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type => `<span><small>${type}</small><b>${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div>
-          ${inventoryLabel(g)}<div class="lab-actions">${g.trialOnly ? '<span class="lab-note">체험 장수 선택에서 이용</span>' : `<button class="lab-action" data-select="${i}" aria-pressed="${owned}">${owned ? '보유 중' : '보유 추가'}</button>`}<button class="lab-action" data-detail="${i}">상세</button></div>
+          ${V4Inventory.general(g, i)}
         </article>`;
       }).join('') || '<p class="lab-note">조건에 맞는 장수가 없습니다.</p>';
-      grid.onclick = event => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        if (button.dataset.select !== undefined) toggleGeneral(list[Number(button.dataset.select)].name);
-        if (button.dataset.detail !== undefined) showGeneralDetails(list[Number(button.dataset.detail)]);
-      };
-    }
-
-    function showGeneralDetails(g, preserve=false) {
-      if(!preserve) selectingCopy=null;
-      const descriptions = [ ['고유 전법', tacticById.get(g.unique_tactic_id)], ['전승 전법', tacticById.get(g.inherit_tactic_id)] ];
-      const content = descriptions.map(([label,t]) => {
-        const activation = typeof t?.activation_pct === 'number' ? t.activation_pct+'%' : null;
-        return `<h3>${label} · ${tacticLabel(t)}</h3><p class="lab-note">유형 ${showValue(t?.type)} · 발동률 ${showValue(activation)} · 대상 ${showValue(t?.target)}</p>
-        <p>${esc(t?.summary ?? '효과 검증 중')}</p>
-        ${t?.sources?.length ? `<p class="lab-note">전승 출처 ${esc(t.sources.join(', '))}</p>` : ''}
-        ${t?.troop_restrictions?.length ? `<p class="lab-note">병종 제한 ${esc(t.troop_restrictions.join(', '))}</p>` : ''}`;
-      }).join('');
-      document.getElementById('lab-detail-body').innerHTML = `<h2 id="lab-detail-title">${esc(g.name)}</h2><p class="lab-note">코스트 ${showValue(g.cost)} ·
-      희귀도 ${showValue(g.rarityClass)} · 첫 등장 시즌 ${showValue(g.season_introduced)}</p>
-      <table><thead><tr><th>능력치</th><th>${g.stat_snapshot ? `Lv.${g.stat_snapshot.level} 관측 수치` : '기준 수치'}</th><th>성장치</th></tr></thead><tbody>${['무력','지력','통솔','속도','정치','매력'].map(key => `<tr><th scope="row">${key}</th><td>${showValue(g.stat_snapshot?.values?.[key] ?? g.stats?.[key])}</td><td>${showValue(g.growth?.[key])}</td></tr>`).join('')}</tbody></table>
-      ${content}${inventoryPanel(g)}`;
-      bindInventory(g);
-      const dialog=document.getElementById('lab-detail');
-      if(!dialog.open)dialog.showModal();
+      V4Inventory.bindGenerals(grid, list);
     }
 
     function renderCatalogStatus() {
@@ -736,6 +705,7 @@
         catalogError = `기준 DB를 불러오지 못했습니다. index.html과 s1_55_db.json이 같은 폴더에 있는지 확인하세요. (${error.message})`;
       }
       renderCatalogStatus();
+      window.dispatchEvent(new Event("lab-catalog-ready"));
       updateHeaderCounts();
       renderTrialGenerals();
       renderGenerals();
@@ -808,17 +778,11 @@
         }
       });
       if (tabName === 'decks') renderDecks();
+      if (tabName === 'tactics') {updateHeaderCounts();renderTactics();}
       if (tabName === 'db') renderCustomSummary();
     }
 
-    function updateHeaderCounts() {
-      const effectiveOwned = getEffectiveOwnedGenerals();
-      document.getElementById('header-general-count').textContent = effectiveOwned.length;
-      document.getElementById('header-trial-count').textContent = activeTrials().length;
-      document.getElementById('header-tactic-count').textContent = state.ownedTactics.length;
-
-
-    }
+    function updateHeaderCounts() { V4Inventory.header(); }
 
     function requestResetAll() {
       openModal(
@@ -830,6 +794,7 @@
           state.ownedTactics = [];
           state.armies = Army.read(null);
           state.inventory=Inventory.read(null);
+          state.ocrHashes=[];
           state.generalTraining=Army.readTraining(null);
           armyProposal = null;
           saveState();
@@ -909,17 +874,6 @@
       renderGenerals();
     }
 
-    function toggleGeneral(name) {
-      const general=getAllGenerals().find(g=>g.name===name);
-      if(general && Array.isArray(invEntry(general)?.copies))return showGeneralDetails(general);
-      const idx = state.ownedGenerals.indexOf(name);
-      if (idx >= 0) state.ownedGenerals.splice(idx, 1);
-      else state.ownedGenerals.push(name);
-      saveState();
-      updateHeaderCounts();
-      renderGenerals();
-    }
-
     // =========================================================================
     // 5. 탭 2: 보유 전법
     // =========================================================================
@@ -968,34 +922,8 @@
         return;
       }
 
-      grid.innerHTML = list.map((t, index) => {
-        const owned = ownsTactic(t.name);
-        const rankBadge = t.rank === 'S'
-          ? 'bg-[#d4af37]/20 text-[#f3d46b] border-[#d4af37]/40'
-          : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
-        const srcText = t.sources?.length ? t.sources.join(', ') : (t.id ? '미확인' : '개인 기록');
-
-        return `<article class="army-panel">
-          <button type="button" data-tactic-index="${index}"
-            class="text-left p-3 rounded-xl bg-[#181c24] hover:bg-[#1f2530] border transition flex items-center justify-between gap-2 ${owned ? 'gold-glow border-[#d4af37]' : 'border-gray-800'}">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 text-[10px] font-bold rounded border ${rankBadge}">${t.rank ? esc(t.rank)+'급' : '등급 미확인'}</span>
-                <span class="text-[11px] text-gray-400">${esc(t.type || '유형 미확인')}</span>
-              </div>
-              <div class="text-sm font-bold text-white mt-1 truncate">${esc(t.name)}</div>
-              <div class="text-[11px] text-gray-400 truncate">전승: ${esc(srcText)}</div>
-            </div>
-            <span class="w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold ${owned ? 'bg-[#d4af37] text-[#0f1115]' : 'bg-[#0f1115] border border-gray-700 text-transparent'}">✓</span>
-          </button><p class="army-meta">${ownsTactic(t.name)?'보유':'미보유'} · 사용 중 ${tacticAssignments(t.name).length} · 수량 ${userInventory().tactics[Army.key(t.name)]?.count ?? '미확인'}</p><button type="button" class="army-btn" data-edit-tactic="${index}">전승·수량·레벨 관리</button></article>
-        `;
-      }).join('');
-      grid.onclick = event => {
-        const edit=event.target.closest('[data-edit-tactic]');
-        if(edit)return editTacticInventory(list[Number(edit.dataset.editTactic)]);
-        const button = event.target.closest('[data-tactic-index]');
-        if (button) toggleTactic(list[Number(button.dataset.tacticIndex)].name);
-      };
+      grid.innerHTML = list.map(V4Inventory.tactic).join('');
+      V4Inventory.bindTactics(grid, list);
     }
 
     // =========================================================================
@@ -1312,8 +1240,6 @@ function researchResults(ctx,teams) {
   </section>${cards.join('') || '<p class="army-panel">현재 조건으로 표시할 세 장수 조합이 없습니다.</p>'}`;
 }
 
-let inventoryUndo = null;
-let selectingCopy = null;
 const userInventory = () => state.inventory ?? (state.inventory=Inventory.read(null));
 const invEntry = g => userInventory().cards[g.id];
 const invMain = g => Inventory.main(invEntry(g));
@@ -1322,115 +1248,6 @@ const inventoryTraining = () => {
   for(const g of catalog?.generals ?? []) if(invEntry(g)) result[g.id]=invMain(g);
   return result;
 };
-function inventoryTotals(){
-  const rows=(catalog?.generals ?? []).map(g=>({g,row:invEntry(g)}));
-  const counts=rows.flatMap(({g,row})=>(row?.copies ?? []).map(c=>({...c,stars:g.stars})));
-  const unknown=rows.filter(({g,row})=>state.ownedGenerals.includes(g.name)&&!row?.copies).length;
-  return `보유 장수 ${state.ownedGenerals.length}종 · 확인 카드 ${counts.length}장 · 5성 ${counts.filter(c=>c.stars===5).length}장 · 4성 ${counts.filter(c=>c.stars===4).length}장 · 각성 완료 ${counts.filter(c=>c.awakened===true).length}장 · 체험 ${activeTrials().length}종 · 등용 ${counts.filter(c=>c.status==='등용').length}장 · 수량 미확인 ${unknown}종`;
-}
-function inventoryLabel(g){
-  const e=invEntry(g),m=invMain(g);
-  const owned=state.ownedGenerals.includes(g.name);
-  const stateLabel=activeTrials().includes(g.name) ? (m.status && m.status!=='체험' ? m.status+' · 체험' : '체험') : m.status ?? '보유 유형 미확인';
-  return `<p class="lab-note">카드 ${e?.copies?.length ?? (owned?'미확인':0)} · 진급 ${m.promoted ?? '미확인'} · ${m.awakened===true?'각성 완료':m.awakened===false?'미각성':'각성 미확인'} · 레벨 ${m.level ?? '미확인'} · ${esc(stateLabel)}</p>`;
-}
-function inventoryPanel(g){
-  if(!g.id)return '';
-  const e=invEntry(g), copies=e?.copies, owned=state.ownedGenerals.includes(g.name);
-  const chosen=copies?.find(c=>c.id===selectingCopy) ?? copies?.find(c=>c.id===e.main) ?? e?.prior ?? Inventory.card();
-  const max=catalog?.promotion_rules?.[g.stars]?.max;
-  const icons=Number.isInteger(max)?Array.from({length:max},(_,i)=>
-    `<button type="button" class="army-btn rank-mark${(chosen.promoted ?? 0)>i?' rank-on':''}" data-action="promote" data-value="${i+1}" aria-label="${i+1}진급" aria-pressed="${chosen.promoted===i+1}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 16 5v6c0 3-3 6-6 8-3-2-6-5-6-8V5z"/></svg></button>`).join(''):'<span class="lab-note">이 등급의 한국 서버 진급 상한 확인 대기</span>';
-  const cardActions=g.trialOnly?'':`<div class="army-controls"><button type="button" class="army-btn" data-action="minus" aria-label="보유 수량 감소" ${!copies?.length?'disabled':''}>−</button>
-    <strong>${copies?.length ?? (owned?'미확인':0)}장</strong><button type="button" class="army-btn" data-action="plus" aria-label="보유 수량 증가">+</button>
-    <button type="button" class="army-btn" data-action="zero">수량만 초기화</button></div>`;
-  return `<section id="inventory-panel" class="army-panel"><h3>내 장수 카드</h3>
-    ${cardActions}
-    ${copies?.length?`<div class="army-controls"><label>편집 카드<select data-action="select-copy">${copies.map((c,i)=>option(c.id,(e.main===c.id?'주력':'여분')+' 카드 '+(i+1),chosen.id)).join('')}</select></label><button type="button" class="army-btn" data-action="main">주력 카드로 지정</button></div>`:''}
-    <div class="army-controls"><span>진급 ${chosen.promoted ?? '미확인'} / ${max ?? '미확인'}</span>${icons}
-    <button type="button" class="army-btn" data-action="rank-reset" ${Number.isInteger(max)?'':'disabled'}>진급만 초기화</button></div>
-    <div class="army-controls">
-    ${[['awake', '각성 완료',chosen.awakened===true],['asleep','미각성',chosen.awakened===false],['awake-unknown','각성 미확인',chosen.awakened==null]].map(([k,label,on])=>`<button type="button" class="army-btn" data-action="${k}" aria-pressed="${on}">${label}</button>`).join('')}
-    <label>레벨<input data-action="level" type="number" min="1" max="50" value="${chosen.level ?? ''}"></label>
-    <label>보유 유형<select data-action="status">${[option('','미확인',chosen.status ?? ''),...Inventory.statusValues.map(v=>option(v,v,chosen.status))].join('')}</select></label>
-    ${inventoryUndo?.id===g.id?'<button type="button" class="army-btn" data-action="undo">실행 취소</button>':''}</div>
-    <p class="lab-note">현재 남아 있는 카드만 수량에 기록합니다. 진급 표시 변경은 원래 보유 수량을 바꾸지 않습니다.</p></section>`;
-}
-function bindInventory(g){
-  const root=document.getElementById('inventory-panel');
-  if(!root)return;
-  const change=(action,value)=>{
-    const records=userInventory().cards;
-    const old=records[g.id];
-    const owned=state.ownedGenerals.includes(g.name);
-    if(action==='select-copy'){
-      selectingCopy=value;
-      showGeneralDetails(g,true);
-      return;
-    }
-    if(action==='undo'){
-      if(inventoryUndo?.id!==g.id)return;
-      if(inventoryUndo.entry)records[g.id]=inventoryUndo.entry;
-      else delete records[g.id];
-      state.ownedGenerals=state.ownedGenerals.filter(n=>n!==g.name);
-      if(inventoryUndo.owned)state.ownedGenerals.push(g.name);
-      inventoryUndo=null;
-    }else{
-      const e=structuredClone(old ?? {copies:null,main:null,prior:Inventory.card()});
-      const current=e.copies?.find(c=>c.id===selectingCopy) ?? e.copies?.find(c=>c.id===e.main) ?? e.prior;
-      if(action==='zero'||action==='minus'){
-        const length=e.copies?.length ?? 0;
-        if(action==='minus'&&!length)return;
-        if((action==='zero'||length===1) && !window.confirm(g.name+'의 보유 수량을 0장으로 변경할까요? 실행 취소할 수 있습니다.'))return;
-        if(action==='zero')e.copies=[];
-        else{
-          const remove=e.copies.findLast(c=>c.id!==e.main) ?? e.copies[0];
-          e.copies=e.copies.filter(c=>c.id!==remove.id);
-        }
-        if(!e.copies.length){e.prior=Inventory.card(Inventory.main(old) ?? current);e.main=null;}
-      }else if(action==='plus'){
-        if(!e.copies && owned && !window.confirm('기존 기록의 수량은 미확인입니다. 확인한 첫 번째 카드부터 등록할까요?'))return;
-        e.copies ??= [];
-        const copy={id:crypto.randomUUID(),...(e.copies.length?Inventory.card():e.prior)};
-        e.copies.push(copy);
-        if(!e.main)e.main=copy.id;
-        selectingCopy=copy.id;
-      }else if(action==='main'){
-        if(!current.id)return;
-        e.main=current.id;
-      }else if(action==='promote'||action==='rank-reset'){
-        const max=catalog?.promotion_rules?.[g.stars]?.max;
-        const n=action==='rank-reset'?0:Number(value);
-        if(!Number.isInteger(max)||!Number.isInteger(n)||n<0||n>max)return;
-        current.promoted=n;
-      }else if(action==='awake'||action==='asleep'||action==='awake-unknown'){
-        current.awakened=action==='awake-unknown'?null:action==='awake';
-      }else if(action==='level'){
-        const n=Number(value);
-        if(value!==''&&(!Number.isInteger(n)||n<1||n>50))return;
-        current.level=value===''?null:n;
-      }else if(action==='status'){
-        current.status=Inventory.statusValues.includes(value)?value:null;
-      }else return;
-      inventoryUndo={id:g.id,entry:old?structuredClone(old):null,owned};
-      records[g.id]=e;
-      if(e.copies){
-        state.ownedGenerals=state.ownedGenerals.filter(n=>n!==g.name);
-        if(e.copies.length)state.ownedGenerals.push(g.name);
-      }
-    }
-    saveState();
-    updateHeaderCounts();
-    renderGenerals();
-    showGeneralDetails(g,true);
-  };
-  root.onchange=event=>change(event.target.dataset.action,event.target.value);
-  root.onclick=event=>{
-    const button=event.target.closest('button[data-action]');
-    if(button)change(button.dataset.action,button.dataset.value);
-  };
-}
-
 function tacticAssignments(name,teams=currentTeams()){
   return teams.flatMap(team=>team.members.flatMap(m=>m.slots.filter(s=>Army.key(s.name)===Army.key(name)).map(()=>({team,member:m.name}))));
 }
@@ -1442,42 +1259,6 @@ function equipmentStatus(name,ctx,teams,troop,ownIndex){
   const occupied=tacticAssignments(name,teams).find(a=>a.team.index!==ownIndex);
   return occupied?.team.locked?'보호 부대 사용 중':occupied?'다른 부대 사용 중':'보유 및 사용 가능';
 }
-function editTacticInventory(t){
-  const k=Army.key(t.name), bag=userInventory().tactics;
-  const row=bag[k] ?? {learned:ownsTactic(t.name)?true:null,count:null,level:null};
-  const limit=t.equip_limit;
-  const assigned=tacticAssignments(t.name);
-  const body=document.getElementById('lab-detail-body');
-  body.innerHTML=`<h2 id="lab-detail-title">${esc(t.name)}</h2><p class="lab-note">${esc(t.rank ?? '등급 미확인')} · 전승 ${esc(t.sources?.join('·')||'미확인')} · 장착 가능 수량 ${limit ?? '미확인'} · 미사용 ${row.count===null?'미확인':Math.max(0,row.count-assigned.length)} · ${esc(assigned.map(a=>teamNumber(a.team.index)+' '+a.member).join(', ')||'미장착')}</p>
-    <form id="tactic-personal" class="army-panel"><div class="army-controls">
-    <label>전승 여부<select name="learned">${option('','미확인',row.learned===null?'':String(row.learned))}${option('true','전승 완료',String(row.learned))}${option('false','미전승',String(row.learned))}</select></label>
-    <label>보유 수량<select name="count" ${Number.isInteger(limit)?'':'disabled'}>${option('','미확인',row.count===null?'':String(row.count))}${Number.isInteger(limit)?Array.from({length:limit+1},(_,i)=>option(String(i),i+'개',String(row.count))).join(''):''}</select></label>
-    <label>전법 레벨<input name="level" type="number" min="1" max="10" value="${row.level ?? ''}"></label><button class="army-btn">저장</button></div><p role="status"></p></form>`;
-  document.getElementById('lab-detail').showModal();
-  body.querySelector('form').onsubmit=event=>{
-    event.preventDefault();
-    const fields=new FormData(event.currentTarget);
-    const l=fields.get('learned'), c=fields.get('count'), v=fields.get('level');
-    const count=c===null||c===''?null:Number(c);
-    const level=v===''?null:Number(v);
-    const learned=l===''?null:l==='true';
-    if(count!==null&&(!Number.isInteger(count)||count<0||count>limit)||level!==null&&(!Number.isInteger(level)||level<1||level>10))return;
-    if(count>0&&learned!==true){
-      body.querySelector('[role=status]').textContent='보유 수량을 등록하려면 전승 완료를 선택하세요.';
-      return;
-    }
-    bag[k]={learned,count,level};
-    if(learned!==null||count===0){
-      state.ownedTactics=state.ownedTactics.filter(n=>Army.key(n)!==k);
-      if(learned && count!==0)state.ownedTactics.push(t.name);
-    }
-    saveState();
-    updateHeaderCounts();
-    renderTactics();
-    body.querySelector('[role=status]').textContent='저장되었습니다.';
-  };
-}
-
 function renderArmyDecks() {
   const container=document.getElementById('decks-list');
   if (!catalog) {
@@ -1801,65 +1582,15 @@ function armyClick(event) {
     // =========================================================================
     // 4. 회원 데이터 / 로컬 OCR / Firebase 선택 연동 (개발판)
     // =========================================================================
-    let memberFirebase = null;
-    let memberAuth = null;
-    let memberDb = null;
-    let currentMember = null;
-    // 실제 배포 전 Firebase 콘솔에서 발급한 값으로 아래 설정을 채우세요.
-    const FIREBASE_CONFIG = { apiKey: "", authDomain: "", projectId: "", appId: "" };
-
-
-    function setMemberStatus(msg) { const el=document.getElementById('member-auth-status'); if(el) el.textContent=msg; }
-    function loadFirebaseSdk() {
-      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) { setMemberStatus('Firebase 설정 전 · 이 브라우저에만 저장'); return false; }
-      return true;
-    }
-    async function memberLogin() {
-      if (!loadFirebaseSdk()) { showToast('Firebase 설정값을 먼저 입력해야 합니다.'); return; }
-      try {
-        if (!window.firebase) { showToast('Firebase SDK를 불러오지 못했습니다. 인터넷 연결을 확인하세요.'); return; }
-        if (!memberFirebase) { memberFirebase=window.firebase.initializeApp(FIREBASE_CONFIG); memberAuth=window.firebase.auth(); memberDb=window.firebase.firestore(); memberAuth.onAuthStateChanged(async user=>{ currentMember=user||null; setMemberStatus(user ? `로그인: ${user.email||user.uid}` : '로그아웃 상태'); document.getElementById('member-login').classList.toggle('hidden',!!user); document.getElementById('member-logout').classList.toggle('hidden',!user); }); }
-        const provider=new window.firebase.auth.GoogleAuthProvider(); await memberAuth.signInWithPopup(provider);
-      } catch(e) { console.error(e); showToast('로그인 실패: '+(e.message||e.code)); }
-    }
-    async function memberLogout() { if(memberAuth) await memberAuth.signOut(); }
     function memberPayload() { return { schemaVersion:1, ownedGenerals:state.ownedGenerals, trialGenerals:state.trialGenerals, ownedTactics:state.ownedTactics, armies:currentTeams(), armyCap:capValue(), armyPriority:priorityValue(), generalTraining:Army.readTraining(inventoryTraining()), inventory:Inventory.read(state.inventory), updatedAt:new Date().toISOString() }; }
-    async function syncMemberData() {
-      if(!currentMember || !memberDb) { showToast('먼저 Firebase Google 로그인을 완료하세요.'); return; }
-      try { await memberDb.collection('users').doc(currentMember.uid).set({ inventory:memberPayload(), updatedAt:window.firebase.firestore.FieldValue.serverTimestamp() },{merge:true}); showToast('내 계정에 보유 데이터 저장 완료'); }
-      catch(e){ console.error(e); showToast('저장 실패: '+(e.message||e.code)); }
-    }
-    async function runLocalOcr() {
-      const files=document.getElementById('member-screenshot').files; const progress=document.getElementById('ocr-progress');
-      if(!files || !files.length){ showToast('먼저 스크린샷을 선택하세요.'); return; }
-      if(!window.Tesseract){ progress.textContent='OCR 엔진 로딩 실패. 새로고침 후 다시 시도하세요.'; return; }
-      progress.textContent='브라우저에서 이미지 처리 중… 원본 파일은 업로드하지 않습니다.'; let all='';
-      try { for(let i=0;i<files.length;i++){ progress.textContent=`이미지 ${i+1}/${files.length} 인식 중…`; const result=await Tesseract.recognize(files[i],'kor+eng',{ logger:m=>{ if(m.status==='recognizing text') progress.textContent=`이미지 ${i+1}/${files.length}: ${Math.round((m.progress||0)*100)}%`; } }); all+=`\n[${files[i].name}]\n`+result.data.text+'\n'; }
-        document.getElementById('ocr-result').value=all.trim(); renderOcrCandidates(); progress.textContent='인식 완료. 아래 후보를 반드시 확인하세요.';
-      } catch(e){ console.error(e); progress.textContent='인식 오류: '+e.message; }
-    }
-    function renderOcrCandidates(){
-      const raw=document.getElementById('ocr-result').value; const known=[...new Set(getAllGenerals().filter(g=>!g.trialOnly).map(g=>g.name))];
-      const found=known.filter(n=>raw.includes(n)); const box=document.getElementById('ocr-candidates');
-      box.innerHTML=found.length?found.map(n=>`<label class="inline-flex items-center gap-1 rounded-lg border border-gray-700 bg-[#0f1115] px-2 py-1 text-xs"><input type="checkbox" class="ocr-name-check accent-[#d4af37]" value="${n.replace(/"/g,'&quot;')}" checked> ${n}</label>`).join(''):'<span class="text-xs text-gray-500">기준 DB와 일치하는 장수명이 없습니다. 결과를 직접 수정하거나 아래 수동 입력을 이용하세요.</span>';
-    }
-    function addOcrNamesToInventory(){
-      renderOcrCandidates(); const selected=[...document.querySelectorAll('.ocr-name-check:checked')].map(x=>x.value);
-      if(!selected.length){ showToast('확인된 장수 후보를 선택하세요.'); return; }
-      state.ownedGenerals=[...new Set([...state.ownedGenerals,...selected])]; saveState(); updateHeaderCounts(); renderGenerals(); renderDecks(); showToast(`${selected.length}명 보유 목록에 추가했습니다.`);
-    }
     function downloadMemberBackup(){ const blob=new Blob([JSON.stringify({schemaVersion:1,...memberPayload()},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='삼전랩_개인보유데이터.json'; a.click(); URL.revokeObjectURL(a.href); }
     function importMemberBackup(event){ const f=event.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d.ownedGenerals))state.ownedGenerals=d.ownedGenerals; if(Array.isArray(d.trialGenerals))state.trialGenerals=d.trialGenerals; if(Array.isArray(d.ownedTactics))state.ownedTactics=d.ownedTactics; if(d.inventory)state.inventory=Inventory.read(d.inventory); if(d.generalTraining)state.generalTraining=Army.readTraining(d.generalTraining); if(Array.isArray(d.armies))state.armies=Army.read(d.armies); if(Number.isInteger(d.armyCap))state.armyCap=d.armyCap; if([0,1,2].includes(d.armyPriority))state.armyPriority=d.armyPriority; armyProposal=null; migrateTacticNames(); saveState(); updateHeaderCounts(); renderTrialGenerals(); renderGenerals(); renderTactics(); renderDecks(); showToast('개인 데이터 불러오기 완료'); }catch(e){showToast('JSON 파일을 읽을 수 없습니다.');} }; r.readAsText(f); }
-    document.addEventListener('input',e=>{if(e.target?.id==='ocr-result')renderOcrCandidates();});
-
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', initialize);
   </script>
-<dialog id="lab-detail" aria-labelledby="lab-detail-title">
-  <form method="dialog"><button autofocus class="lab-action">닫기</button></form>
-  <div id="lab-detail-body"></div>
-</dialog>
-<script src="./inventory.js?v=3.4.1"></script>
-<script src="./army.js?v=3.4.1"></script>
+<script src="./inventory.js?v=4"></script>
+<script src="./army.js?v=4"></script>
+<script src="./inventory_ui.js?v=4"></script>
+<script src="./ocr.js?v=4"></script>
 </body>
 </html>

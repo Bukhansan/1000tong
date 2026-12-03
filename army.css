@@ -31,3 +31,25 @@
 #inventory-summary{margin:.45rem 0}
 #tactics-grid article>.army-btn{margin-top:.3rem}
 .army-alt .army-btn{margin-bottom:.25rem;text-align:left}
+
+.v4-card-controls{display:grid;gap:.35rem;padding-top:.45rem;border-top:1px solid #343f53}
+.v4-row{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem;font-size:.81rem}
+.v4-step,#ocr-panel button{min-width:2.75rem;min-height:2.75rem}
+.v4-step:disabled,#ocr-panel button:disabled{opacity:.45;cursor:default}
+.v4-row output{min-width:1.8rem;text-align:center}
+.v4-row select,#ocr-panel select,#ocr-panel input[type=number]{background:#141b27;border:1px solid #46556f;border-radius:.35rem;color:#e4ebf5;padding:.35rem;min-height:2.45rem;max-width:100%}
+.v4-row input[type=checkbox],#ocr-panel input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:#c3aa64}
+.v4-rank{color:#d6b453;font-size:.8rem;margin-inline-end:.16rem}
+.v4-rank.v4-raised{color:#e78a82}
+.v4-tactic{margin:0;min-width:0}
+#ocr-panel{display:grid;gap:.65rem;font-size:.88rem}
+#ocr-drop{display:grid;padding:.7rem;border:1px dashed #61718a;border-radius:.5rem;gap:.4rem}
+#ocr-drop[data-drag]{background:#28364a}
+#ocr-meter{width:100%;height:.8rem}
+#ocr-files{display:grid;gap:.6rem;min-width:0}
+.ocr-file{border:1px solid #3b4558;border-radius:.4rem;padding:.55rem;overflow-wrap:anywhere;min-width:0}
+.ocr-file img{max-width:100%;max-height:18rem;object-fit:contain}
+.ocr-row{display:grid;gap:.38rem;border-top:1px solid #333d50;padding:.55rem 0}
+.ocr-row select{max-width:min(100%,18rem)}
+.ocr-row input[type=number]{width:5rem}
+.ocr-file pre{white-space:pre-wrap;max-height:12rem;overflow:auto}
