@@ -1,0 +1,39 @@
+.approved-ui{box-sizing:border-box}.approved-ui{margin:0;background:#101318;color:#e8edf5;font:15px system-ui,sans-serif}.approved-ui{max-width:480px;margin:auto;padding:14px}.approved-ui section{background:#141923;border:1px solid #354458;border-radius:14px;padding:14px;margin-bottom:16px}.approved-ui h2{font-size:18px;margin:0 0 12px}.approved-ui small,.approved-ui .muted{color:#a8b1bf}.approved-ui .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.approved-ui .spread{justify-content:space-between}.approved-ui .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.approved-ui .stats div,.approved-ui .apt div{background:#202a38;border-radius:7px;text-align:center;padding:9px 3px}.approved-ui .stats strong{display:block;font-size:24px}.approved-ui .green{color:#73cf9b}.approved-ui .gold{color:#e5bf54}.approved-ui table{width:100%;border-collapse:collapse;text-align:center}.approved-ui th,.approved-ui td{padding:10px 3px;border-bottom:1px solid #354458}.approved-ui th:first-child,.approved-ui td:first-child{text-align:left}.approved-ui button{background:#24354a;color:#e8edf5;border:1px solid #50647d;border-radius:6px;padding:8px;min-width:34px;min-height:36px;cursor:pointer}.approved-ui .primary{background:#b99a43;color:#111;width:100%;font-weight:bold;margin-top:12px}.approved-ui details{padding:10px 0;border-bottom:1px solid #354458}.approved-ui select{background:#202a38;color:#eee;padding:8px;max-width:100%}.approved-ui .apt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}.approved-ui .apt small{display:block}.approved-ui .shield{width:15px;height:19px;display:inline-block;background:#b38b36;clip-path:polygon(50% 0,100% 20%,90% 65%,50% 100%,10% 65%,0 20%)}.approved-ui .shield.on{background:#b83b39}.approved-ui hr{border:0;border-top:1px solid #354458;margin:12px 0}.approved-ui .compact{margin:8px 0}.approved-ui .push{margin-left:auto}.approved-ui input{accent-color:#b99a43}.approved-ui .two{grid-template-columns:repeat(2,minmax(0,1fr))}.approved-ui .upload{display:block;text-align:center;border:1px dashed #536174;border-radius:10px;padding:18px;cursor:pointer;color:#e5bf54}.approved-ui .upload input{display:block;width:100%;margin-top:10px;color:#a8b1bf}.approved-ui .tabs{display:flex;gap:4px;background:#202a38;border-radius:8px;padding:4px;margin:12px 0 8px}.approved-ui .tabs button{flex:1;border:0;background:transparent}.approved-ui .tabs .active{background:#354458}.approved-ui #ocr-search{width:100%;background:#202a38;color:#eee;border:1px solid #536174;border-radius:8px;padding:12px;font:inherit}.approved-ui .candidate{display:flex;align-items:center;gap:9px;padding:10px 0}.approved-ui .candidate input{width:19px;height:19px;flex-shrink:0}.approved-ui .candidate small{display:block}.approved-ui .chip{background:#293647;border-radius:6px;padding:3px 7px;display:flex;align-items:center;gap:5px}.approved-ui .chip button{min-height:28px;min-width:28px;padding:2px;border:0;background:transparent}.approved-ui .match{padding:6px 0}.approved-ui .row h2{margin:0}.approved-ui .compact{gap:5px}
+.approved-ui{margin-inline:auto;max-width:480px;padding:14px;font:15px system-ui,sans-serif}
+.approved-ui section{background:#141923;border:1px solid #354458;border-radius:14px;padding:14px;margin-bottom:16px}
+.approved-ui [hidden]{display:none!important}
+.approved-ui button:disabled{opacity:.52;cursor:default}
+.approved-ui progress{width:100%}
+.approved-ui p{margin:.55rem 0}
+.approved-ui .candidate img{max-width:100%;max-height:15rem;object-fit:contain}
+.approved-ui input:not([type=file]):not([type=checkbox]):not([type=search]){background:#202a38;border:1px solid #536174;padding:5px;max-width:100%}
+.approved-card{background:#141923;border-color:#354458;border-radius:14px;padding:14px;gap:8px}
+.approved-card h3{font-size:24px;color:#e8edf5!important}
+.approved-card .lab-apt span{background:#202a38;border-radius:7px;padding:9px 3px}
+.approved-card .lab-tech{gap:3px 9px;margin-top:4px}
+.approved-card .v4-card-controls{border-color:#354458;gap:5px;padding-top:8px}
+.approved-card .compact{gap:5px;flex-wrap:nowrap}
+.approved-card .push{margin-left:auto}
+.approved-card .v4-step{background:#24354a;border:1px solid #50647d;border-radius:6px;min-width:34px;min-height:36px;padding:5px 8px}
+.approved-card button[data-v4=owned]{padding-left:0;border:0;background:transparent;font-weight:bold}
+.approved-card[data-owned=true] button[data-v4=owned]{color:#73cf9b}
+.approved-card .shields{display:inline-flex;gap:2px}
+.approved-card .shield{width:15px;height:19px;display:inline-block;background:#b38b36;clip-path:polygon(50% 0,100% 20%,90% 65%,50% 100%,10% 65%,0 20%)}
+.approved-card .shield.on{background:#b83b39}
+.approved-card .shield.unknown{opacity:.38}
+#generals-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
+@media(max-width:640px){body>header{position:static}#matchup-strip,body>header h1+p,#ready-deck-badge{display:none}body>header nav button{min-width:0;white-space:nowrap;font-size:11px}body>header .text-xs{font-size:11px}}
+@media(max-width:360px){.approved-ui{padding:8px}.approved-ui section{padding:10px}.approved-card .shield{width:11px;height:16px}}
+.approved-ui .candidate{align-items:flex-start}
+.approved-ui .candidate-tools{padding:1px 0;border:0;color:#a8b1bf;font-size:.78rem}
+.approved-ui .candidate-tools>summary{cursor:pointer}
+.approved-ui .candidate-tools:not([open]){display:inline-block}
+#ocr-drop{display:block;padding:18px;border-color:#536174}
+#ocr-panel{display:block;gap:0;font:15px system-ui,sans-serif}
+#ocr-panel button{min-width:34px;min-height:36px}
+.approved-ui h2,.approved-card h3,.approved-ui .stats strong{font-weight:700}
+.approved-ui section>.row>h2{margin:0}
+.approved-ui .candidate-tools input:not([type=checkbox]){width:min(100%,11rem);height:2rem}
+.approved-ui .candidate-tools label{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin-block:.25rem}
+@media(max-width:640px){.approved-card{max-width:340px}}
+@media(max-width:640px){body>header.sticky{position:static}body>header button[onclick="requestResetAll()"]{display:none}}

@@ -146,11 +146,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 .lab-action[aria-pressed=true]{background:#254763;border-color:#6da2c7}
 
 </style>
-<link rel="stylesheet" href="./army.css?v=4">
-<style>
-#generals-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))} 
-#generals-grid button{color:#e5e7eb} 
-</style>
+<link rel="stylesheet" href="./army.css?v=4.1"><link rel="stylesheet" href="./approved-ui.css?v=4.1">
 </head>
 <body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
 
@@ -165,7 +161,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div>
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
               <span>삼국지 전략판 S1 덱 추천기</span>
-              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버 · V4</span>
+              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버 · V4.1</span>
             </h1>
             <p class="text-[11px] sm:text-xs text-gray-400">한염장명 · 한(漢) 진영 · 체험 장수 · 병종/덱 상성 지원</p>
           </div>
@@ -195,7 +191,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </div>
 
     <!-- 한(漢) 진영 & 병종 상성 요약 바 -->
-    <div class="bg-gradient-to-r from-amber-500/15 via-[#181c24] to-amber-500/15 border-t border-amber-500/25">
+    <div id="matchup-strip" class="bg-gradient-to-r from-amber-500/15 via-[#181c24] to-amber-500/15 border-t border-amber-500/25">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] sm:text-xs">
         <div class="flex items-center gap-1.5 flex-wrap text-amber-200 font-semibold">
           <span>⚔️ 병종 상성:</span>
@@ -218,7 +214,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     <nav class="max-w-7xl mx-auto px-2 sm:px-6 border-t border-gray-800/80">
       <div class="grid grid-cols-5 gap-1 text-center">
         <button id="tab-btn-generals" onclick="switchTab('generals')" class="tab-active py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold rounded-t-lg transition flex items-center justify-center gap-1">
-          <span>장수 & 체험</span>
+          <span>장수</span>
         </button>
         <button id="tab-btn-tactics" onclick="switchTab('tactics')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
           <span>보유 전법</span>
@@ -228,10 +224,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <span title="현재 조건의 추천 후보 수" id="ready-deck-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#d4af37] text-[#0f1115]">0</span>
         </button>
         <button id="tab-btn-db" onclick="switchTab('db')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">개인 설정·백업</span>
+          <span class="truncate">설정·백업</span>
         </button>
         <button id="tab-btn-member" onclick="switchTab('member')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">스크린샷 등록</span>
+          <span class="truncate">사진 등록</span>
         </button>
       </div>
     </nav>
@@ -476,25 +472,34 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     <!-- 회원 개인 보유 데이터 + 브라우저 내 OCR 개발 기능 -->
     <section id="tab-member" class="hidden space-y-4">
-      <section class="army-panel" id="ocr-panel">
-        <h2 class="army-heading">스크린샷으로 보유 정보 등록</h2>
-        <p>한 번에 같은 유형의 이미지를 선택하세요. 처음 사용하면 사이트에서 OCR 엔진과 언어 파일을 받습니다. 이후 브라우저 캐시를 사용합니다. 이미지는 기기에서 순서대로 처리합니다. 진급·각성 아이콘이나 장수 변형이 불명확하면 원본을 보고 직접 선택하세요.</p>
-        <label>화면 유형 <select id="ocr-kind">
-          <option value="general-list">보유 장수 목록</option><option value="general-detail">보유 장수 상세</option>
-          <option value="tactic-list">보유 전법 목록</option><option value="tactic-detail">전법 상세 (검증 자료)</option>
-        </select></label>
-        <label id="ocr-drop" for="member-screenshot">이미지 선택 또는 끌어놓기
-          <input id="member-screenshot" type="file" accept="image/*" multiple>
-        </label>
-        <div class="v4-row"><button id="ocr-run" class="army-btn">인식 시작</button>
-        <button id="ocr-cancel" class="army-btn" disabled>처리 취소</button>
-        <button id="ocr-retry" class="army-btn" disabled>실패 이미지 다시 인식</button>
-        <button id="ocr-clear" class="army-btn">첨부 비우기</button></div>
-        <progress id="ocr-meter" max="1" value="0" aria-label="이미지 처리 진행률"></progress>
-        <p id="ocr-progress" role="status">이미지를 선택하세요.</p>
-        <div id="ocr-files"></div>
-        <div class="v4-row"><button id="ocr-commit" class="army-btn" disabled>선택한 결과 최종 등록</button><button id="ocr-undo" class="army-btn" disabled>직전 OCR 등록 취소</button></div>
-      </section>
+      <div class="approved-ui" id="ocr-panel">
+        <section>
+          <h2>스크린샷 자동 등록</h2>
+          <label class="upload" id="ocr-drop">▧<br><b>스크린샷 첨부</b><br><small>장수·전법 사진 구분 없이 첨부</small><input type="file" multiple accept="image/*" id="member-screenshot"></label>
+          <p id="ocr-filecount" class="muted">사진은 외부 서버로 전송되지 않습니다.</p>
+          <button type="button" class="primary" id="ocr-run" disabled>자동 인식 시작</button>
+          <div class="row compact"><button id="ocr-cancel" hidden>처리 취소</button><button id="ocr-retry" hidden>실패 이미지 재시도</button></div>
+          <progress id="ocr-meter" max="1" value="0" aria-label="전체 진행률" hidden></progress>
+          <p id="ocr-progress" class="muted" role="status"></p>
+        </section>
+        <section>
+          <div class="row spread"><h2>스크린샷 인식 결과</h2><small class="green" id="ocr-done">0/0장 완료</small></div>
+          <div class="stats two"><div><small>정상 인식 장수</small><strong class="green" id="ocr-generals">0종</strong></div><div><small>정상 인식 전법</small><strong class="green" id="ocr-tactics">0종</strong></div></div>
+          <small id="ocr-duplicates">중복 0건 자동 제외</small>
+          <details id="ocr-normal" hidden><summary>정상 인식 상세</summary><div id="ocr-normal-items"></div></details>
+          <hr><div class="row spread"><b class="gold" id="ocr-candidate-count">인식 후보 확인 · 0건</b><button id="ocr-all" disabled>전체 선택</button></div>
+          <div id="ocr-files"></div>
+          <hr><b>미인식 장수·전법 수동 추가</b>
+          <div class="tabs"><button id="ocr-general" class="active" aria-pressed="true">장수</button><button id="ocr-tactic" aria-pressed="false">전법</button></div>
+          <input id="ocr-search" type="search" placeholder="장수 이름 검색" autocomplete="off">
+          <div id="ocr-matches"></div>
+          <div class="row spread compact"><small>수동 추가한 항목</small><b class="gold" id="ocr-added-count">0종</b></div>
+          <div class="row" id="ocr-added"></div>
+          <hr><small id="ocr-ready"></small>
+          <button class="primary" id="ocr-commit" disabled>확인된 항목 일괄 등록</button>
+          <p id="ocr-message" class="muted" aria-live="polite"></p><button id="ocr-undo" hidden>직전 등록 취소</button>
+        </section>
+      </div>
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
         <h2 class="font-bold text-white">내 데이터 백업 / 이동</h2><p class="text-xs text-gray-400">개인 보유 장수·전법은 기존 데이터 형식으로 내보내거나 불러올 수 있습니다.</p>
         <div class="flex flex-wrap gap-2"><button onclick="downloadMemberBackup()" class="px-3 py-2 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/40 text-xs">내 보유 데이터 JSON 저장</button><label class="px-3 py-2 rounded-lg bg-gray-700 text-white text-xs cursor-pointer">JSON 불러오기<input type="file" accept="application/json" onchange="importMemberBackup(event)" class="hidden"></label></div>
@@ -752,14 +757,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const unique = tacticById.get(g.unique_tactic_id);
         const inherit = tacticById.get(g.inherit_tactic_id);
         const rarity = g.rarity === 5 ? g.rarityClass : null;
-        return `<article class="lab-card" data-owned="${owned}" data-rarity="${esc(rarity)}">
-          <div class="lab-meta"><span>${showValue(g.faction)}</span>${g.rarity ? `<span class="lab-stars" data-rarity="${esc(rarity)}">${esc(g.rarity)}성 ${esc(rarity)}</span>` : ''}
+        return `<article class="lab-card approved-card" data-owned="${owned}" data-rarity="${esc(rarity)}">
+          <div class="lab-meta"><span>${showValue(g.faction)}</span>${g.rarity ? `<span class="lab-stars" data-rarity="${esc(rarity)}">${esc(g.rarity)}성</span>` : ''}
+          ${g.cost != null ? '<span>COST '+esc(g.cost)+'</span>' : ''}
           ${g.variant && g.variant!=='일반' ? '<span>'+esc(g.variant)+'</span>' : ''}${trial ? '<span>체험</span>' : ''}
           ${serverStatus(g.name) === 'special' ? '<span>특별 등장</span>' : ''}${g.legacy ? '<span>개인 기록</span>' : ''}</div>
           <h3>${esc(g.name)}</h3>
           <div class="lab-roles">${roleBadges(g)}</div>
           <dl class="lab-tech"><dt>고유</dt><dd>${tacticLabel(unique,g.uniqueTactic)}</dd><dt>전승</dt><dd>${tacticLabel(inherit,g.inherit)}</dd></dl>
-          <div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type => `<span><small>${type}</small><b>${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div>
+          <div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type => `<span><small>${type==='방패병'?'방패':type}</small><b>${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div>
           ${V4Inventory.general(g, i)}
         </article>`;
       }).join('') || '<p class="lab-note">조건에 맞는 장수가 없습니다.</p>';
@@ -1677,9 +1683,10 @@ function armyClick(event) {
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', initialize);
   </script>
-<script src="./inventory.js?v=4"></script>
-<script src="./army.js?v=4"></script>
-<script src="./inventory_ui.js?v=4"></script>
-<script src="./ocr.js?v=4"></script>
+<script src="./inventory.js?v=4.1"></script>
+<script src="./army.js?v=4.1"></script>
+<script src="./inventory_ui.js?v=4.1"></script>
+<script src="./ocr_layout.js?v=4.1"></script>
+<script src="./ocr.js?v=4.1"></script>
 </body>
 </html>

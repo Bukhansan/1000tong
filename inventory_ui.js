@@ -45,16 +45,17 @@ const V4Inventory = (() => {
     const canEdit=owned && Boolean(g.id);
     const rank=copy.promoted;
     return `<div class="v4-card-controls">
-      ${button(index,'owned',owned?'보유 중':'보유 추가',owned?'보유 해제':'보유 추가')}
-      ${g.id ? `<div class="v4-row"><span>보유 수량</span>${button(index,'minus','−','보유 수량 감소',!count)}
-      <output>${count ?? '미확인'}</output>${button(index,'plus','+','보유 수량 증가')}</div>` : ''}
+      <div class="v4-row compact">${button(index,'owned',owned?'보유 중':'미보유',owned?'보유 해제':'보유 추가')}
+      ${g.id ? `<span class="push muted">수량</span>${button(index,'minus','−','보유 수량 감소',!count)}
+      <output>${count===null?'미확인':count+'장'}</output>${button(index,'plus','+','보유 수량 증가')}` : ''}</div>
       ${row.copies?.length>1 ? `<label class="v4-row">카드
         <select data-v4="copy" data-index="${index}">${row.copies.map((c,i)=>option(c.id,`카드 ${i+1}${c.id===row.main?' · 주력':''}`,copy.id)).join('')}</select>
         ${copy.id!==row.main ? button(index,'main','주력 지정','선택 카드 주력 지정') : ''}
       </label>` : ''}
-      ${canEdit ? `<div class="v4-row"><span>진급</span>${button(index,'rank-down','−','진급 감소',!rank||!max)}
-        <span aria-label="진급 ${rank ?? '미확인'} / ${max ?? '미확인'}">${Array.from({length:max ?? 0},(_,i)=>`<span aria-hidden="true" class="v4-rank ${rank>i?'v4-raised':''}">◆</span>`).join('')} ${rank ?? '미확인'}/${max ?? '미확인'}</span>
-        ${button(index,'rank-up','+','진급 증가',!max||rank>=max)}</div>
+      ${canEdit ? `<div class="v4-row compact"><small>진급</small>
+        <span class="shields" aria-label="진급 ${rank ?? '미확인'} / ${max ?? '미확인'}">${Array.from({length:max ?? 0},(_,i)=>`<i aria-hidden="true" class="shield ${rank>i?'on':''} ${rank==null?'unknown':''}"></i>`).join('')}</span>
+        <span class="push">${button(index,'rank-down','−','진급 감소',!rank||!max)}</span>
+        <span>${rank ?? '?'}/${max ?? '?'}</span>${button(index,'rank-up','+','진급 증가',!max||rank>=max)}</div>
         <label class="v4-row"><input type="checkbox" data-v4="awake" data-index="${index}" ${copy.awakened===true?'checked':''} ${copy.awakened===null?'data-unknown':''}>각성 완료${copy.awakened===null?' (미확인)':''}</label>
         <p class="lab-note">${copy.level ? 'Lv.'+copy.level : '레벨 미확인'} · ${esc(copy.status ?? '보유 유형 미확인')}</p>` : ''}
     </div>`;
