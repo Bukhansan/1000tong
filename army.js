@@ -82,7 +82,7 @@ const Army = (() => {
         else cost += g.cost;
         if (!/^[SABC]$/.test(g?.aptitude?.[team.troop] ?? '')) errors.push('병종 적성 미확인 ' + member.name);
         if (member.slots.length !== 2) errors.push(label + ' 전법 슬롯 수 오류');
-        if (member.slots[1]?.name && g && ctx.training[g.id]?.awakened===false)
+        if (member.slots[1]?.name && g && (ctx.training[g.id]?.awakened===false || (complete && !team.locked && ctx.training[g.id]?.awakened!==true)))
           errors.push('2번 슬롯 각성 필요 '+member.name);
         for (const slot of member.slots) {
           const tk = key(slot.name);
@@ -397,7 +397,7 @@ const Army = (() => {
     const layouts = [];
     for (const row of rows) {
       if (row.names.length!==3 || row.names.reduce((sum,name)=>sum+ctx.generals.get(key(name)).cost,0)>ctx.cap) continue;
-      if (row.names.some(name=>ctx.training[ctx.generals.get(key(name)).id]?.awakened===false)) continue;
+      if (row.names.some(name=>ctx.training[ctx.generals.get(key(name)).id]?.awakened!==true)) continue;
       const base = row.names.map(name => ({name,slots:[]}));
       let variants = [{members:base, score:row.score, reserved:new Set(used.t)}];
       for (let pos=0;pos<6 && variants.length;pos++) {

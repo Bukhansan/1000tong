@@ -146,114 +146,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
 .lab-action[aria-pressed=true]{background:#254763;border-color:#6da2c7}
 
 </style>
-<link rel="stylesheet" href="./army.css?v=4.1"><link rel="stylesheet" href="./approved-ui.css?v=4.1">
+<link rel="stylesheet" href="./army.css?v=4.2"><link rel="stylesheet" href="./approved-ui.css?v=4.2"><link rel="stylesheet" href="./v42.css?v=4.2">
 </head>
 <body class="min-h-screen flex flex-col bg-[#0f1115] text-gray-200 selection:bg-[#d4af37]/30 selection:text-[#f3d46b]">
 
   <!-- ==================== 상단 헤더 ==================== -->
-  <header class="sticky top-0 z-40 bg-[#0f1115]/95 backdrop-blur-md border-b border-gray-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d4af37] to-[#8a6d1c] flex items-center justify-center text-[#0f1115] font-extrabold text-lg shadow-lg shadow-[#d4af37]/20 shrink-0">
-            三
-          </div>
-          <div>
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-1.5 flex-wrap">
-              <span>삼국지 전략판 S1 덱 추천기</span>
-              <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold rounded-full bg-[#d4af37]/20 text-[#f3d46b] border border-[#d4af37]/40">황금55서버 · V4.1</span>
-            </h1>
-            <p class="text-[11px] sm:text-xs text-gray-400">한염장명 · 한(漢) 진영 · 체험 장수 · 병종/덱 상성 지원</p>
-          </div>
-        </div>
-        <button onclick="requestResetAll()" class="md:hidden px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition shrink-0">
-          초기화
-        </button>
-      </div>
-
-      <!-- 요약 배지 및 PC 초기화 버튼 -->
-      <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 flex-wrap">
-        <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
-          <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
-            보유 장수 <strong id="header-general-count" class="text-[#d4af37] ml-1">0</strong>
-          </span>
-          <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-300">
-            체험 <strong id="header-trial-count" class="text-amber-400 ml-1">0</strong>
-          </span>
-          <span class="px-2.5 py-1 rounded-lg bg-[#181c24] border border-gray-700 text-gray-300">
-            보유 전법 <strong id="header-tactic-count" class="text-[#d4af37] ml-1">0</strong>
-          </span>
-        </div>
-        <button onclick="requestResetAll()" class="hidden md:inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition">
-          전체 초기화
-        </button>
-      </div>
-    </div>
-
-    <!-- 한(漢) 진영 & 병종 상성 요약 바 -->
-    <div id="matchup-strip" class="bg-gradient-to-r from-amber-500/15 via-[#181c24] to-amber-500/15 border-t border-amber-500/25">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] sm:text-xs">
-        <div class="flex items-center gap-1.5 flex-wrap text-amber-200 font-semibold">
-          <span>⚔️ 병종 상성:</span>
-          <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">기병</span>
-          <span class="text-amber-400">&gt;</span>
-          <span class="px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">방패병</span>
-          <span class="text-amber-400">&gt;</span>
-          <span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30">궁병</span>
-          <span class="text-amber-400">&gt;</span>
-          <span class="px-1.5 py-0.5 rounded bg-green-500/20 text-green-300 border border-green-500/30">창병</span>
-          <span class="text-amber-400">&gt;</span>
-          <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">기병</span>
-          <span class="text-gray-400 font-normal ml-1">(병기는 모든 전투 병종에 불리)</span>
-        </div>
-        <span class="text-[10px] sm:text-[11px] text-amber-300/80">👑 한(漢) 왕실 & 체험 장수 적용</span>
-      </div>
-    </div>
-
-    <!-- 4개 메인 탭 네비게이션 -->
-    <nav class="max-w-7xl mx-auto px-2 sm:px-6 border-t border-gray-800/80">
-      <div class="grid grid-cols-5 gap-1 text-center">
-        <button id="tab-btn-generals" onclick="switchTab('generals')" class="tab-active py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold rounded-t-lg transition flex items-center justify-center gap-1">
-          <span>장수</span>
-        </button>
-        <button id="tab-btn-tactics" onclick="switchTab('tactics')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span>보유 전법</span>
-        </button>
-        <button id="tab-btn-decks" onclick="switchTab('decks')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1.5">
-          <span>추천 덱</span>
-          <span title="현재 조건의 추천 후보 수" id="ready-deck-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#d4af37] text-[#0f1115]">0</span>
-        </button>
-        <button id="tab-btn-db" onclick="switchTab('db')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">설정·백업</span>
-        </button>
-        <button id="tab-btn-member" onclick="switchTab('member')" class="py-2.5 px-1 sm:px-3 text-xs sm:text-sm font-semibold text-gray-400 hover:text-gray-200 rounded-t-lg transition flex items-center justify-center gap-1">
-          <span class="truncate">사진 등록</span>
-        </button>
-      </div>
-    </nav>
-  </header>
+  <header class="v42-header"><div class="v42-head-inner">
+    <div class="v42-line"><h1>삼국지 전략판 <strong>천하통일</strong></h1><small>V4.2</small></div>
+    <select id="server-season" aria-label="서버 시즌"><option value="55-s1">황금쾌속55서버 S1</option></select>
+    <div id="v42-special" class="v42-special"></div>
+    <div class="v42-line v42-counts"><span>보유 장수 <b id="header-general-count"></b></span><span>보유 전법 <b id="header-tactic-count"></b></span><span id="header-trial-count" hidden></span></div>
+    <nav class="v42-tabs"><button id="tab-btn-generals" class="tab-active" onclick="switchTab('generals')">장수</button><button id="tab-btn-tactics" onclick="switchTab('tactics')">전법</button><button id="tab-btn-decks" onclick="switchTab('decks')">추천 덱</button><button id="tab-btn-db" onclick="switchTab('db')">주력덱 관리</button><button id="tab-btn-member" onclick="switchTab('member')">장수 및 전법 등록</button><span id="ready-deck-badge" hidden>0</span></nav>
+  </div></header>
+  <dialog id="v42-detail"><div class="v42-line"><h2></h2><button aria-label="닫기" onclick="this.closest('dialog').close()">×</button></div><div data-detail-body></div></dialog>
 
   <!-- ==================== 메인 컨텐츠 영역 ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
 
     <!-- ==================== 탭 1: 보유 장수 & 체험 장수 선택 ==================== -->
-    <div id="lab-status" role="status">기준 DB를 불러오는 중입니다.</div>
+    <div id="lab-status" role="status" hidden></div>
     <section id="tab-generals" class="space-y-4">
-      <!-- ⭐ 체험 장수 선택 전용 섹션 -->
-      <div class="bg-gradient-to-br from-[#1c1a14] via-[#181c24] to-[#1f1618] border border-amber-500/40 rounded-xl p-3.5 sm:p-4 space-y-3 shadow-lg shadow-amber-500/5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-1.5">
-              <span>체험 장수 선택</span>
-            </h2>
-            <p class="text-[11px] sm:text-xs text-gray-400 mt-0.5">
-              체크한 체험 장수는 보유 장수 풀에 자동 합산되며, [추천 덱]에서 <span class="text-amber-300 font-semibold">[체험]</span> 뱃지로 구분됩니다.
-            </p>
-          </div>
-        </div>
-        <div id="trial-generals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
-      </div>
-
+<div id="trial-generals-grid" hidden></div>
       <!-- 장수 필터 박스 -->
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -290,7 +203,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 <p id="lab-card-count" class="lab-note" aria-live="polite"></p>
 
 
-      <p id="inventory-summary" class="lab-note"></p>
+      <p id="inventory-summary" hidden></p>
 <div id="generals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
     </section>
 
@@ -317,7 +230,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         </div>
       </div>
 
-      <p id="v4-tactic-summary" class="lab-note"></p>
+      <p id="v4-tactic-summary" hidden></p>
       <div id="tactics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3"></div>
     </section>
 
@@ -358,7 +271,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </section>
 
     <!-- ==================== 탭 4: DB·한(漢) 관리 ==================== -->
-    <section id="tab-db" class="hidden space-y-5">
+    <section id="tab-db" class="hidden space-y-5"><div id="v42-army-host"></div><details id="v42-settings"><summary>설정 / 백업 / 복원</summary><div id="v42-settings-content"><p>체험 보유 설정</p><div id="v42-trial-settings"></div><div class="army-controls"><button type="button" onclick="downloadMemberBackup()">백업</button><label>복원 <input type="file" accept="application/json" onchange="importMemberBackup(event)"></label><button type="button" onclick="requestResetAll()">초기화</button></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- 1. 커스텀 장수 추가 -->
         <form onsubmit="addCustomGeneral(event)" class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
@@ -468,15 +381,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button onclick="applyImportJson()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#d4af37] text-[#0f1115] hover:bg-[#e5c352] transition">적용하기</button>
         </div>
       </div>
-    </section>
+</div></details>    </section>
 
     <!-- 회원 개인 보유 데이터 + 브라우저 내 OCR 개발 기능 -->
     <section id="tab-member" class="hidden space-y-4">
       <div class="approved-ui" id="ocr-panel">
         <section>
           <h2>스크린샷 자동 등록</h2>
-          <label class="upload" id="ocr-drop">▧<br><b>스크린샷 첨부</b><br><small>장수·전법 사진 구분 없이 첨부</small><input type="file" multiple accept="image/*" id="member-screenshot"></label>
-          <p id="ocr-filecount" class="muted">사진은 외부 서버로 전송되지 않습니다.</p>
+          <button type="button" class="upload" id="ocr-drop">▧<br><b>스크린샷 첨부</b><br><small>장수·전법 사진 구분 없이 첨부</small></button><input type="file" multiple accept="image/*" id="member-screenshot" hidden>
+          <p id="ocr-filecount" class="muted" hidden></p>
           <button type="button" class="primary" id="ocr-run" disabled>자동 인식 시작</button>
           <div class="row compact"><button id="ocr-cancel" hidden>처리 취소</button><button id="ocr-retry" hidden>실패 이미지 재시도</button></div>
           <progress id="ocr-meter" max="1" value="0" aria-label="전체 진행률" hidden></progress>
@@ -488,7 +401,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <small id="ocr-duplicates">중복 0건 자동 제외</small>
           <details id="ocr-normal" hidden><summary>정상 인식 상세</summary><div id="ocr-normal-items"></div></details>
           <hr><div class="row spread"><b class="gold" id="ocr-candidate-count">인식 후보 확인 · 0건</b><button id="ocr-all" disabled>전체 선택</button></div>
-          <div id="ocr-files"></div>
+          <div id="ocr-files"></div><div class="final-ocr-actions"><button class="primary" id="ocr-commit" disabled>정상 인식 항목 일괄 등록</button><button id="ocr-undo" disabled>등록 취소</button></div>
           <hr><b>미인식 장수·전법 수동 추가</b>
           <div class="tabs"><button id="ocr-general" class="active" aria-pressed="true">장수</button><button id="ocr-tactic" aria-pressed="false">전법</button></div>
           <input id="ocr-search" type="search" placeholder="장수 이름 검색" autocomplete="off">
@@ -496,8 +409,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div class="row spread compact"><small>수동 추가한 항목</small><b class="gold" id="ocr-added-count">0종</b></div>
           <div class="row" id="ocr-added"></div>
           <hr><small id="ocr-ready"></small>
-          <button class="primary" id="ocr-commit" disabled>확인된 항목 일괄 등록</button>
-          <p id="ocr-message" class="muted" aria-live="polite"></p><button id="ocr-undo" hidden>직전 등록 취소</button>
+          
+          <p id="ocr-message" class="muted" aria-live="polite"></p>
         </section>
       </div>
       <div class="bg-[#181c24] border border-gray-800 rounded-xl p-4 space-y-3">
@@ -725,7 +638,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function tacticLabel(tactic, local) {
       const name = tactic?.name ?? local;
-      return name ? `${esc(name)}${tactic?.rank ? ' · '+esc(tactic.rank) : ''}` : '미확인';
+      return name ? `${esc(name)}${tactic?.rank ? ' <span data-grade="'+esc(tactic.rank)+'">'+esc(tactic.rank)+'</span>' : ''}` : '미확인';
     }
 
     function renderGenerals() {
@@ -757,15 +670,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const unique = tacticById.get(g.unique_tactic_id);
         const inherit = tacticById.get(g.inherit_tactic_id);
         const rarity = g.rarity === 5 ? g.rarityClass : null;
-        return `<article class="lab-card approved-card" data-owned="${owned}" data-rarity="${esc(rarity)}">
-          <div class="lab-meta"><span>${showValue(g.faction)}</span>${g.rarity ? `<span class="lab-stars" data-rarity="${esc(rarity)}">${esc(g.rarity)}성</span>` : ''}
-          ${g.cost != null ? '<span>COST '+esc(g.cost)+'</span>' : ''}
-          ${g.variant && g.variant!=='일반' ? '<span>'+esc(g.variant)+'</span>' : ''}${trial ? '<span>체험</span>' : ''}
-          ${serverStatus(g.name) === 'special' ? '<span>특별 등장</span>' : ''}${g.legacy ? '<span>개인 기록</span>' : ''}</div>
-          <h3>${esc(g.name)}</h3>
-          <div class="lab-roles">${roleBadges(g)}</div>
-          <dl class="lab-tech"><dt>고유</dt><dd>${tacticLabel(unique,g.uniqueTactic)}</dd><dt>전승</dt><dd>${tacticLabel(inherit,g.inherit)}</dd></dl>
-          <div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type => `<span><small>${type==='방패병'?'방패':type}</small><b>${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div>
+        return `<article class="lab-card approved-card" data-owned="${owned}">
+          <div class="v42-card-head"><h3>${esc(g.name)}</h3><small>${esc(g.faction ?? '')}${g.cost!=null?' · COST '+esc(g.cost):''}</small>${V4Inventory.shields(g)}${V4Inventory.ownedButton(g,i)}</div>
+          <div class="v42-card-mid"><div class="lab-roles">${roleBadges(g)}</div><div class="lab-apt" aria-label="병종 적성">${TROOPS.map(type=>`<span><small>${type==='방패병'?'방패':type}</small><b data-grade="${esc(g.aptitude?.[type] ?? '')}">${esc(g.aptitude?.[type] ?? '—')}</b></span>`).join('')}</div></div>
+          <div class="v42-card-tactics"><div><small>고유 전법</small><b>${tacticLabel(unique,g.uniqueTactic)}</b></div><div><small>전승 전법</small><b>${tacticLabel(inherit,g.inherit)}</b></div></div>
           ${V4Inventory.general(g, i)}
         </article>`;
       }).join('') || '<p class="lab-note">조건에 맞는 장수가 없습니다.</p>';
@@ -775,6 +683,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function renderCatalogStatus() {
       const status = document.getElementById('lab-status');
       status.dataset.error = Boolean(catalogError);
+      status.hidden = !catalogError;
       status.textContent = catalogError || (catalog?.status === 'partial'
         ? '기준 DB 일부 검증 완료 · 확인 중인 수치와 희귀도는 미확인으로 표시됩니다.'
         : '기준 DB 연결 완료');
@@ -809,7 +718,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       renderCustomSummary();
     }
 
-    function getAllDecks() { return [...(catalog ? deckRecords.map(domesticTemplate).filter(Boolean) : []), ...state.customDecks].filter(deck => deck.members.every(member => serverStatus(member.general) !== 'unavailable')); }
+    function getAllDecks() { return [...(catalog ? [...deckRecords,...overseasRecords].map(domesticTemplate).filter(Boolean) : []), ...state.customDecks].filter(deck => deck.members.every(member => serverStatus(member.general) !== 'unavailable')); }
     function getEffectiveOwnedGenerals() {
       const records=new Map((catalog?.generals ?? []).map(g=>[g.name,g]));
       const owned=state.ownedGenerals.filter(name=>{
@@ -872,7 +781,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
           btn.classList.add('text-gray-400');
         }
       });
-      if (tabName === 'decks') renderDecks();
+      if (tabName === 'decks' || tabName === 'db') {
+        const host=document.getElementById(tabName==='db'?'v42-army-host':'tab-decks');
+        host.append(document.getElementById('decks-list'));
+        armyCategory=tabName==='db'?'내 부대':'추천 덱';
+        renderDecks();
+      }
       if (tabName === 'tactics') {updateHeaderCounts();renderTactics();}
       if (tabName === 'db') renderCustomSummary();
     }
@@ -923,7 +837,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const allGenerals = getAllGenerals();
       const pool = trialCandidates();
 
-      grid.innerHTML = pool.map(name => {
+      V42.renderHeader(allGenerals,pool);
+      const choices = pool.map(name => {
         const isSelected = state.trialGenerals.includes(name);
         const info = allGenerals.find(g => g.name === name);
         const faction = info?.faction ?? '미확인';
@@ -944,6 +859,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </button>
         `;
       }).join('');
+      document.getElementById('v42-trial-settings').innerHTML=choices;
     }
 
     function setGeneralFaction(faction) {
@@ -1065,10 +981,44 @@ function armyTacticOptions(ctx,reserved,troop,choice) {
   if (choice && !canonical) entries.push(option(choice,choice+' (장착 불가·재확인)',choice).replace('<option','<option disabled'));
   return entries.join('');
 }
+function evaluationBars(result,saved=null) {
+  return `<div class="final-bars">${DeckEvaluation.dimensions.map(([name,color])=>{
+    const value=result.coverage[name], before=saved?.coverage[name];
+    const delta=value!=null&&before!=null&&value!==before?(value>before?' ↑':' ↓')+Math.abs(value-before):'';
+    return `<div><span>${name}</span><progress max="100" value="${value??0}" aria-label="${name} ${value==null?'자료 부족':'연구 근거 '+value+'%'}" style="--bar-color:${color}"></progress><small>${value==null?'자료 부족':value+'%'+delta}</small></div>`;
+  }).join('')}</div><p>${result.match?'연구 덱 · '+esc(result.match.name):'자체 연구형'} · 구성 완성도 ${result.completion==null?'자료 부족':result.completion+'/100'}${result.completion==null?'':' · 기준 편성 적합도'}</p>`;
+}
+function matchupEvidence(team) {
+  const ids=names=>names.map(Army.key).sort().join('|');
+  const expected=ids(team.members.map(m=>m.name));
+  const observed=deckRecords.filter(r=>r.battle?.own&&r.members.length===3&&
+    ids(r.members.map(m=>catalog.generals.find(g=>g.id===m.general_id)?.name))===expected);
+  return observed.map(r=>{
+    const names=(r.battle.opponent?.members??[]).map(n=>deckKo(n)).join(' · ');
+    return `<p>실제 관측 · ${esc(names||'상대 미확인')} · ${esc(deckKo(r.battle.outcome))} · 서버와 시즌 추가 확인</p>`;
+  }).join('')||'<p>상대 덱별 실제 관측 · 자료 부족</p>';
+}
+function formationEvaluation(team,ctx) {
+  const result=DeckEvaluation.evaluate(team,ctx,getAllDecks());
+  const saved=DeckEvaluation.evaluate(currentTeams()[team.index],ctx,getAllDecks());
+  const troop=TROOP_COUNTER_MAP[team.troop];
+  return `<div class="v42-evaluation">${evaluationBars(result,saved)}
+    <details><summary>전투 운영 방안</summary>
+      <p><span class="v42-green">적극 교전 · ${esc(troop?.strongAgainst??'자료 부족')}</span> · <span style="color:#79bde9">조건부 · 동병종과 중립 병종</span> · <span style="color:#e7a66d">주의 · 병력·사기 열세</span> · <span class="v42-red">회피 · ${esc(troop?.weakAgainst??'자료 부족')}</span> · <span style="color:#b8c1cc">자료 부족 · 상대 전법 미확인</span></p>
+      <p>위 기준은 병종 상성 기반 추론입니다.</p>${matchupEvidence(team)}
+    </details>
+    <details><summary>전법 개선 가이드</summary>
+      ${result.match?investment(result.match,team,ctx):'<p>전법 효과·출처를 확인한 후 투자하세요.</p>'}
+      <p>시즌 재료 필수 보존·여유 수량과 망각 반환 조건 · 미확인</p>
+    </details></div>`;
+}
+function rosterPicker(field,value,options,locked,label) {
+  return `<button type="button" class="army-btn final-picker" data-pick="${field}" ${checked(locked)}>${esc(value||label+' 검색')}</button><select hidden name="${field}" ${checked(locked)}>${options}</select>`;
+}
 function teamEditors(teams,ctx) {
   return teams.map(team => {
     const index = team.index, locked = checked(team.locked);
-    const reserved = Army.assets(teams.filter(other=>other.index!==index));
+    const reserved = Army.assets(currentTeams().filter(other=>other.index!==index));
     const eligibleG = [...ctx.generals.values()].filter(g=>ctx.ownedG.has(Army.key(g.name)) && !reserved.g.has(Army.key(g.name)));
     const rows = [0,1,2].map(i => {
       const member = team.members[i], name = member?.name ?? '';
@@ -1077,17 +1027,18 @@ function teamEditors(teams,ctx) {
       const slots = [0,1].map(j => {
         const slot = member?.slots[j], choice = slot?.name ?? '';
         const choices = armyTacticOptions(ctx,reserved.t,team.troop,choice);
-        return `<td data-label="전법${j+1}"><select aria-label="${i+1}번 장수 전법 ${j+1}" name="t${i}${j}" ${locked}>${choices}</select>
+        return `<td data-label="전법${j+1}">${rosterPicker('t'+i+j,choice,choices,team.locked,'전법 '+(j+1))}
           <label class="army-field">레벨<input aria-label="${i+1}번 장수 전법 ${j+1} 레벨" type="number" min="1" max="10" name="l${i}${j}" value="${esc(slot?.level ?? '')}" ${locked}></label></td>`;
       }).join('');
-      return `<tr><td><label class="army-field">${i ? '부장 '+i : '주장'}<select name="g${i}" ${locked}>${generals.join('')}</select></label></td>${slots}</tr>`;
+      return `<tr><td><label class="army-field">${i ? '부장 '+i : '주장'}${rosterPicker('g'+i,name,generals.join(''),team.locked,'장수')}</label></td>${slots}</tr>`;
     }).join('');
-    return `<form class="army-panel" data-team="${index}">
+    return `<form class="army-panel final-editor" data-team="${index}">
       <div class="army-controls"><h3 class="army-heading">${teamNumber(index)}${team.locked?' · 보호 중':''}</h3>
         <label>병종<select name="troop" ${locked}>${TROOPS.map(t=>option(t,t,team.troop)).join('')}</select></label>
         <span class="army-meta" data-army-cost>코스트 ${costLabel(team.members,ctx)}</span></div>
-      <table class="army-table"><thead><tr><th>장수</th><th>전법1</th><th>전법2</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="army-controls">${armyButton('저장','save',locked)}${armyButton(team.locked?'보호 해제':'저장 부대 보호','lock')}${armyButton('편성 비우기','clear',locked)}</div>
+      <label>장수·전법·전승 출처 검색 <input type="search" data-lineup-search ${locked}></label><div data-lineup-results hidden></div><table class="army-table"><thead><tr><th>장수</th><th>전법1</th><th>전법2</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="army-controls">${armyButton('저장','save',locked)}${armyButton(team.locked?'보호 해제':'저장 부대 보호','lock')}${armyButton('미리보기','preview',locked)}${armyButton('취소','team-tab',`data-index="${index}"`)}</div>
+      ${formationEvaluation(team,ctx)}
     </form>`;
   }).join('');
 }
@@ -1119,7 +1070,7 @@ function fulfilledTactics(template,ctx,teams){
 function tacticCell(name,ctx,teams,troop,ownIndex) {
   if (!name) return '적합한 보유 전법 없음';
   const t = ctx.tactics.get(Army.key(name));
-  return `${esc(t?.name ?? name)}<small>${esc(t?.sources?.join('·') || '전승 미확인')} · ${esc(t?.rank || '등급 미확인')} · ${equipmentStatus(name,ctx,teams,troop,ownIndex)}</small>`;
+  return `<span data-grade="${esc(t?.rank??'')}" data-equip="${esc(equipmentStatus(name,ctx,teams,troop,ownIndex))}">${esc(t?.name ?? name)}</span> <b data-grade="${esc(t?.rank??'')}">${esc(t?.rank??'')}</b><small>${esc(t?.sources?.join('·') || '전승 미확인')} · ${equipmentStatus(name,ctx,teams,troop,ownIndex)}</small>`;
 }
 function groupTable(template,entry,ctx,teams,interactive) {
   const team = entry?.team;
@@ -1128,16 +1079,16 @@ function groupTable(template,entry,ctx,teams,interactive) {
     const g = ctx.generals.get(Army.key(active?.name ?? member.general));
     const slots = [0,1].map(j=>{
       const compatible = Army.compatibleOptions(member.slots?.[j],team?.troop ?? template.troop,ctx);
-      const alternatives = team ? Army.alternatives(team,template,i,j,teams,ctx) : (compatible.length?compatible:member.slots?.[j]??[]).slice(1,3).map(name=>({name}));
+      const alternatives = (team ? Army.alternatives(team,template,i,j,teams,ctx) : compatible.slice(1).filter(name=>ctx.ownedT.has(Army.key(name))).map(name=>({name}))).slice(0,2);
       const name = active?.slots[j]?.name ?? compatible[0] ?? member.slots?.[j]?.[0];
       const alt = alternatives.length ? alternatives.map(t=>interactive
         ? armyButton(tacticCell(t.name,ctx,teams,template.troop,team?.index)+alternateEvidence(t),'alternate',`data-team-index="${team.index}" data-member="${i}" data-slot="${j}" data-tactic="${esc(t.name)}"`)
-        : `<span>${tacticCell(t.name,ctx,teams,template.troop,team?.index)} ${alternateEvidence(t)}</span>`).join(' ') : (team ? '적합한 보유 전법 없음' : '—');
+        : `<span>${tacticCell(t.name,ctx,teams,template.troop,team?.index)}</span>`).join(' ') : '—';
       return `<td data-label="전법${j+1}(전승·등급)">${tacticCell(name,ctx,teams,template.troop,team?.index)}</td><td data-label="대체" class="army-alt">${alt}</td>`;
     }).join('');
     return `<tr><td>${esc(active?.name ?? member.general)} ${g ? roleBadges(g) : ''}<small>${i===0?'주장':'부장'} · ${esc(g?.aptitude?.[template.troop]??'적성 미확인')} · ${ctx.ownedG.has(Army.key(active?.name??member.general))?'보유':'미보유'}${active && active.name!==member.general ? ' · 목표 '+esc(member.general) : ''}</small></td>${slots}</tr>`;
   };
-  return `<table class="army-table"><thead><tr><th>장수</th><th>전법1(전승·등급)</th><th>대체</th><th>전법2(전승·등급)</th><th>대체</th></tr></thead>
+  return `<table class="army-table final-recommendation"><thead><tr><th>장수</th><th>전법1</th><th>대체 전법</th><th>전법2</th><th>대체 전법</th></tr></thead>
     <tbody>${template.members.map(renderRow).join('')}</tbody></table>`;
 }
 function investment(template,team,ctx) {
@@ -1166,12 +1117,13 @@ function deckArticle(template,entry,ctx,teams,interactive=false) {
   });
   return `<article class="army-deck"><h3 class="army-heading">${interactive?teamNumber(team.index)+' · ':''}${esc(template.name)}</h3>
     <p class="army-meta">${esc(template.troop)} · ${esc(compositionKind(template,entry))}${template.rankLimit==='A'?' · 장착 전법 A급 한정':''}${team?' · 코스트 '+costLabel(team.members,ctx):''}${substituted?' · 대체 편성 · 정석 덱과 성능이 달라질 수 있음':''}</p>
-    ${team ? `<p class="army-meta">장수 3/3 · 전법 6/6 · ${esc(entry.assessment?.style??'')} · 내부 적합도 ${entry.assessment?.score.toFixed(1)??'–'}</p>` : `<p class="army-meta">장수 ${template.members.filter(m=>ctx.ownedG.has(Army.key(m.general))).length}/3 · 전법 ${fulfilledTactics(template,ctx,teams)}/6 · 코스트 ${costLabel(template.members.map(m=>({name:m.general})),ctx)}</p>`}
+    ${team ? `<p class="army-meta">장수 3/3 · 전법 6/6 · ${esc(entry.assessment?.style??'')}</p>` : `<p class="army-meta">장수 ${template.members.filter(m=>ctx.ownedG.has(Army.key(m.general))).length}/3 · 전법 ${fulfilledTactics(template,ctx,teams)}/6 · 코스트 ${costLabel(template.members.map(m=>({name:m.general})),ctx)}</p>`}
     ${(entry?.assessment?.uniqueSupport ?? []).map(r=>`<p class="army-meta">금낭묘계 · ${esc(r.allies.map(a=>a.name+' '+a.tactic+(a.prep?' (준비)':'')).join(' / ')||'고유 액티브 연계 대상 없음')} · 홀수 ${r.odd}% / 짝수 ${r.even}% · 준비 스킵 ${r.skip}% · Lv.10 설명 기준${r.leader?' · 주장 치료 반영':''}</p>`).join('')}
+    ${team?evaluationBars(DeckEvaluation.evaluate(team,ctx,getAllDecks())):''}
     ${groupTable(template,entry,ctx,teams,interactive)}
     <details><summary>전투 운영 방안</summary><p>적극 교전 검토 병종 ${esc(troop?.strongAgainst ?? '미확인')} · 회피 검토 병종 ${esc(troop?.weakAgainst ?? '미확인')}. 병력·사기·진급 차이 또는 핵심 제어 전법 미확인 시 조건부 교전. 편성별 전투 상성과 승률은 근거 확인 전까지 판단 보류.</p></details>
-    <details><summary>투자 경고</summary>${investment(template,team,ctx)}</details>
-    <details><summary>추천 근거와 체험 종료 대비</summary><p>${team?'등록 덱의 전법 우선순위, 역할과 고유 효과, 병종 적성 및 자산 배정 조건을 적용했습니다.':'기존 등록 편성입니다. 실제 기용 가능 여부는 보유 자산과 확인된 적용 조건에 따라 달라집니다.'}</p>
+    <details><summary>전법 개선 가이드</summary>${investment(template,team,ctx)}</details>
+    <details><summary>추천 근거 및 전투 메커니즘</summary><p>${team?'등록 덱의 전법 우선순위, 역할과 고유 효과, 병종 적성 및 자산 배정 조건을 적용했습니다.':'기존 등록 편성입니다. 실제 기용 가능 여부는 보유 자산과 확인된 적용 조건에 따라 달라집니다.'}</p>
     ${template.verification ? `<p>${esc(deckKo(template.verification))} · ${esc(deckKo(template.note))}</p>${sourceLinks(template.sources)}` : ''}${hints.map(h=>`<p>${h}</p>`).join('')}</details></article>`;
 }
 let deckRecords = [];
@@ -1199,7 +1151,7 @@ async function loadDeckRecords() {
 
 function domesticTemplate(record) {
   if(record.gameplay_eligible!==true || record.battle || record.members.length!==3 ||
-    record.server!=='황금쾌속 55서버' || record.season!=='시즌1' || !TROOPS.includes(record.troop)) return null;
+    (record.server!=='황금쾌속 55서버'&&record.verified_compatibility!=='황금쾌속 55서버 S1') || record.season!=='시즌1' || !TROOPS.includes(record.troop)) return null;
   const byId=new Map(catalog.generals.map(g=>[g.id,g]));
   const members=record.members.map(m=>{
     const g=byId.get(m.general_id);
@@ -1294,7 +1246,7 @@ function compositionKind(template,entry) {
   if (entry?.team.members.some((m,i)=>Army.key(m.name)!==Army.key(template.members[i].general) ||
       m.slots.some((slot,j)=>!template.members[i].slots?.[j]?.[0] ||
         Army.key(slot.name)!==Army.key(template.members[i].slots[j][0])))) return '정석 덱 대체 구성';
-  return template.kind==='보유 자산 대안' ? '국내 구성 대안 · 실전 미검증' : '등록 정석 덱';
+  return template.kind==='보유 자산 대안' ? '국내 구성 대안 · 실전 미검증' : template.verification&&template.sources?.some(source=>source.url)?'출처가 있는 등록 덱':'등록 정석 덱';
 }
 function researchResults(ctx,teams) {
   const used=Army.assets(teams);
@@ -1361,19 +1313,36 @@ function renderArmyDecks() {
     return;
   }
   const ctx=armyContext(), teams=currentTeams(), templates=displayTemplates();
-  container.innerHTML=`<section class="army-panel">
-    <h2 class="army-heading">개인 부대 관리</h2>
-    <div class="army-controls">
+  container.innerHTML=`<section class="army-panel v42-management">
+    ${armyCategory==='내 부대'?'<h2 class="army-heading">주력덱 관리</h2>':''}
+    <details><summary>편성 설정</summary><div class="army-controls">
       <label>부대 코스트 상한<input id="army-cap" type="number" min="1" max="99" value="${capValue()}"></label>
       <label>우선 편성 부대<select id="army-priority">${[0,1,2].map(i=>option(i,teamNumber(i),priorityValue())).join('')}</select></label>
       ${armyButton('설정 저장','settings')}
-    </div>
-    ${armyCategory==='내 부대' ? `<details><summary>1·2·3군 편성 편집</summary><p class="army-meta">첫 행은 주장입니다. 빈 전법은 육성 중에 저장할 수 있고, 보호에는 전법 6개가 필요합니다.</p>${teamEditors(teams,ctx)}</details>` : ''}
+    </div></details>
+    ${armyCategory==='내 부대' ? `<div class="army-controls">${[0,1,2].map(i=>armyButton(teamNumber(i),'team-tab',`data-index="${i}" aria-pressed="${i===V42.team}"`)).join('')}</div>${teamEditors(teams.filter(t=>t.index===V42.team),ctx)}` : ''}
     <p id="army-message" class="army-message" role="status"></p>
-    <div class="army-controls">${armyGroups.map(label=>armyButton(label,'category',`data-category="${label}" aria-pressed="${label===armyCategory}"`)).join('')}</div>
-    <p class="army-meta">저장된 장수 ${Army.assets(teams).g.size}명 · 장착 전법 ${Army.assets(teams).t.size}개</p>
   </section>`;
-  container.onclick=armyClick;
+  container.onclick=event=>{
+    const picker=event.target.closest('[data-pick]');
+    if(picker)return V42.pick(picker,ctx);
+    armyClick(event);
+  };
+  container.oninput=event=>{
+    if(!event.target.matches('[data-lineup-search]'))return;
+    const query=Army.key(event.target.value);
+    const list=event.target.closest('form').querySelector('[data-lineup-results]');
+    const all=[...ctx.generals.values()].map(g=>[g.name,ctx.ownedG.has(Army.key(g.name)),[]])
+      .concat([...ctx.tactics.values()].map(t=>[t.name,ctx.ownedT.has(Army.key(t.name)),t.sources??[]]));
+    const found=query?all.filter(([name,,sources])=>[name,...sources].some(n=>Army.key(n).includes(query))).slice(0,12):[];
+    list.hidden=!query;
+    list.innerHTML=found.map(([name,owned,sources])=>`<p>${esc(name)} · ${owned?'보유':'미보유'}${sources.length?' · 전승 '+esc(sources.join('·')):''}</p>`).join('')||'검색 결과 없음';
+    for(const select of event.target.closest('form').querySelectorAll('select:not([name=troop])'))
+      for(const choice of select.options) {
+        const tactic=ctx.tactics.get(Army.key(choice.value));
+        choice.hidden=Boolean(query&&choice.value&&!choice.selected&&![choice.value,...(tactic?.sources??[])].some(value=>Army.key(value).includes(query)));
+      }
+  };
   container.onchange=event=>{
     const form=event.target.closest('form[data-team]');
     if (!form || currentTeams()[Number(form.dataset.team)].locked) return;
@@ -1390,10 +1359,14 @@ function renderArmyDecks() {
           form.elements.namedItem('l'+select.name.slice(1)).value='';
         }
         select.innerHTML=armyTacticOptions(context,reserved,troop,valid ? previous : '');
+        select.previousElementSibling.textContent=select.value||'전법 검색';
       }
       armyMessage(cleared.length ? '병종 변경으로 장착 불가 전법을 편집안에서 해제했습니다. '+cleared.join(', ') :
         '변경한 병종으로 장착 후보를 다시 검사했습니다. 저장하면 편성에 반영됩니다.');
     }
+    const draft=teamFromForm(form);
+    armyMessage(V42.assess(draft,armyContext(),currentTeams()));
+    form.querySelector('.v42-evaluation').outerHTML=formationEvaluation(draft,armyContext());
     form.querySelector('[data-army-cost]').textContent='코스트 '+costLabel(teamFromForm(form).members.filter(m=>m.name),armyContext());
   };
   const results=document.createElement('div');
@@ -1446,13 +1419,21 @@ function renderArmyDecks() {
     }
     document.getElementById('ready-deck-badge').textContent=entries.length;
   }
-  results.innerHTML=entries.map(({template,entry})=>deckArticle(template,entry,ctx,teams)).join('') ||
+  V42.recommendations=entries.map(e=>e.entry?.team);
+  results.innerHTML=entries.map(({template,entry},index)=>deckArticle(template,entry,ctx,teams).replace('</article>',entry ? '<label>대상 군 <select data-adopt-team>'+teams.map(t=>`<option value="${t.index}" ${t.locked?'disabled':''}>${teamNumber(t.index)}${t.locked?' · 보호 중':''}</option>`).join('')+'</select></label>'+armyButton('주력덱으로 저장','adopt',`data-index="${index}"`)+'</article>' : '</article>')).join('') ||
     '<p class="army-panel">현재 분류에 표시할 덱이 없습니다.</p>';
+  if(armyCategory==='추천 덱'&&overseasRecords.length) {
+    results.insertAdjacentHTML('beforeend','<details class="army-panel"><summary>연구 원문 기반 조합 탐색</summary>'+researchLibrary()+'</details>');
+  }
+
 }
 function armyClick(event) {
   const button=event.target.closest('[data-army-action]');
   if (!button) return;
   const action=button.dataset.armyAction, teams=currentTeams(), ctx=armyContext();
+  if (action==='team-tab') { V42.team=Number(button.dataset.index);renderArmyDecks();return; }
+  if (action==='adopt') { V42.adopt(Number(button.dataset.index),ctx,teams,button.closest('article')?.querySelector('[data-adopt-team]')?.value);return; }
+  if (action==='preview') { const draft=teamFromForm(button.closest('form'));return armyMessage(V42.assess(draft,ctx,teams)); }
   if (action==='category') {
     armyCategory=button.dataset.category; renderArmyDecks(); return;
   }
@@ -1524,7 +1505,7 @@ function armyClick(event) {
   const errors=action==='clear' || (action==='lock' && old.locked) ? [] : Army.validate(next,ctx,protectedTeams,false);
   if (errors.length) return armyMessage(errors);
   state.armies=next; armyProposal=null; saveState(); renderArmyDecks();
-  document.querySelector('#decks-list > section > details').open=true;
+
   armyMessage(teamNumber(index)+' 설정을 저장했습니다.');
 }
 
@@ -1683,10 +1664,10 @@ function armyClick(event) {
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', initialize);
   </script>
-<script src="./inventory.js?v=4.1"></script>
-<script src="./army.js?v=4.1"></script>
-<script src="./inventory_ui.js?v=4.1"></script>
-<script src="./ocr_layout.js?v=4.1"></script>
-<script src="./ocr.js?v=4.1"></script>
+<script src="./inventory.js?v=4.2"></script>
+<script src="./army.js?v=4.2"></script>
+<script src="./inventory_ui.js?v=4.2"></script>
+<script src="./ocr_layout.js?v=4.2"></script>
+<script src="./ocr.js?v=4.2"></script><script src="./deck_evaluation.js?v=4.2"></script><script src="./v42.js?v=4.2"></script>
 </body>
 </html>

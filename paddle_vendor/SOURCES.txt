@@ -1,0 +1,6 @@
+Local Korean text recognition comparison and runtime
+Model and dictionary from Rheechan/paddleocr-v5-korean-onnx (Apache-2.0)
+https://huggingface.co/Rheechan/paddleocr-v5-korean-onnx
+PaddleOCR copyright PaddlePaddle Authors
+ONNX Runtime Web 1.21.1 (MIT), distributed via jsDelivr from npm
+https://www.npmjs.com/package/onnxruntime-web/v/1.21.1

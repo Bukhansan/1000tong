@@ -5,6 +5,7 @@ const Inventory = (() => {
   const statusValues=['영구','체험','등용'];
   function card(row={}) {
     return {
+      transferred:typeof row.transferred==='boolean'?row.transferred:null,
       level:Number.isInteger(row.level)&&row.level>=1&&row.level<=50?row.level:null,
       promoted:Number.isInteger(row.promoted)&&row.promoted>=0?row.promoted:null,
       awakened:typeof row.awakened==='boolean'?row.awakened:null,
@@ -20,7 +21,7 @@ const Inventory = (() => {
     }
     for(const [key,row] of Object.entries(value?.tactics ?? {})) {
       if(!row || typeof row!=='object') continue;
-      tactics[key]={learned:typeof row.learned==='boolean'?row.learned:null,
+      tactics[key]={rubbing:typeof row.rubbing==='boolean'?row.rubbing:null,learned:typeof row.learned==='boolean'?row.learned:null,
         count:Number.isSafeInteger(row.count)&&row.count>=0?row.count:null,
         level:Number.isInteger(row.level)&&row.level>=1&&row.level<=10?row.level:null};
     }
