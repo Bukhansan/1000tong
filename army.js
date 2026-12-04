@@ -82,8 +82,12 @@ const Army = (() => {
         else cost += g.cost;
         if (!/^[SABC]$/.test(g?.aptitude?.[team.troop] ?? '')) errors.push('병종 적성 미확인 ' + member.name);
         if (member.slots.length !== 2) errors.push(label + ' 전법 슬롯 수 오류');
-        if (member.slots[1]?.name && g && (ctx.training[g.id]?.awakened===false || (complete && !team.locked && ctx.training[g.id]?.awakened!==true)))
-          errors.push('2번 슬롯 각성 필요 '+member.name);
+        if (member.slots[1]?.name&&g&&ctx.training[g.id]?.awakened!==true) {
+          const saved=ctx.existingTeams?.find(t=>t.index===team.index)?.members[team.members.indexOf(member)];
+          const unchanged=!complete&&saved?.name===member.name&&
+            JSON.stringify(saved.slots[1])===JSON.stringify(member.slots[1]);
+          if(!unchanged)errors.push('2번 슬롯 각성 필요 '+member.name);
+        }
         for (const slot of member.slots) {
           const tk = key(slot.name);
           if (slot.level !== '' && (!Number.isInteger(Number(slot.level)) || Number(slot.level)<1 || Number(slot.level)>10)) errors.push('전법 레벨은 1~10 사이입니다.');
@@ -416,6 +420,37 @@ const Army = (() => {
     return layouts.sort((a,b)=>b.score-a.score).slice(0,5);
   }
 
+  function preparation(template, ctx, live, used, generalReason, tacticReason) {
+    const ids=template.members.map(member=>key(member.general));
+    const records=ids.map(id=>ctx.generals.get(id));
+    if(ids.length!==3||new Set(ids).size!==3||records.some((g,i)=>!g||g.research_only||
+      !ctx.ownedG.has(ids[i])||used.g.has(ids[i])||ctx.status[g.name]==='unavailable'||
+      !Number.isFinite(g.cost)||! /^[SABC]$/.test(g.aptitude?.[template.troop]??''))||
+      records.reduce((sum,g)=>sum+g.cost,0)>ctx.cap)return null;
+
+    const reserved=new Set(used.t);
+    const members=records.map(g=>({name:g.name,slots:[{name:'',level:''},{name:'',level:''}]}));
+    const reasons=records.map(g=>({name:g.name,general:generalReason(g),slots:[]}));
+    for(let j=0;j<2;j++)for(let i=0;i<records.length;i++){
+      const g=records[i],locked=j===1&&ctx.training[g.id]?.awakened!==true;
+      const desired=template.members[i].slots?.[j]??[];
+      const candidates=tacticsFor(desired,template.troop,g,ctx,reserved,template.research,template.rankLimit);
+      const available=candidates.find(t=>live.ownedT.has(key(t.name)));
+      const pick=locked?candidates.find(t=>!live.ownedT.has(key(t.name)))??available:available??candidates[0];
+      const occupied=!pick&&used.t.size?tacticsFor(desired,template.troop,g,ctx,new Set(),template.research,template.rankLimit)
+        .find(t=>used.t.has(key(t.name))):null;
+      const state=pick?tacticReason(pick.name):occupied?
+        '다른 부대 사용 중: '+occupied.name:'이 병종과 역할에 맞는 미사용 보유 전법 부족';
+      const reason=[locked?'각성 후 2번 슬롯 개방':'',state].filter(Boolean).join(' · ');
+      reasons[i].slots[j]={name:pick?.name??'',reason};
+      if(!pick)continue;
+      const id=key(pick.name);reserved.add(id);
+      if(!locked&&live.ownedT.has(id))members[i].slots[j]={name:pick.name,level:live.personalTactics[id]?.level??''};
+    }
+    const team={index:3,troop:template.troop,locked:false,members};
+    return {team,template,reasons};
+  }
+
   function optimize(templates, teams, priority, ctx, researchFilters = null) {
     const locked = teams.filter(t=>t.locked);
     const errors = validate(locked,ctx);
@@ -447,5 +482,5 @@ const Army = (() => {
     return tacticsFor(template.members[memberIndex].slots?.[slotIndex] ?? [],team.troop,
       ctx.generals.get(key(team.members[memberIndex].name)),ctx,used,template.research,template.rankLimit).slice(0,2);
   }
-  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,tacticsFor,synergyReport,uniqueActiveSupport,research,researchReason,readTraining};
+  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,tacticsFor,synergyReport,uniqueActiveSupport,research,researchReason,readTraining,preparation};
 })();

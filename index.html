@@ -738,7 +738,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const records=new Map((catalog?.generals ?? []).map(g=>[g.name,g]));
       const owned=state.ownedGenerals.filter(name=>{
         const g=records.get(name);
-        if(g && state.inventory?.cards?.[g.id]?.copies?.length===0)return false;
+        const row=g&&state.inventory?.cards?.[g.id];
+        if(row?.copies?.length===0||row?.pendingOwnership)return false;
+        if(Inventory.main(row).status==='등용'&&!row?.copies?.some(card=>card.status==='등용'||card.status==='영구'))return false;
+        if(Inventory.main(row).status==='체험'&&!row?.copies?.some(card=>card.status!=='체험'))return false;
         return !trialCandidates().includes(name)||(g&&!g.research_only&&!g.trial_only);
       });
       return [...new Set([...owned,...activeTrials()])].filter(name=>serverStatus(name)!=='unavailable');
@@ -962,14 +965,40 @@ function tacticTrainingRequired(name) {
 function noAvailableTactic(name) {
   return userInventory().tactics[Army.key(name)]?.observedRemaining===0&&!tacticAssignments(name).length;
 }
-const armyContext = () => Army.context(catalog,getEffectiveOwnedGenerals(),state.ownedTactics.filter(name=>!tacticTrainingRequired(name)&&!noAvailableTactic(name)),capValue(),inventoryTraining(),userInventory().tactics);
-function trainingRecommendationContext(ctx) {
-  const ownedT=new Set(ctx.ownedT);
-  for(const name of state.ownedTactics){
-    const id=Army.key(name);
-    if(tacticTrainingRequired(name)&&ctx.personalTactics[id]?.learned===true)ownedT.add(id);
+const armyContext = () => ({...Army.context(catalog,getEffectiveOwnedGenerals(),state.ownedTactics.filter(name=>!tacticTrainingRequired(name)&&!noAvailableTactic(name)),capValue(),inventoryTraining(),userInventory().tactics),existingTeams:currentTeams()});
+function planningContext(ctx) {
+  const ownedG=new Set(ctx.ownedG);
+  for(const g of catalog.generals){
+    const row=invEntry(g);
+    if(state.ownedGenerals.includes(g.name)&&!row?.pendingOwnership&&row?.copies?.length!==0&&
+      Inventory.main(row).status==='등용'&&serverStatus(g.name)!=='unavailable')ownedG.add(Army.key(g.name));
   }
-  return ownedT.size===ctx.ownedT.size?null:{...ctx,ownedT};
+  const ownedT=new Set([...ctx.tactics.keys()].filter(id=>{
+    const row=ctx.personalTactics[id];
+    return ownsTactic(id)||row?.rubbing===true||row?.rubbingCount>0;
+  }));
+  return {...ctx,ownedG,ownedT};
+}
+function recommendationGeneralReason(g,live) {
+  const status=Inventory.main(invEntry(g)).status;
+  const owned=state.ownedGenerals.includes(g.name);
+  const active=live.ownedG.has(Army.key(g.name));
+  if(status==='등용'&&owned)return active?'현재 보유 등용 카드':'등용 · 현재 출전 확인 필요 / 다음 시즌 우편 수령분은 수령 후 사용';
+  if(activeTrials().includes(g.name)&&!owned)return '활성 체험 · 이용 기간 중 출전 가능';
+  if(g.ownership_modes?.includes('영구'))return '특별판 · 영구 보유';
+  return '보유 장수';
+}
+function recommendationTacticReason(name,live) {
+  const row=live.personalTactics[Army.key(name)];
+  if(!ownsTactic(name)&& (row?.rubbing===true||row?.rubbingCount>0))return '탁본 · 습득 필요';
+  if(tacticTrainingRequired(name))return '훈련 필요 ('+row.trainingProgress+'%)';
+  if(row?.observedRemaining===0||row?.count===0)return '배치 가능 수량 부족';
+  return live.ownedT.has(Army.key(name))?'':'현재 사용 조건 확인 필요';
+}
+function preparationDetails(entry) {
+  return '<ul class="army-list">'+entry.reasons.map((row,i)=>
+    `<li>${esc(row.name)} · ${esc(row.general)} · 각성 기준 ${row.slots[1].reason.includes('각성')?'1':'2'}슬롯<ul>`+
+    row.slots.map((slot,j)=>`<li>${j+1}번 · ${esc(slot.name||'미배정')} · ${esc(slot.reason||'사용 가능')}</li>`).join('')+'</ul></li>').join('')+'</ul>';
 }
 const armyButton = (text,action,extra='') => `<button type="button" class="army-btn" data-army-action="${action}" ${extra}>${text}</button>`;
 const option = (value,label,active) => `<option value="${esc(value)}"${selected(value,active)}>${esc(label)}</option>`;
@@ -1124,7 +1153,7 @@ function investment(template,team,ctx) {
   }));
   return `<ul class="army-list">${rows.join('')}</ul><p>레벨별 효과와 비용 근거가 부족해 권장 레벨과 반환 손실을 산정하지 않았습니다.</p>`;
 }
-function deckArticle(template,entry,ctx,teams,interactive=false) {
+function deckArticle(template,entry,ctx,teams,interactive=false,showSlots=true) {
   const team=entry?.team, troop=TROOP_COUNTER_MAP[template.troop];
   const substituted=team?.members.some((m,i)=>m.name!==template.members[i].general);
   const hints=template.members.flatMap(m=> {
@@ -1141,7 +1170,7 @@ function deckArticle(template,entry,ctx,teams,interactive=false) {
     ${team ? `<p class="army-meta">장수 3/3 · 구성 전법 6/6${team.members.some(m=>m.slots.some(slot=>tacticTrainingRequired(slot.name)))?' · 훈련 필요':''} · ${esc(entry.assessment?.style??'')}</p>` : `<p class="army-meta">장수 ${template.members.filter(m=>ctx.ownedG.has(Army.key(m.general))).length}/3 · 전법 ${fulfilledTactics(template,ctx,teams)}/6 · 코스트 ${costLabel(template.members.map(m=>({name:m.general})),ctx)}</p>`}
     ${(entry?.assessment?.uniqueSupport ?? []).map(r=>`<p class="army-meta">금낭묘계 · ${esc(r.allies.map(a=>a.name+' '+a.tactic+(a.prep?' (준비)':'')).join(' / ')||'고유 액티브 연계 대상 없음')} · 홀수 ${r.odd}% / 짝수 ${r.even}% · 준비 스킵 ${r.skip}% · Lv.10 설명 기준${r.leader?' · 주장 치료 반영':''}</p>`).join('')}
     ${team?evaluationBars(DeckEvaluation.evaluate(team,ctx,getAllDecks())):''}
-    ${groupTable(template,entry,ctx,teams,interactive)}
+    ${showSlots?groupTable(template,entry,ctx,teams,interactive):''}
     <details><summary>전투 운영 방안</summary><p>적극 교전 검토 병종 ${esc(troop?.strongAgainst ?? '미확인')} · 회피 검토 병종 ${esc(troop?.weakAgainst ?? '미확인')}. 병력·사기·진급 차이 또는 핵심 제어 전법 미확인 시 조건부 교전. 편성별 전투 상성과 승률은 근거 확인 전까지 판단 보류.</p></details>
     <details><summary>전법 개선 가이드</summary>${investment(template,team,ctx)}</details>
     <details><summary>추천 근거 및 전투 메커니즘</summary><p>${team?'등록 덱의 전법 우선순위, 역할과 고유 효과, 병종 적성 및 자산 배정 조건을 적용했습니다.':'기존 등록 편성입니다. 실제 기용 가능 여부는 보유 자산과 확인된 적용 조건에 따라 달라집니다.'}</p>
@@ -1423,40 +1452,69 @@ function renderArmyDecks() {
     return;
   }
   const reserved = Army.assets(teams);
-  const trainingCtx=armyCategory==='추천 덱'?trainingRecommendationContext(ctx):null;
-  const findBuild=(template,context,index=0)=>Army.builds(template,index,context,reserved,false).find(b=>
-    !Army.validate([b.team],context).length &&
-    !Army.validate([...teams,{...b.team,index:3}],context,teams.filter(t=>t.locked),false).length);
-  const trainingBuild=template=>{
-    const entry=trainingCtx&&findBuild(template,trainingCtx);
-    return entry&&entry.team.members.some(m=>m.slots.some(slot=>tacticTrainingRequired(slot.name)))?entry:null;
-  };
-  const entries=templates.flatMap(template=>{
-    const owned=template.members.filter(m=>ctx.ownedG.has(Army.key(m.general))).length;
-    if (owned!==3) return armyCategory==='목표 덱' ? [{template}] : [];
-    const built=findBuild(template,ctx);
-    if(armyCategory!=='추천 덱')return built?[]:[{template}];
-    const pending=trainingBuild(template);
-    const candidates=built?[{template,entry:built}]:[];
-    if(pending)candidates.push({template,entry:pending,needsTraining:true});
-    return candidates;
-  });
-  if(armyCategory==='추천 덱'){
-    const signature=t=>[t.troop,...t.members.map(m=>Army.key(m.general)).sort()].join('|');
-    const seen=new Set(entries.map(e=>signature(e.template)));
-    const generated=Army.research(trainingCtx??ctx,reserved,{...researchFilters(),limit:24});
-    for(const template of generated.candidates){
-      if(seen.has(signature(template)))continue;
-      const ready=findBuild(template,ctx,3);
-      const entry=ready??trainingBuild(template);
-      if(entry){entries.push({template,entry,needsTraining:!ready});seen.add(signature(template));}
+  const recommendation=armyCategory==='추천 덱';
+  const planned=recommendation?planningContext(ctx):ctx;
+  const findBuild=template=>Army.builds(template,3,ctx,reserved,false).find(b=>
+    !Army.validate([b.team],ctx).length &&
+    !Army.validate([...teams,b.team],ctx,teams.filter(t=>t.locked),false).length);
+  const entries=[],seen=new Set();
+  const signature=t=>[t.troop,...t.members.map(m=>Army.key(m.general)).sort()].join('|');
+  const blocked=[];
+  function add(template) {
+    const owned=template.members.every(m=>planned.ownedG.has(Army.key(m.general)));
+    if(!owned){
+      if(!recommendation)entries.push({template});
+      return;
     }
-    document.getElementById('ready-deck-badge').textContent=entries.filter(e=>!e.needsTraining).length;
+    const ready=findBuild(template);
+    if(!recommendation){if(!ready)entries.push({template});return;}
+    const sig=signature(template);
+    if(seen.has(sig))return;
+    const prep=Army.preparation(template,planned,ctx,reserved,
+      g=>recommendationGeneralReason(g,ctx),name=>recommendationTacticReason(name,ctx));
+    if(!ready&&!prep){blocked.push(template);return;}
+    const currentlyUsable=prep&&prep.team.members.every(m=>m.slots[0].name)&&
+      !Army.validate([...teams,prep.team],ctx,teams.filter(t=>t.locked),false).length;
+    const entry=ready??prep;
+    const adopt=ready?.team??(currentlyUsable?prep.team:null);
+    entries.push({template,entry,prep,ready:Boolean(adopt&&teams.some(t=>!t.locked)),adopt});
+    seen.add(sig);
   }
-  V42.recommendations=entries.map(e=>e.needsTraining?null:e.entry?.team);
-  results.innerHTML=entries.map(({template,entry,needsTraining},index)=>deckArticle(template,entry,ctx,teams).replace('</article>',needsTraining?
-    '<p class="army-message">훈련 필요 · 훈련 완료 후 사용 가능</p><button type="button" class="army-btn" disabled>주력덱으로 저장</button></article>':entry ? '<label>대상 군 <select data-adopt-team>'+teams.map(t=>`<option value="${t.index}" ${t.locked?'disabled':''}>${teamNumber(t.index)}${t.locked?' · 보호 중':''}</option>`).join('')+'</select></label>'+armyButton('주력덱으로 저장','adopt',`data-index="${index}"`)+'</article>' : '</article>')).join('') ||
-    (armyCategory==='추천 덱' ? '<p class="army-panel">추천을 받으려면 장수 및 전법 등록에서 보유 장수와 습득한 전법을 등록해 주세요.</p>' : '<p class="army-panel">현재 분류에 표시할 덱이 없습니다.</p>');
+  templates.forEach(add);
+  let discovery;
+  if(recommendation){
+    discovery=Army.research(planned,reserved,{...researchFilters(),limit:24});
+    discovery.candidates.forEach(add);
+    entries.sort((a,b)=>Number(b.ready)-Number(a.ready));
+    document.getElementById('ready-deck-badge').textContent=entries.length;
+  }
+  V42.recommendations=entries.map(e=>e.ready?e.adopt:null);
+  const targetOptions=teams.map(t=>`<option value="${t.index}" ${t.locked?'disabled':''}>${teamNumber(t.index)}${t.locked?' · 보호 중':''}</option>`).join('');
+  const html=entries.map(({template,entry,prep,ready,adopt},index)=>{
+    const article=deckArticle(template,entry===prep?null:entry,ctx,teams,false,entry!==prep);
+    if(!recommendation)return article;
+    const title=ready?'즉시 편성 가능':adopt?'준비 필요 · 보호 해제 전 저장 가능한 군 없음':'준비 필요';
+    const partial=ready&&entry===prep;
+    const controls=adopt&&teams.some(t=>!t.locked)?
+      '<label>대상 군 <select data-adopt-team>'+targetOptions+'</select></label>'+
+      armyButton(partial?'사용 가능한 슬롯만 저장':'주력덱으로 저장','adopt',`data-index="${index}"`):
+      '<button type="button" class="army-btn" disabled>주력덱으로 저장</button>';
+    return article.replace('</article>',`<p class="army-message">${title}${partial?' · 잠긴 슬롯 또는 준비 중 전법은 비워 둡니다.':''}</p>`+
+      (entry===prep?preparationDetails(prep):'<p class="army-meta">'+entry.team.members.map(m=>{
+        const g=ctx.generals.get(Army.key(m.name));
+        return esc(m.name+' · '+recommendationGeneralReason(g,ctx));
+      }).join(' / ')+'</p>')+controls+'</article>');
+  }).join('');
+  const available=[...planned.ownedG].filter(id=>planned.generals.has(id)&&!reserved.g.has(id)).length;
+  const reasons=[...(discovery?.excluded??[]).slice(0,6).map(e=>e.name+' · '+e.reasons.join(' / ')),
+    ...(discovery?.counts.overCost?['코스트 상한 초과 '+discovery.counts.overCost+'조합']:[]),
+    ...(discovery?.counts.unknown?['코스트·병종·시즌 근거 미확인 '+discovery.counts.unknown+'조합']:[]),
+    ...(discovery?.counts.lowAptitude?['C 적성 제한 '+discovery.counts.lowAptitude+'조합']:[]),
+    ...(blocked.length?['등록 덱의 병종·코스트·편성 중복 조건 위반 '+blocked.length+'개']:[])];
+  results.innerHTML=html||(recommendation?`<p class="army-panel">${planned.ownedG.size===0?'현재 보유 장수가 없습니다.':
+    available<3?'다른 부대와 겹치지 않는 보유 장수가 '+available+'명입니다.':
+    '현재 병종·진영 필터, 코스트와 배정 제한을 함께 통과하는 조합이 없습니다.'} ${esc(reasons.join(' · '))}</p>`:
+    '<p class="army-panel">현재 분류에 표시할 덱이 없습니다.</p>');
   if(armyCategory==='추천 덱'&&entries.length)results.insertAdjacentHTML('beforeend',developmentPaths(templates,teams,ctx));
 }
 function developmentPaths(templates,teams,ctx) {
@@ -1761,7 +1819,7 @@ function armyClick(event) {
   </script>
 <script src="./asset_reset.js?v=4.2.2"></script>
 <script src="./inventory.js?v=s1-2.4-024"></script>
-<script src="./army.js?v=4.2.2"></script>
+<script src="./army.js?v=2.4-rec-p0"></script>
 <script src="./inventory_ui.js?v=s1-2.4-024"></script>
 <script src="./ocr_layout.js?v=s1-2.2-022"></script>
 <script src="./ocr.js?v=s1-2.4-024-ownership"></script><script src="./deck_evaluation.js?v=4.2.2"></script><script src="./v42.js?v=s1-2.1-r5"></script>
