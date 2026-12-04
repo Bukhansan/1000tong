@@ -17,7 +17,7 @@ const Inventory = (() => {
     for(const [key,row] of Object.entries(value?.cards ?? {})) {
       if(!row || typeof row!=='object') continue;
       const copies=Array.isArray(row.copies)?row.copies.filter(x=>x && typeof x.id==='string').map(x=>({id:x.id,...card(x)})):null;
-      cards[key]={copies,main:copies?.some(c=>c.id===row.main)?row.main:copies?.[0]?.id ?? null,prior:card(row.prior ?? {})};
+      cards[key]={copies,main:copies?.some(c=>c.id===row.main)?row.main:copies?.[0]?.id ?? null,prior:card(row.prior ?? {}),...(row.pendingOwnership===true?{pendingOwnership:true}:{})};
     }
     for(const [key,row] of Object.entries(value?.tactics ?? {})) {
       if(!row || typeof row!=='object') continue;

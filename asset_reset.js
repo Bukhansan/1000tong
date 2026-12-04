@@ -27,6 +27,8 @@ const AssetReset=(()=>{
       }
       state.ocrHashes=[];
       if(!saveState()){
+        if(!Object.hasOwn(before,'ocrHashes'))delete state.ocrHashes;
+        if(!Object.hasOwn(before,'generalTraining'))delete state.generalTraining;
         Object.assign(state,before);
         showToast('초기화를 저장하지 못했습니다.');
         return;

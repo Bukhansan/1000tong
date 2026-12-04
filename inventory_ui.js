@@ -45,7 +45,7 @@ const V4Inventory = (() => {
   function ownedButton(g,index) {
     if(g.trialOnly)return activeTrials().includes(g.name)?'<small class="v42-green">체험 중</small>':'';
     const owned=generalOwned(g);
-    return button(index,'owned',owned?'보유 중':'미보유',owned?'보유 해제':'보유 추가');
+    return button(index,'owned',owned?'보유 중':entry(g).pendingOwnership?'보유 유형 미확정':'미보유',owned?'보유 해제':'보유 추가');
   }
   function general(g,index) {
     if(g.trialOnly||!g.id)return '';
@@ -116,6 +116,7 @@ const V4Inventory = (() => {
         } else if (action==='main') row.main=card.id;
         else if (action==='rank-up') card.promoted=Math.min(cap(g),(card.promoted ?? 0)+1);
         else if (action==='rank-down') card.promoted=Math.max(0,card.promoted-1);
+        if (action==='owned'||action==='plus')delete row.pendingOwnership;
         if (g.id) userInventory().cards[g.id]=row;
       })) return;
       if (restoreFocus) grid.querySelector(`[data-index="${target.dataset.index}"][data-v4="${action}"]:not(:disabled)`)?.focus({preventScroll:true});
