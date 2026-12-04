@@ -131,11 +131,11 @@ const V4Inventory = (() => {
   function tactic(t,index) {
     const owned=ownsTactic(t.name), row=tacticRow(t);
     return `<article class="army-panel v4-tactic">
-      <div class="v42-line"><h3>${esc(t.name)} <span data-grade="${esc(t.rank??'')}">${esc(t.rank??'')}</span></h3><small>${owned?(tacticTrainingRequired(t.name)?'훈련 필요':'보유 중'):'미보유'}</small></div>
+      <div class="v42-line"><h3>${esc(t.name)} <span data-grade="${esc(t.rank??'')}">${esc(t.rank??'')}</span></h3><small>${owned?(tacticTrainingRequired(t.name)?'훈련 필요 '+row.trainingProgress+'%':'보유 중'+([0,1].includes(row.observedRemaining)?' · 배치 가능 '+row.observedRemaining+'/1':'')):'미보유'}</small></div>
       <small>전승 장수 · ${esc(t.sources?.join(' · ')||'—')}</small>
       <div class="v42-pairs">
        <label><input type="checkbox" data-v4="t-owned" data-index="${index}" ${owned?'checked':''}> ${tacticTrainingRequired(t.name)?'습득 · 훈련 필요':'습득 완료'}</label>
-       <label title="시즌 탁본 허용 근거 미확보"><input type="checkbox" ${row.rubbing===true?'checked':''} disabled> 탁·전법 보유</label>
+       <label>탁본 수량 <input type="number" min="0" step="1" inputmode="numeric" data-v4="t-rubbing" data-index="${index}" value="${row.rubbingCount??''}" placeholder="미확인"></label>
       </div>
       ${owned&&tacticTrainingRequired(t.name)?'<button type="button" class="army-btn" data-v4="t-trained" data-index="'+index+'">훈련 완료 확인</button>':''}
     </article>`;
@@ -155,7 +155,11 @@ const V4Inventory = (() => {
         return;
       }
       change(()=>{
-        if (action==='t-plus') row.count=Math.min(t.equip_limit,Math.max(used,(row.count ?? 0)+1));
+        if (action==='t-rubbing') {
+          const amount=target.value===''?null:target.valueAsNumber;
+          if(amount===null)delete row.rubbingCount;
+          else if(Number.isSafeInteger(amount)&&amount>=0){row.rubbingCount=amount;row.rubbing=amount>0;}
+        } else if (action==='t-plus') row.count=Math.min(t.equip_limit,Math.max(used,(row.count ?? 0)+1));
         else if (action==='t-minus') row.count=Math.max(used,1,row.count-1);
         else if (action==='t-level'&&!tacticTrainingRequired(t.name)) row.level=target.value ? Number(target.value) : null;
         userInventory().tactics[Army.key(t.name)]=row;
