@@ -97,7 +97,11 @@ const OCRLayout = (() => {
     const pairs=bands.flatMap(([top,topEnd])=>bands.filter(([end])=>end-topEnd>pitch*1.32&&end-topEnd<pitch*1.40).map(([end])=>({top:topEnd,end})));
     const full=pairs.filter((row,i)=>pairs.some((other,j)=>i!==j&&(Math.abs(other.end-row.top)<pitch*.15||Math.abs(other.top-row.end)<pitch*.15)));
     if(full.length<2)return null;
-    const distinct=[...new Map(full.map(row=>[row.end,row])).values()];
+    const distinct=[...new Map(full.map(row=>[row.end,row])).values()].sort((a,b)=>a.end-b.end);
+    const first=distinct[0];
+    // A cropped portrait can still show its badge/name strip immediately above a verified next row.
+    const previous=bands.find(([start,end])=>Math.abs(end-first.top)<pitch*.10&&start>h*.18);
+    if(previous)distinct.unshift({top:h*.09,end:previous[0]});
     return {columns,left:left/w,pitch:pitch/w,rows:distinct.map(row=>row.end/h),
       bounds:distinct.map(row=>[row.top/h,row.end/h]),wideLabel:true,adaptive:true};
   }

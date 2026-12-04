@@ -148,7 +148,8 @@ const LocalOCR = (() => {
         const textConfidence=group.words?.length ? Math.min(...group.words.filter(w=>/[가-힣]/.test(w.text)).map(w=>w.confidence)) : group.confidence;
         const confident=typeof textConfidence==='number' && Number.isFinite(textConfidence) && textConfidence>=72;
         const nameLabel=cardName(compact).replace(/^[^가-힣a-z]+/,'').replace(/[^가-힣a-z]+$/,'');
-        const exactLine=generals ? nameLabel===clean(item.name)&&listed
+        const croppedName=compact.replace(/^[^가-힣]{0,3}(?:lv\.?)?\d{1,2}(?=[가-힣a-z])/i,'');
+        const exactLine=generals ? (nameLabel===clean(item.name)||croppedName===clean(item.name))&&listed
           : exact.length===1&&ownership==='owned';
         const rankStarted=performance.now();
         const rank=generals&&group.spot?OCRLayout.iconRank(bitmap,group.spot,item.stars):null;
@@ -165,11 +166,11 @@ const LocalOCR = (() => {
     }
     return found;
   }
-  async function read(session, image, mode, meter) {
+  async function read(session, image, mode, meter, hangulOnly=false) {
     const start=performance.now();
     meter.tesseractCalls=(meter.tesseractCalls??0)+1;
     try {
-      await session.setParameters({tessedit_pageseg_mode:String(mode)});
+      await session.setParameters({tessedit_pageseg_mode:String(mode),tessedit_char_blacklist:hangulOnly?'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ':''});
       const {data}=await session.recognize(image,{}, {text:true,blocks:true});
       if(!data.lines&&Array.isArray(data.blocks))
         data.lines=data.blocks.flatMap(block=>(block.paragraphs??[]).flatMap(paragraph=>paragraph.lines??[]));
@@ -234,7 +235,7 @@ const LocalOCR = (() => {
       badge.width=30;badge.height=26;
       const ctx=badge.getContext('2d',{willReadFrequently:true});
       // Palette of the colored diamond's interior, independent of the recognized name.
-      const palette={위:[117,142,159],촉:[122,168,123],오:[164,113,113],군:[166,150,115],한:[167,107,83]};
+      const palette={위:[117,142,159],촉:[122,168,123],오:[151,103,103],군:[159,145,113],한:[147,96,73]};
       function badgeColor(region){
         ctx.drawImage(bitmap,...region,0,0,badge.width,badge.height);
         const pixels=ctx.getImageData(0,0,badge.width,badge.height).data;
@@ -242,11 +243,11 @@ const LocalOCR = (() => {
         for(let i=0;i<pixels.length;i+=4){
           for(const [name,rgb] of Object.entries(palette)){
             const delta=rgb.reduce((sum,v,j)=>sum+(pixels[i+j]-v)**2,0);
-            if(delta<=18**2)votes[name]=(votes[name]??0)+1;
+            if(delta<=20**2)votes[name]=(votes[name]??0)+1;
           }
         }
         const [[winner,amount]=[],[,next=0]=[]]=Object.entries(votes).sort((a,b)=>b[1]-a[1]);
-        return {faction:amount>=(grid.adaptive||grid.classic?48:38)&&amount>=next*3?winner:null,votes};
+        return {faction:amount>=(grid.adaptive||grid.classic?35:38)&&amount>=next*2?winner:null,votes};
       }
       meter.factionSlots=results.map(({text,confidence},index)=>{
         const key=slotKey({spot:{end:grid.rows[Math.floor(index/grid.columns)],column:index%grid.columns}});
@@ -265,16 +266,82 @@ const LocalOCR = (() => {
     }finally{meter.factionMs=performance.now()-started;}
   }
   function qualifyGeneral(row,faction,listed) {
+    const variants=(row.choices??[]).filter(candidate=>candidate.faction===faction);
+    if(row.checks?.variant===false&&variants.length===1&&row.checks?.name){
+      row.id=variants[0].id;row.name=variants[0].name;row.checks.variant=true;row.choices=null;
+    }
     const item=aliases('general-list',row.id);
     row.faction=faction??null;
     row.ownership='unknown';
     row.ownershipEvidence=null;
     row.rankHint=null;
-    row.checks={...row.checks,ownership:false,list:listed,faction:Boolean(item&&item.faction===faction)};
-    row.normal=Boolean(item&&listed&&row.checks.name&&row.checks.confidence&&row.checks.variant&&row.checks.faction);
-    if(row.normal)row.reason=null;
+    row.checks={...row.checks,ownership:listed,list:listed,faction:Boolean(item&&item.faction===faction)};
+    row.agreement=item&&row.checks.name?1:row.agreement??0;
+    row.normal=Boolean(item&&listed&&row.agreement>=.9&&row.checks.variant&&row.checks.faction);
+    row.ownership=listed?'owned':'unknown';
+    const uncertainType=item&&(row.specialMarker||trialCandidates().includes(item.name)||['SP노식','40주년 여포'].includes(item.name));
+    if(row.normal&&uncertainType){row.normal=false;row.reason='체험·등용·특별 이용 유형 확인 필요';}
+    else if(row.normal){row.status='영구';row.reason=null;}
+    else if(row.dbMissing)return;
     else if(!listed)row.reason='장수 목록 유형 확인 필요';
     else if(item&&!row.checks.faction)row.reason='진영 확인 필요';
+  }
+  function hasUsageMarker(bitmap,grid,spot) {
+    if(!grid.adaptive)return false;
+    const sample=document.createElement('canvas');
+    sample.width=18;sample.height=36;
+    const ctx=sample.getContext('2d',{willReadFrequently:true});
+    const pitch=grid.pitch*bitmap.width;
+    const x=(grid.left+grid.pitch*spot.column)*bitmap.width;
+    const y=spot.end*bitmap.height-pitch*1.4;
+    if(y<bitmap.height*.074)return false;
+    ctx.drawImage(bitmap,x+pitch*.79,y+pitch*.34,pitch*.15,pitch*.25,0,0,18,36);
+    const data=ctx.getImageData(0,0,18,36).data;
+    let dark=0;
+    const bars=[];
+    let run=0;
+    for(let i=0;i<data.length;i+=4){
+      const [r,g,b]=data.subarray(i,i+3);
+      run=r>=172&&g>=108&&r-g>=30&&g-b>=45?run+1:0;
+      if(run===5)bars.push(Math.floor(i/72));
+      if(i%72===68)run=0;
+      if(r<124&&g<92&&b<73)dark++;
+    }
+    return dark>=175&&bars.some(y=>y>=6&&y<=19)&&bars.some(y=>y>=22&&y<=33);
+  }
+  function focusedNameCanvas(bitmap,grid,spot) {
+    const pitch=grid.pitch*bitmap.width;
+    const output=document.createElement('canvas');
+    output.width=Math.round(pitch*.23*6)+40;
+    output.height=Math.round(pitch*.134*6)+40;
+    const ctx=output.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,output.width,output.height);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bitmap,Math.round((grid.left+grid.pitch*(spot.column+.452))*bitmap.width),
+      Math.round(spot.end*bitmap.height-pitch*.199),Math.round(pitch*.23),Math.round(pitch*.134),20,20,output.width-40,output.height-40);
+    const pixels=ctx.getImageData(20,20,output.width-40,output.height-40);
+    const values=new Uint8Array(pixels.data.length/4);
+    const hist=new Uint32Array(256);
+    for(let i=0;i<values.length;i++){
+      values[i]=Math.round(.299*pixels.data[i*4]+.587*pixels.data[i*4+1]+.114*pixels.data[i*4+2]);
+      hist[values[i]]++;
+    }
+    const bound=reverse=>{
+      let sum=0;
+      for(let step=0;step<256;step++){
+        const value=reverse?255-step:step;
+        sum+=hist[value];
+        if(sum>=values.length*.02)return value;
+      }
+      return reverse?255:0;
+    };
+    const min=bound(false), max=bound(true);
+    for(let i=0;i<values.length;i++){
+      const value=255-Math.round(255*Math.max(0,Math.min(1,(values[i]-min)/Math.max(1,max-min))));
+      pixels.data[i*4]=pixels.data[i*4+1]=pixels.data[i*4+2]=value;
+    }
+    ctx.putImageData(pixels,20,20);
+    return output;
   }
   async function recognizeNames(bitmap,grid,meter) {
     const result=await paddleRead(bitmap,grid,meter);
@@ -287,96 +354,134 @@ const LocalOCR = (() => {
       const column=i%grid.columns,line=Math.floor(i/grid.columns);
       if(!item&&!/[가-힣]{2,}/.test(name))continue;
       const spot={column,end:grid.rows[line],left:grid.left,pitch:grid.pitch,classic:Boolean(grid.classic)};
-      if(!item){output.push(proposal(null,{name,spot,confidence,engine:'paddle',reason:'기준 DB 이름 불일치'}));continue;}
+      if(!item){
+        if(['장윤','진무'].includes(name)){
+          output.push(proposal(null,{name,spot,confidence,dbMissing:true,engine:'paddle',reason:'기준 DB 누락 · 관리자 검증 필요'}));
+          continue;
+        }
+        const suggested=nameMatch(name,[...names.values()]);
+        output.push(proposal(null,{name,spot,confidence,agreement:suggested.agreement,choices:suggested.choices,engine:'paddle',reason:'기준 DB 이름 불일치'}));continue;}
       const choices=variantChoices(item,[...names.values()]);
+      const specialMarker=hasUsageMarker(bitmap,grid,spot);
       const level=number(normalized.match(/^(?:lv\.?)?(\d{1,2})(?=[가-힣a-z])/i)?.[1]??'',1,50);
       const rank=OCRLayout.iconRank(bitmap,spot,item.stars);
       const certain=paddleNameTrusted(confidence);
       output.push(proposal(item,{id:choices.length?'':item.id,choices:choices.length?[item,...choices]:null,
         normal:!choices.length&&certain,checks:{name:true,confidence:certain,ownership:true,variant:!choices.length},ownership:'owned',confidence,engine:'paddle',ownershipEvidence:'장수 보유 목록의 카드 영역',
-        levelHint:level??'',rankHint:rank,spot,
+        levelHint:level??'',rankHint:rank,spot,specialMarker,
         reason:choices.length?'일반·SP·40주년 구분 필요':certain?'기준 DB 이름 일치':'이름 인식 신뢰도 확인'}));
     }
     meter.match=performance.now()-matchesStarted;
     return {rows:output,raw:result.results.map(row=>row.text).join('\n')};
   }
-  async function classifyTacticPhoto(bitmap,table,headingVerified,meter) {
-    const started=performance.now();
-    const [left,right]=table.columns[2];
-    const top=table.rows[0][0], bottom=table.rows.at(-1)[1];
-    const sample=document.createElement('canvas');
-    sample.width=160;sample.height=220;
-    const ctx=sample.getContext('2d',{willReadFrequently:true});
-    ctx.drawImage(bitmap,left*bitmap.width,top*bitmap.height,(right-left)*bitmap.width,(bottom-top)*bitmap.height,0,0,160,220);
-    const rgba=ctx.getImageData(0,0,160,220).data;
-    let green=0;
-    for(let i=0;i<rgba.length;i+=4){
-      const [r,g,b]=[rgba[i],rgba[i+1],rgba[i+2]];
-      if(g>=71&&g>=r+13&&g>=b+7)green++;
-    }
-    const greenRatio=green/(160*220);
-    let text='';
-    if(greenRatio>=.002||!headingVerified){
-      // Read one column for a document-level signal. No evidence is attached to individual tactics.
-      const data=await read(worker,canvas(bitmap,[left,top,right-left,bottom-top],2),11,meter);
-      text=data.text;
-    }
-    const training=/훈\s*련|미\s*습득|전승\s*가능/.test(text)
-      || greenRatio>=.002&&/\d\s*%/.test(text);
-    const blocked=training?'훈련·미습득 목록':greenRatio>=.002?'훈련 표식 확인 필요':!headingVerified?'전법 목록 유형 확인 필요':null;
-    meter.photoSafety={greenRatio,text,blocked,ms:performance.now()-started};
-    return blocked;
+  function nameMatch(text,records) {
+    const word=clean(text).replace(/[^가-힣a-z0-9]/g,'');
+    if(!word)return {item:null,agreement:0,choices:[]};
+    const candidates=records.map(item=>{
+      const name=clean(item.name).replace(/[^가-힣a-z0-9]/g,'');
+      let prev=Array.from({length:name.length+1},(_,i)=>i);
+      for(const [i,letter] of [...word].entries()){
+        const next=[i+1];
+        for(const [j,expected] of [...name].entries())
+          next.push(Math.min(prev[j+1]+1,next[j]+1,prev[j]+Number(letter!==expected)));
+        prev=next;
+      }
+      return {item,score:1-prev.at(-1)/Math.max(name.length,word.length)};
+    }).sort((a,b)=>b.score-a.score);
+    const [first,second]=candidates;
+    return {item:first?.score>=.9&&first.score!==second?.score?first.item:null,
+      agreement:first?.score??0,choices:candidates.filter(x=>x.score>=.5).slice(0,4).map(x=>x.item)};
   }
-  async function readTacticTable(bitmap,table,meter,cycle) {
-    const header=await read(worker,canvas(bitmap,table.header,1.45),7,meter);
-    if(cycle!==generation)return null;
-    const headingVerified=/전법\s*명/.test(header.text)&&/유\s*형/.test(header.text)&&/발\s*동/.test(header.text);
-    const blocked=await classifyTacticPhoto(bitmap,table,headingVerified,meter);
-    if(cycle!==generation)return null;
-    const out=document.createElement('canvas');
-    const cellHeight=83;
-    out.width=360;out.height=cellHeight*table.rows.length;
+  function tacticState(text) {
+    const value=clean(text).replace(/^[oO](?=\/)/,'0');
+    const placement=value.match(/^([01])\/1$/);
+    if(placement)return {remaining:Number(placement[1]),trainingProgress:100};
+    const training=value.match(/^훈련도?(\d{1,3})%$/);
+    if(training&&Number(training[1])<100)return {remaining:null,trainingProgress:Number(training[1])};
+    return null;
+  }
+  function rowCells(bitmap,table,column,isName) {
+    const [left,right]=table.columns[column];
+    return table.rows.map(([top,bottom])=>{
+      const pitch=bottom-top;
+      return [(left+(right-left)*(isName?.23:.12))*bitmap.width,(top+pitch*.19)*bitmap.height,
+        (right-left)*(isName?.75:.76)*bitmap.width,pitch*.61*bitmap.height];
+    });
+  }
+  async function readCells(bitmap,regions,meter,enhance=false) {
+    if(!regions.length)return [];
+    const out=document.createElement('canvas'), stride=92;
+    out.width=490;out.height=stride*regions.length;
     const ctx=out.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#fff';ctx.fillRect(0,0,out.width,out.height);
-    const [left,right]=table.columns[0];
-    table.rows.forEach(([top,bottom],i)=>{
-      const height=(bottom-top)*bitmap.height;
-      const width=(right-left)*.83*bitmap.width;
-      const w=Math.round(width*1.23),h=Math.round(height*.60*1.23),y=i*cellHeight+5;
-      ctx.drawImage(bitmap,(left+(right-left)*.17)*bitmap.width,top*bitmap.height+height*.21,width,height*.60,10,y,w,h);
-      const pixels=ctx.getImageData(10,y,w,h);
-      for(let at=0;at<pixels.data.length;at+=4){
-        const v=Math.max(pixels.data[at],pixels.data[at+1],pixels.data[at+2]);
-        pixels.data[at]=pixels.data[at+1]=pixels.data[at+2]=v>107?0:255;
+    regions.forEach((region,i)=>{
+      const [, , width,height]=region, w=Math.min(460,Math.round(width*2)),h=Math.min(79,Math.round(height*2)),y=i*stride+5;
+      ctx.drawImage(bitmap,...region,12,y,w,h);
+      const block=ctx.getImageData(12,y,w,h);
+      const hist=new Uint32Array(256), values=new Uint8Array(w*h);
+      for(let j=0;j<values.length;j++){
+        values[j]=Math.max(block.data[j*4],block.data[j*4+1],block.data[j*4+2]);
+        hist[values[j]]++;
       }
-      ctx.putImageData(pixels,10,y);
+      let upper=255,count=0;
+      while(upper>52&&(count+=hist[upper])<values.length*.03)upper--;
+      const floor=enhance?Math.max(48,upper*.42):49;
+      const ceiling=Math.max(floor+16,upper);
+      for(const [i,v] of values.entries()){
+        const tone=255-Math.round(255*Math.min(1,Math.max(0,(v-floor)/(ceiling-floor))));
+        block.data[i*4]=block.data[i*4+1]=block.data[i*4+2]=tone;
+      }
+      ctx.putImageData(block,12,y);
     });
-    const data=await read(worker,out,6,meter);
-    if(cycle!==generation)return null;
-    const fields=table.rows.map(()=>[]);
+    const data=await read(worker,out,6,meter), fields=regions.map(()=>[]);
     for(const line of data.lines??[])for(const word of line.words??[]){
       const {y0,y1}=word.bbox;
-      fields[Math.floor((y0+y1)/2/cellHeight)]?.push(word);
+      fields[Math.floor((y0+y1)/2/stride)]?.push(word);
     }
-    const records=docRows('tactic-list'),rows=[];
+    return fields.map(words=>words.sort((a,b)=>a.bbox.x0-b.bbox.x0).map(w=>w.text.trim()).join(' '));
+  }
+  async function readTacticTable(bitmap,table,meter,cycle) {
+    const header=await read(worker,canvas(bitmap,table.header,1.85),7,meter);
+    if(cycle!==generation)return null;
+    const headingVerified=/전법\s*명/.test(header.text)&&/유\s*형/.test(header.text)&&/발\s*동/.test(header.text)&&/배치\s*가능/.test(header.text);
+    const nameCells=rowCells(bitmap,table,0,true), stateCells=rowCells(bitmap,table,2,false);
+    const names=await readCells(bitmap,nameCells,meter);
+    if(cycle!==generation)return null;
+    const states=await readCells(bitmap,stateCells,meter,true);
+    if(cycle!==generation)return null;
+    const records=docRows('tactic-list'), rows=[];
+    const initial=names.map(text=>nameMatch(text,records));
+    const incomplete=names.map((_,i)=>i).filter(i=>!initial[i].item);
+    let retry=[];
+    if(incomplete.length) {
+      try {retry=(await paddleRead(bitmap,{regions:incomplete.map(i=>nameCells[i])},meter)).results.map(r=>r.text);}
+      catch(error){meter.tacticRetryError=error.message;}
+    }
+    if(cycle!==generation)return null;
+    const uncertainStates=states.map((text,i)=>tacticState(text)?null:i).filter(i=>i!==null);
+    let retryStates=[];
+    if(uncertainStates.length){
+      try {retryStates=(await paddleRead(bitmap,{regions:uncertainStates.map(i=>stateCells[i])},meter)).results.map(r=>r.text);}
+      catch(error){meter.tacticStateRetryError=error.message;}
+    }
+    if(cycle!==generation)return null;
     meter.tacticTable={...table,heading:header.text,headingVerified,slots:[]};
-    for(const [index,words] of fields.entries()){
-      const name=words.map(w=>w.text.trim()).join(' ');
-      const exact=records.filter(t=>clean(t.name)===clean(name));
-      const item=exact.length===1?exact[0]:null;
-      const confidence=Math.min(...words.filter(w=>/[가-힣]/.test(w.text)).map(w=>w.confidence));
-      const certain=Number.isFinite(confidence)&&confidence>=72;
-      // A table heading and an exact name cannot establish that this tactic is learned.
-      const normal=false;
-      const [top,bottom]=table.rows[index];
-      meter.tacticTable.slots.push({index,name,id:item?.id??null,normal,box:[left,top,right,bottom]});
-      if(!item&&!name)continue;
-      rows.push(proposal(item,{name:item?.name??name,engine:'tesseract',normal,tacticSlot:index,
-        confidence:Number.isFinite(confidence)?confidence/100:null,ownership:'unknown',
-        reason:item?'실제로 습득한 전법만 개별 확인':'전법 이름과 습득 여부 확인 필요',
-        checks:{name:Boolean(item),confidence:certain,list:headingVerified}}));
+    for(const [index,name] of names.entries()){
+      const second=retry[incomplete.indexOf(index)];
+      const alternative=second?nameMatch(second,records):null;
+      const result=alternative?.agreement>initial[index].agreement?alternative:initial[index];
+      const recovered=retryStates[uncertainStates.indexOf(index)];
+      const blocked=/미\s*(?:습득|보유)|잠금|전승\s*가능/.test(states[index]+' '+(recovered??''));
+      const state=blocked?null:tacticState(states[index])??tacticState(recovered??''), item=result.item;
+      const normal=Boolean(headingVerified&&item&&state);
+      meter.tacticTable.slots.push({index,name,retry:second??null,id:item?.id??null,normal,state,statusText:states[index],recovered:recovered??null,agreement:result.agreement});
+      if(blocked||!name&&!second&&!states[index])continue;
+      const reason=!item?'이름 일치 확인 필요':!headingVerified?'전법 목록 제목 확인 필요':'실제 습득 여부 확인 필요';
+      rows.push(proposal(item,{name:item?.name??(name||second),engine:'tactic-table',normal,tacticSlot:index,tacticObservation:headingVerified?state:null,observedId:item?.id??null,
+        agreement:result.agreement,choices:item?null:result.choices,ownership:state?'owned':'unknown',
+        reason:normal?null:reason,checks:{name:Boolean(item),list:headingVerified,ownership:Boolean(state)}}));
     }
-    return {kind:'tactic-list',raw:data.text,rows,blocked};
+    return {kind:'tactic-list',raw:names.join('\n'),rows,blocked:null};
   }
 
   async function recognize(bitmap, file, cycle, meter, ensureWorker) {
@@ -395,7 +500,7 @@ const LocalOCR = (() => {
     const forced=file.override;
     let grid=!forced||forced==='general-list'?OCRLayout.grid(bitmap,Boolean(meter.viewport)):null;
     const candidate=meter.portrait&&(!forced||forced==='general-list')?OCRLayout.portraitGrid(bitmap):null;
-    let rosterListed=false;
+    let rosterListed=false, ordinaryRoster=false;
     if(candidate||grid) {
       await ensureWorker();
       const header=await read(worker,canvas(bitmap,[.015,0,.24,.086],2.0),7,meter);
@@ -404,7 +509,20 @@ const LocalOCR = (() => {
       const blocked=blockedRoster(header.text);
       if(candidate&&!blocked)grid=candidate;
       rosterListed=Boolean(grid&&!blocked&&(forced==='general-list'||/^(?:보유장수|내장수|장수|장수목록)$/.test(heading)));
-      meter.roster={header:header.text,listed:rosterListed,blocked};
+      const footer=rosterListed&&!meter.portrait?await read(worker,canvas(bitmap,[.64,.903,.26,.09],2),11,meter):null;
+      if(cycle!==generation)return;
+      const capacity=/\d{1,3}\s*\/\s*\d{2,3}/.test(footer?.text??'');
+      let activeBadges=[];
+      if(!forced&&rosterListed&&!meter.portrait&&!capacity&&grid.rows.length>=2&&!grid.adaptive){
+        const step=grid.pitch*bitmap.width;
+        const badgeRegions=grid.rows.flatMap(end=>[0,3,6].filter(col=>col<grid.columns).map(col=>[
+          (grid.left+grid.pitch*(col+.14))*bitmap.width,end*bitmap.height-step*.85,step*.69,step*.27]));
+        activeBadges=await readCells(bitmap,badgeRegions,meter,true);
+      }
+      if(cycle!==generation)return;
+      const matchingBadges=activeBadges.filter(text=>/출전\s*중|임명\s*중|징병[^\n]{0,24}\d{1,2}:\d{2}/.test(text)).length;
+      ordinaryRoster=Boolean(!forced&&rosterListed&&(capacity||matchingBadges>=2));
+      meter.roster={header:header.text,footer:footer?.text,listed:rosterListed,ordinaryRoster,blocked,activeBadges,matchingBadges};
     }
     meter.classification=performance.now()-started;
     meter.layout={detected:Boolean(grid),reason:grid?(grid.portrait?'portrait-card-boundaries-and-owned-header':'repeating-card-boundaries'):candidate?'portrait-grid-without-owned-header':meter.portrait?'portrait-no-letterbox-or-grid':forced&&forced!=='general-list'?'user-override':'landscape-card-boundaries-not-aligned',rows:grid?.rows??[],columns:grid?.columns??0,left:grid?.left??null,pitch:grid?.pitch??null,cards:grid?grid.rows.length*grid.columns:0};
@@ -421,7 +539,36 @@ const LocalOCR = (() => {
       const proposed=preferred?.rows??[];
       const factions=await identifyFactions(bitmap,grid,meter);
       if(cycle!==generation)return;
-      for(const row of proposed)qualifyGeneral(row,factions.get(slotKey(row)),rosterListed);
+      const unread=proposed.filter(row=>!row.id&&!row.dbMissing&&!row.checks?.name&&row.spot);
+      if(unread.length){
+        const regions=unread.map(({spot})=>{
+          const pitch=grid.pitch*bitmap.width;
+          return [(grid.left+grid.pitch*(spot.column+.43))*bitmap.width,
+            spot.end*bitmap.height-pitch*.148,pitch*.46,pitch*.103];
+        });
+        try{
+          const alternate=await paddleRead(bitmap,{regions},meter);
+          if(cycle!==generation)return;
+          meter.tightNameRetry=alternate.results;
+          for(const [i,value] of alternate.results.entries()){
+            const row=unread[i], faction=factions.get(slotKey(row));
+            const text=clean(value.text).replace(/[^가-힣a-z0-9]/g,'');
+            const items=docRows('general-list').filter(g=>clean(g.name)===text&&g.faction===faction&&!variantChoices(g,docRows('general-list')).length);
+            if(items.length===1&&paddleNameTrusted(value.confidence))
+              Object.assign(row,{id:items[0].id,name:items[0].name,choices:null,confidence:value.confidence,checks:{name:true,confidence:true,variant:true},reason:null});
+          }
+        }catch(error){meter.tightNameError=error.message;}
+        for(const row of unread.filter(r=>!r.id).slice(0,4)){
+          const focused=await read(worker,focusedNameCanvas(bitmap,grid,row.spot),7,meter,true);
+          if(cycle!==generation)return;
+          const label=clean(focused.text).replace(/[^가-힣a-z0-9]/g,'');
+          const item=docRows('general-list').find(g=>clean(g.name)===label&&g.faction===factions.get(slotKey(row)));
+          (meter.focusedNameRetry??=[]).push({slot:slotKey(row),text:focused.text,match:item?.name??null});
+          if(item&&!variantChoices(item,docRows('general-list')).length)
+            Object.assign(row,{id:item.id,name:item.name,choices:null,engine:'tesseract-focus',checks:{name:true,confidence:true,variant:true},reason:null});
+        }
+      }
+      for(const row of proposed)qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
       const slots=grid.rows.length*grid.columns;
       const accepted=trustedSlots(proposed);
       meter.gridAutomatic=proposed.filter(row=>row.normal).length;
@@ -439,14 +586,15 @@ const LocalOCR = (() => {
       for(const row of recovered) {
         const previous=proposed.find(other=>slotKey(other)===slotKey(row));
         const conflict=previous?.id&&row.id&&previous.id!==row.id;
-        qualifyGeneral(row,factions.get(slotKey(row)),rosterListed);
+        row.specialMarker=previous?.specialMarker||hasUsageMarker(bitmap,grid,row.spot);
+        qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
         if(conflict){row.normal=false;row.reason='두 OCR 엔진의 장수명이 다름';}
       }
       const bySlot=new Map(proposed.map(row=>[slotKey(row),row]));
       meter.nameFallbackSlots=recovered.map(row=>({slot:slotKey(row),name:row.name,confidence:row.confidence??null,observation:row.observation??null}));
       for(const row of recovered) {
         const key=slotKey(row);
-        if(!accepted.has(key)&&(!bySlot.get(key)?.id||row.id||row.choices))bySlot.set(key,row);
+        if(!accepted.has(key)&&!bySlot.get(key)?.dbMissing&&(!bySlot.get(key)?.id||row.normal||row.reason==='두 OCR 엔진의 장수명이 다름'))bySlot.set(key,row);
       }
       const rows=[...bySlot.values()];
       meter.match=performance.now()-time;
@@ -545,7 +693,7 @@ const LocalOCR = (() => {
     const occurrences=new Map();
     let repeated=0;
     for (const f of files) {
-      if (f.status!=='done'||f.excluded||f.blocked||f.kind==='tactic-detail'||f.kind==='unsupported') continue;
+      if (f.status!=='done'||f.excluded||f.blocked||f.kind==='tactic-detail'||f.kind==='general-detail'||f.kind==='unsupported') continue;
       for (const r of f.rows) {
         if (r.id) occurrences.set(r.id,[...(occurrences.get(r.id)??[]),f.index]);
         if (r.normal && r.id) {
@@ -557,7 +705,7 @@ const LocalOCR = (() => {
     for (const item of accurate.values()) accepted.set(item.r.id,item);
     for (const item of uncertain) if (item.r.include&&item.r.id) {
       if(accepted.has(item.r.id))repeated++;
-      accepted.set(item.r.id,item);
+      else accepted.set(item.r.id,item);
     }
     for (const [id,value] of manual) {
       if (!accepted.has(id)) accepted.set(id,value);
@@ -573,7 +721,7 @@ const LocalOCR = (() => {
       if (!item) continue;
       if (f.file&&generalKind(f.kind)&&!existing(f.kind,item)) {if(pending(item))existingDuplicates++;else pendingG++;}
       else if (existing(f.kind,item)) {
-        if (r.rank!==''||r.awake!==''||r.level!==''||r.count!=='') updates++;
+        if (r.rank!==''||r.awake!==''||r.level!==''||r.count!==''||r.tacticObservation) updates++;
         else existingDuplicates++;
       } else if (generalKind(f.kind)) newG++;
       else newT++;
@@ -747,11 +895,15 @@ const LocalOCR = (() => {
     const problems=files.filter(f=>f.status==='failed'||f.status==='done'&&(f.kind==='unsupported'||(f.kind!=='tactic-detail'&&!f.rows.length)));
     el('ocr-candidate-count').textContent=`인식 후보 확인 · ${stats.uncertain.length+problems.length}건`;
     el('ocr-candidate-count').parentElement.hidden=!stats.uncertain.length&&!problems.length;
-    el('ocr-all').disabled=!stats.uncertain.some(({r})=>r.id&&r.ownership!=='unknown'&&r.tacticSlot==null);
+    el('ocr-all').disabled=!stats.uncertain.some(({r})=>r.id&&r.ownership!=='unknown'&&r.tacticSlot==null&&!r.reason?.includes('이용 유형'));
     el('ocr-sources').innerHTML=files.filter(f=>f.status==='done'&&(f.blocked||f.rows.length&&['general-list','tactic-list'].includes(f.kind)))
       .map(f=>`<div><label><input type="checkbox" data-source="${f.index}" ${f.excluded||f.blocked?'':'checked'} ${f.blocked?'disabled':''}> 이미지 ${f.index} · ${esc(f.file.name)} · ${esc(f.blocked?'등록 제외 ('+f.blocked+')':f.excluded?'사용자 제외':'등록 대상')}</label>
         ${sourceLine(f)}</div>`).join('');
-    el('ocr-files').innerHTML=stats.uncertain.map(({f,r},i)=>candidate(f,r,i,stats.occurrences.get(r.id))).join('')+
+    const indexed=stats.uncertain.map(({f,r},i)=>({f,r,i}));
+    const reviews=(rows,label)=>rows.length?'<h4>'+label+'</h4>'+rows.map(({f,r,i})=>candidate(f,r,i,stats.occurrences.get(r.id))).join(''):'';
+    const ownershipExceptions=indexed.filter(({r})=>r.checks?.name&&(!r.checks.ownership||r.specialMarker||r.reason?.includes('이용 유형')));
+    el('ocr-files').innerHTML=reviews(indexed.filter(row=>!ownershipExceptions.includes(row)),'이름·진영 확인')+
+      reviews(ownershipExceptions,'보유·습득 상태 확인')+
       problems.map(f=>`<div class="candidate"><div><b>이미지 ${f.index}</b><small>${esc(f.error ?? '화면 유형 또는 이름을 판별하지 못했습니다.')}</small>
         ${f.status==='done'?`<select data-kind="${f.index}" aria-label="이미지 ${f.index} 유형"><option value="">화면 유형 직접 선택</option>${Object.entries(kinds).map(([key,label])=>option(key,label,'')).join('')}</select>`:''}
         ${sourceLine(f)}</div></div>`).join('')+
@@ -828,8 +980,12 @@ const LocalOCR = (() => {
     el('ocr-confirm-list').closest('label').hidden=!needs;
     el('ocr-commit').disabled=running||!catalog||!stats.accepted.size||(needs&&!el('ocr-confirm-list').checked);
   }
+  function observedState(row) {
+    const seen=row.tacticObservation;
+    return !seen?'':seen.trainingProgress<100?' · 훈련 '+seen.trainingProgress+'%':' · 배치 '+seen.remaining+'/1';
+  }
   function showNormal(stats=table()) {
-    el('ocr-normal-items').innerHTML=[...stats.accurate.values()].map(({f,r})=>`<div class="row spread match"><span>${esc(r.name)}${r.faction?' · '+esc(r.faction):''} · 이미지 ${f.index}</span><button data-demote="${f.index}" data-id="${esc(r.id)}">검토</button></div>`).join('');
+    el('ocr-normal-items').innerHTML=[...stats.accurate.values()].map(({f,r})=>`<div class="row spread match"><span>${esc(r.name)}${r.faction?' · '+esc(r.faction):''}${esc(observedState(r))} · 이미지 ${f.index}</span><button data-demote="${f.index}" data-id="${esc(r.id)}">검토</button></div>`).join('');
   }
   function renderSearch() {
     const query=clean(el('ocr-search').value);
@@ -847,11 +1003,19 @@ const LocalOCR = (() => {
     if (!isGeneral) {
       const previous=V4Inventory.tacticRow(item), count=number(r.count,1,item.equip_limit ?? 0);
       if (r.count!=='' && (count===null || count<tacticAssignments(item.name).length)) throw new Error(item.name+'의 장착 수량과 기존 편성을 확인하세요.');
-      userInventory().tactics[Army.key(item.name)]={...previous,learned:true,count:count ?? (previous.count===0 ? null : previous.count),level:level ?? previous.level};
+      const observed=r.id===r.observedId?r.tacticObservation:null;
+      const used=tacticAssignments(item.name).length;
+      const safeProgress=observed&&!(used||previous.level>1||previous.trainingProgress===100)&&observed.trainingProgress<100
+        ? Math.max(previous.trainingProgress??0,observed.trainingProgress) : observed?.trainingProgress===100?100:previous.trainingProgress??null;
+      if(level!==null&&Number.isInteger(safeProgress)&&safeProgress<100)throw new Error('훈련 완료 전에는 전법 레벨을 변경할 수 없습니다.');
+      userInventory().tactics[Army.key(item.name)]={...previous,learned:true,
+        count:count ?? (previous.count===0?null:previous.count) ?? (observed?.trainingProgress===100?1:null),
+        level:level ?? previous.level, trainingProgress:safeProgress,
+        observedRemaining:observed?.remaining??previous.observedRemaining??null};
       V4Inventory.setTactic(item,true);
       return;
     }
-    if(f.file&&!existing(f.kind,item)){
+    if(f.file&&!r.normal&&!existing(f.kind,item)){
       const entry=structuredClone(V4Inventory.entry(item));
       if(r.count!==''&&(number(r.count,1,10000)===null))throw new Error(item.name+'의 카드 수량을 확인하세요.');
       entry.pendingOwnership=true;
@@ -924,12 +1088,9 @@ const LocalOCR = (() => {
         const item=aliases(f.kind,r.id);
         if (!item) throw new Error('기준 DB에서 이름을 확인하세요.');
         const owned=existing(f.kind,item);
-        if ((!owned&&!(f.file&&generalKind(f.kind)&&pending(item)))||r.rank!==''||r.awake!==''||r.level!==''||r.count!=='') {
-          const distinctObservations=files.flatMap(x=>x.rows.filter(y=>y.id===r.id));
-          const sameRank=distinctObservations.every(y=>y.rankHint==null||y.rankHint===r.rankHint);
-          const observed=(!owned&&r.normal&&r.rankHint!=null&&sameRank) ? {...r,rank:String(r.rankHint)} : r;
-          apply(f,observed);
-          if (!owned) {if (generalKind(f.kind)) {if(f.file)pendingG++;else generals++;} else tactics++;}
+        if ((!owned&&!(f.file&&generalKind(f.kind)&&pending(item)))||r.rank!==''||r.awake!==''||r.level!==''||r.count!==''||r.tacticObservation) {
+          apply(f,r);
+          if (!owned) {if (generalKind(f.kind)) {if(f.file&&!r.normal)pendingG++;else generals++;} else tactics++;}
           else updates++;
         } else unchanged++;
         successful.push({f,r});
@@ -1021,7 +1182,7 @@ const LocalOCR = (() => {
       if (row) {row.normal=false;row.reason='사용자 확인';draw();}
     };
     el('ocr-all').onclick=e=>{
-      const selectable=table().uncertain.filter(({r})=>r.id&&r.ownership!=='unknown'&&r.tacticSlot==null);
+      const selectable=table().uncertain.filter(({r})=>r.id&&r.ownership!=='unknown'&&r.tacticSlot==null&&!r.reason?.includes('이용 유형'));
       const select=!selectable.every(({r})=>r.include);
       for (const {r} of selectable) r.include=select;
       e.target.textContent=select?'전체 해제':'전체 선택';draw();
@@ -1082,13 +1243,13 @@ const LocalOCR = (() => {
   window.addEventListener('unhandledrejection',e=>logError(e.reason?.message??e.reason));
   function diagnostics() {
     const stats=table();
-    return {version:'4.2.2',registration:{eligible:stats.accepted.size,automatic:stats.accurate.size,review:stats.uncertain.length,duplicates:stats.repeated},timing:structuredClone(timing),browserErrors:[...browserErrors],images:files.map(f=>({
+    return {version:'S1 Ver.2.1',registration:{eligible:stats.accepted.size,automatic:stats.accurate.size,review:stats.uncertain.length,duplicates:stats.repeated},timing:structuredClone(timing),browserErrors:[...browserErrors],images:files.map(f=>({
       index:f.index,resolution:f.resolution??null,screen:f.kind??null,status:f.status,blocked:f.blocked??null,excluded:Boolean(f.excluded), error:f.error??null,
       inspection:f.meter??null,screenReason:f.meter?.screenReason??(f.kind==='unsupported'?'화면 판별 근거 부족':f.meter?.layout?.detected?'카드 반복 경계 및 DB 이름':'화면별 문자 단서 또는 수동 지정'),
       eligible:[...stats.accepted.values()].filter(record=>record.f===f).length,
       hashDuplicate:f.status==='duplicate'?f.duplicate??'동일 이미지':null,
       items:f.rows.map(r=>({name:r.name,id:r.id||null,engine:r.engine??null,confidence:r.confidence??null,
-        ownership:r.ownership??'unknown',ownershipEvidence:r.ownershipEvidence??null,automatic:r.normal,
+        agreement:r.agreement??null,faction:r.faction??null,tacticObservation:r.tacticObservation??null,ownership:r.ownership??'unknown',ownershipEvidence:r.ownershipEvidence??null,automatic:r.normal,
         reason:r.reason??null,spot:r.spot??null,checks:r.checks??null,paddleConfidence:r.paddleConfidence??null,occurrences:r.id?stats.occurrences.get(r.id)??[]:[],
         selected:r.id?stats.accepted.get(r.id)?.r===r:false,optionalMissing:{level:r.levelHint==null||r.levelHint==='',rank:r.rankHint==null,awakened:r.awakeHint==null}}))
     }))};

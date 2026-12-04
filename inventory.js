@@ -23,7 +23,9 @@ const Inventory = (() => {
       if(!row || typeof row!=='object') continue;
       tactics[key]={rubbing:typeof row.rubbing==='boolean'?row.rubbing:null,learned:typeof row.learned==='boolean'?row.learned:null,
         count:Number.isSafeInteger(row.count)&&row.count>=0?row.count:null,
-        level:Number.isInteger(row.level)&&row.level>=1&&row.level<=10?row.level:null};
+        level:Number.isInteger(row.level)&&row.level>=1&&row.level<=10?row.level:null,
+        ...(Number.isInteger(row.trainingProgress)&&row.trainingProgress>=0&&row.trainingProgress<=100?{trainingProgress:row.trainingProgress}:{}),
+        ...([0,1].includes(row.observedRemaining)?{observedRemaining:row.observedRemaining}:{})};
     }
     return {version:1,cards,tactics};
   }

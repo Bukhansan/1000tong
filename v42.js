@@ -63,7 +63,7 @@ const V42 = {
       for(const item of records.slice(0,20)){
         const result=document.createElement('button');result.type='button';
         const key=Army.key(item.name), owned=(general?ctx.ownedG:ctx.ownedT).has(key);
-        result.textContent=[item.name,item.rank,(item.sources??[]).join('·'),owned?'보유':'미보유'].filter(Boolean).join(' · ');
+        result.textContent=[item.name,item.rank,(item.sources??[]).join('·'),!general&&tacticTrainingRequired(item.name)?'훈련 필요':owned?'보유':'미보유'].filter(Boolean).join(' · ');
         result.disabled=!allowed.has(key);result.onclick=()=>choose(allowed.get(key));list.append(result);
       }
     };
