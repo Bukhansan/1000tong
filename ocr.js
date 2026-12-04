@@ -349,6 +349,7 @@ const LocalOCR = (() => {
     const names=new Map(docRows('general-list').map(g=>[clean(g.name),g]));
     const output=[];
     for(const [i,{text,confidence}] of result.results.entries()) {
+      if(grid.empty?.[i])continue;
       const normalized=clean(text).replace(/^[“”‘’'".,]+|[“”‘’'".,]+$/g,''), name=cardName(normalized), item=names.get(name);
       (meter.paddleSlots??=[]).push({index:i,text,confidence,match:item?.name??null});
       const column=i%grid.columns,line=Math.floor(i/grid.columns);
@@ -408,7 +409,7 @@ const LocalOCR = (() => {
         (right-left)*(isName?.75:.76)*bitmap.width,pitch*.61*bitmap.height];
     });
   }
-  async function readCells(bitmap,regions,meter,enhance=false) {
+  async function readCells(bitmap,regions,meter,enhance=false,hangulOnly=false) {
     if(!regions.length)return [];
     const out=document.createElement('canvas'), stride=92;
     out.width=490;out.height=stride*regions.length;
@@ -433,7 +434,7 @@ const LocalOCR = (() => {
       }
       ctx.putImageData(block,12,y);
     });
-    const data=await read(worker,out,6,meter), fields=regions.map(()=>[]);
+    const data=await read(worker,out,6,meter,hangulOnly), fields=regions.map(()=>[]);
     for(const line of data.lines??[])for(const word of line.words??[]){
       const {y0,y1}=word.bbox;
       fields[Math.floor((y0+y1)/2/stride)]?.push(word);
@@ -443,9 +444,14 @@ const LocalOCR = (() => {
   async function readTacticTable(bitmap,table,meter,cycle) {
     const header=await read(worker,canvas(bitmap,table.header,1.85),7,meter);
     if(cycle!==generation)return null;
-    const headingVerified=/전법\s*명/.test(header.text)&&/유\s*형/.test(header.text)&&/발\s*동/.test(header.text)&&/배치\s*가능/.test(header.text);
-    const nameCells=rowCells(bitmap,table,0,true), stateCells=rowCells(bitmap,table,2,false);
-    const names=await readCells(bitmap,nameCells,meter);
+    const outerHeaders=/전법\s*명/.test(header.text)&&/배치\s*가능/.test(header.text);
+    const title=table.cells?await read(worker,canvas(bitmap,[.021,.053,.24,.047],2.8),7,meter):null;
+    if(cycle!==generation)return null;
+    const headingVerified=outerHeaders&&(table.cells?clean(title.text)==='전법':/유\s*형/.test(header.text)&&/발\s*동/.test(header.text));
+    const pixels=region=>region.map((v,i)=>v*(i%2?bitmap.height:bitmap.width));
+    const nameCells=table.cells?table.cells.map(x=>pixels(x.name)):rowCells(bitmap,table,0,true);
+    const stateCells=table.cells?table.cells.map(x=>pixels(x.status)):rowCells(bitmap,table,2,false);
+    const names=await readCells(bitmap,nameCells,meter,false,Boolean(table.cells));
     if(cycle!==generation)return null;
     const states=await readCells(bitmap,stateCells,meter,true);
     if(cycle!==generation)return null;
@@ -465,7 +471,11 @@ const LocalOCR = (() => {
       catch(error){meter.tacticStateRetryError=error.message;}
     }
     if(cycle!==generation)return null;
-    meter.tacticTable={...table,heading:header.text,headingVerified,slots:[]};
+    const expanded=table.expanded||Boolean(table.cells&&states.some((text,i)=>{
+      const tokens=text+' '+(retryStates[uncertainStates.indexOf(i)]??'');
+      return /만\s*렙|효\s*과\s*보기|목표가|연소/.test(tokens)||/30\s*%/.test(tokens)&&!tacticState(text)&&!tacticState(retryStates[uncertainStates.indexOf(i)]??'');
+    }));
+    meter.tacticTable={...table,expanded,heading:header.text,title:title?.text??null,headingVerified,slots:[]};
     for(const [index,name] of names.entries()){
       const second=retry[incomplete.indexOf(index)];
       const alternative=second?nameMatch(second,records):null;
@@ -473,43 +483,51 @@ const LocalOCR = (() => {
       const recovered=retryStates[uncertainStates.indexOf(index)];
       const blocked=/미\s*(?:습득|보유)|잠금|전승\s*가능/.test(states[index]+' '+(recovered??''));
       const state=blocked?null:tacticState(states[index])??tacticState(recovered??''), item=result.item;
-      const normal=Boolean(headingVerified&&item&&state);
+      const normal=Boolean(headingVerified&&item&&state&&!expanded);
       meter.tacticTable.slots.push({index,name,retry:second??null,id:item?.id??null,normal,state,statusText:states[index],recovered:recovered??null,agreement:result.agreement});
       if(blocked||!name&&!second&&!states[index])continue;
       const reason=!item?'이름 일치 확인 필요':!headingVerified?'전법 목록 제목 확인 필요':'실제 습득 여부 확인 필요';
-      rows.push(proposal(item,{name:item?.name??(name||second),engine:'tactic-table',normal,tacticSlot:index,tacticObservation:headingVerified?state:null,observedId:item?.id??null,
+      rows.push(proposal(item,{name:item?.name??(name||second),engine:'tactic-table',normal,tacticSlot:index,tacticObservation:headingVerified&&!expanded?state:null,observedId:item?.id??null,
         agreement:result.agreement,choices:item?null:result.choices,ownership:state?'owned':'unknown',
-        reason:normal?null:reason,checks:{name:Boolean(item),list:headingVerified,ownership:Boolean(state)}}));
+        reason:normal?null:expanded?'펼친 전법 목록 · 상태 재확인':reason,checks:{name:Boolean(item),list:headingVerified&&!expanded,ownership:Boolean(state)&&!expanded}}));
     }
-    return {kind:'tactic-list',raw:names.join('\n'),rows,blocked:null};
+    return {kind:expanded?'tactic-detail':'tactic-list',raw:names.join('\n'),rows,blocked:null};
   }
 
   async function recognize(bitmap, file, cycle, meter, ensureWorker) {
-    if(bitmap.height>bitmap.width && !meter.viewportChecked) {
+    if(!meter.viewportChecked) {
+      meter.inputOrientation=bitmap.width>=bitmap.height?'landscape':'portrait';
       meter.viewportChecked=true;
-      const viewport=OCRLayout.portraitViewport(bitmap);
+      const padded=OCRLayout.paddedViewport(bitmap);
+      const viewport=padded??(meter.inputOrientation==='portrait'?OCRLayout.portraitViewport(bitmap):null);
+      meter.viewportSource=padded?'near-black-padding':viewport?'legacy-portrait-band':null;
       meter.viewport=viewport;
       if(viewport) {
+        meter.contentOrientation=viewport[2]>=viewport[3]?'landscape':'portrait';
         const game=await createImageBitmap(bitmap,...viewport);
         try {return await recognize(game,file,cycle,meter,ensureWorker);}
         finally {game.close();}
       }
-      meter.portrait=true;
     }
+    meter.contentOrientation=bitmap.width>=bitmap.height?'landscape':'portrait';
+    meter.portrait=meter.contentOrientation==='portrait';
     const started=performance.now();
     const forced=file.override;
-    let grid=!forced||forced==='general-list'?OCRLayout.grid(bitmap,Boolean(meter.viewport)):null;
-    const candidate=meter.portrait&&(!forced||forced==='general-list')?OCRLayout.portraitGrid(bitmap):null;
+    const generalLayoutAllowed=!forced||forced==='general-list';
+    let grid=generalLayoutAllowed&&!meter.portrait?OCRLayout.grid(bitmap,meter.viewportSource==='legacy-portrait-band'):null;
+    const candidate=generalLayoutAllowed&&!grid?(meter.portrait?OCRLayout.portraitCards(bitmap):null)??OCRLayout.inferredGrid(bitmap) ??
+      (meter.portrait?OCRLayout.portraitGrid(bitmap):null):null;
     let rosterListed=false, ordinaryRoster=false;
     if(candidate||grid) {
       await ensureWorker();
-      const header=await read(worker,canvas(bitmap,[.015,0,.24,.086],2.0),7,meter);
+      const header=await read(worker,canvas(bitmap,candidate?.nativePortrait?[.02,.054,.25,.042]:[.015,0,.24,.086],2.0),7,meter);
       if(cycle!==generation)return;
       const heading=clean(header.text).replace(/^[^가-힣]+|[^가-힣]+$/g,'');
       const blocked=blockedRoster(header.text);
       if(candidate&&!blocked)grid=candidate;
       rosterListed=Boolean(grid&&!blocked&&(forced==='general-list'||/^(?:보유장수|내장수|장수|장수목록)$/.test(heading)));
-      const footer=rosterListed&&!meter.portrait?await read(worker,canvas(bitmap,[.64,.903,.26,.09],2),11,meter):null;
+      const footer=rosterListed&&(!meter.portrait||grid.nativePortrait)?await read(worker,canvas(bitmap,
+        grid.nativePortrait?[.36,.945,.39,.05]:[.64,.903,.26,.09],2),11,meter):null;
       if(cycle!==generation)return;
       const capacity=/\d{1,3}\s*\/\s*\d{2,3}/.test(footer?.text??'');
       let activeBadges=[];
@@ -521,11 +539,11 @@ const LocalOCR = (() => {
       }
       if(cycle!==generation)return;
       const matchingBadges=activeBadges.filter(text=>/출전\s*중|임명\s*중|징병[^\n]{0,24}\d{1,2}:\d{2}/.test(text)).length;
-      ordinaryRoster=Boolean(!forced&&rosterListed&&(capacity||matchingBadges>=2));
+      ordinaryRoster=Boolean(!forced&&rosterListed&&!grid.inferred&&(!meter.portrait||grid.nativePortrait&&/장수/.test(footer?.text??''))&&(capacity||matchingBadges>=2));
       meter.roster={header:header.text,footer:footer?.text,listed:rosterListed,ordinaryRoster,blocked,activeBadges,matchingBadges};
     }
     meter.classification=performance.now()-started;
-    meter.layout={detected:Boolean(grid),reason:grid?(grid.portrait?'portrait-card-boundaries-and-owned-header':'repeating-card-boundaries'):candidate?'portrait-grid-without-owned-header':meter.portrait?'portrait-no-letterbox-or-grid':forced&&forced!=='general-list'?'user-override':'landscape-card-boundaries-not-aligned',rows:grid?.rows??[],columns:grid?.columns??0,left:grid?.left??null,pitch:grid?.pitch??null,cards:grid?grid.rows.length*grid.columns:0};
+    meter.layout={detected:Boolean(grid),inferred:Boolean(grid?.inferred),reason:grid?(grid.inferred?'measured-gutters-and-row-bands':grid.portrait?'portrait-card-boundaries-and-owned-header':'repeating-card-boundaries'):candidate?'portrait-grid-without-owned-header':meter.portrait?'portrait-no-letterbox-or-grid':forced&&forced!=='general-list'?'user-override':'landscape-card-boundaries-not-aligned',rows:grid?.rows??[],columns:grid?.columns??0,left:grid?.left??null,pitch:grid?.pitch??null,cards:grid?grid.rows.length*grid.columns-(grid.empty?.filter(Boolean).length??0):0};
     meter.paddleStatus=grid?'eligible':'skipped';
     if(!grid)meter.paddleReason=meter.layout.reason;
     if(grid?.adaptive)meter.layout.bounds=grid.bounds;
@@ -571,6 +589,9 @@ const LocalOCR = (() => {
       for(const row of proposed)qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
       const slots=grid.rows.length*grid.columns;
       const accepted=trustedSlots(proposed);
+      grid.empty?.forEach((empty,i)=>{
+        if(empty)accepted.add(grid.rows[Math.floor(i/grid.columns)]+'|'+(i%grid.columns));
+      });
       meter.gridAutomatic=proposed.filter(row=>row.normal).length;
       meter.gridSupplement=slots-accepted.size;
       if(accepted.size===slots)
@@ -602,9 +623,9 @@ const LocalOCR = (() => {
     }
     await ensureWorker();
     const ratio=bitmap.width/bitmap.height;
-    if(!grid&&!meter.portrait&&(!forced||forced==='tactic-list')&&ratio>1.7&&ratio<2.23) {
+    if(!grid&&(!forced||forced==='tactic-list')&&(meter.portrait||ratio>1.7&&ratio<2.23)) {
       const start=performance.now();
-      const table=OCRLayout.tacticTable(bitmap);
+      const table=meter.portrait?OCRLayout.portraitTacticTable(bitmap):OCRLayout.tacticTable(bitmap);
       meter.tableGeometry=performance.now()-start;
       if(table) {
         const result=await readTacticTable(bitmap,table,meter,cycle);
@@ -870,11 +891,16 @@ const LocalOCR = (() => {
   function candidate(f,r,i,indexes=[]) {
     const item=aliases(f.kind,r.id), general=generalKind(f.kind);
     const choices=reviewChoices(f.kind,r);
+    const suggested=docRows(f.kind).filter(g=>!general||!r.faction||g.faction===r.faction);
+    const kindLabel=clean(r.name)==='제갈량'?'일반·SP 구분 필요':r.reason;
     return `<div class="candidate" data-candidate="${i}">
-      <input type="checkbox" data-select-row aria-label="${esc(item?.name ?? r.name)} 확인" ${r.include?'checked':''}>
-      <div><b>${esc(item?.name ?? r.name)}</b> <small>${general?'장수':'전법'} · ${esc(r.reason)}${indexes.filter(n=>n===f.index).length>1?' · 같은 이미지 반복, 수량 확인':indexes.some(n=>n!==f.index)?' · 다른 이미지와 겹침':''}</small>
+      ${item?'<input type="checkbox" data-select-row aria-label="'+esc(item.name)+' 확인" '+(r.include?'checked':'')+'>':'<span aria-label="별도 검증 대상">검토</span>'}
+      <div><b>${esc(item?.name ?? r.name)}</b> <small>${general?'장수':'전법'} · ${esc(kindLabel)}${indexes.filter(n=>n===f.index).length>1?' · 같은 이미지 반복, 수량 확인':indexes.some(n=>n!==f.index)?' · 다른 이미지와 겹침':''}</small>
       ${choices?`<select data-choice aria-label="이름 후보 선택"><option value="">정확한 이름 선택</option>${choices.map(c=>option(c.id,c.name,r.id)).join('')}</select>`:''}
-      <details class="candidate-tools"><summary>수정·원본</summary><label>이름 <input data-name placeholder="기준 DB 이름" value="${esc(item?.name ?? '')}"></label><small data-name-result></small>
+      <details class="candidate-tools"><summary>이름 수정</summary>
+        <label>이름·DB 검색 <input data-name list="ocr-db-${i}" placeholder="기준 DB 이름" value="${esc(item?.name ?? '')}"></label>
+        <datalist id="ocr-db-${i}">${suggested.map(g=>'<option value="'+esc(g.name)+'">').join('')}</datalist>
+        <button type="button" data-save-name>수정 적용</button><small data-name-result aria-live="polite"></small>
         ${r.levelHint?`<label>레벨 <input data-value="level" inputmode="numeric" value="${esc(r.level)}" placeholder="인식 ${esc(r.levelHint)} · 확인 필요"></label>`:''}
         ${general&&r.rankHint!=null?`<label>진급 <input data-value="rank" inputmode="numeric" value="${esc(r.rank)}" placeholder="표식 후보 ${r.rankHint} · 확인 필요"></label>`:''}
         ${general&&r.awakeHint?`<label>각성 <select data-value="awake">${option('','표식 후보 · 확인 필요',r.awake)}${option('true','각성 완료',r.awake)}${option('false','미각성',r.awake)}</select></label>`:''}
@@ -1143,7 +1169,7 @@ const LocalOCR = (() => {
   function preview(detail) {
     const f=files[Number(detail.dataset.preview)-1], img=detail.querySelector('img');
     if (!f||img.src||!detail.open) return;
-    if (!detail.dataset.end) {img.src=img.dataset.url=URL.createObjectURL(f.file);return;}
+    if (!detail.dataset.end||f.meter?.viewport) {img.src=img.dataset.url=URL.createObjectURL(f.file);return;}
     void createImageBitmap(f.file).then(bitmap=>{
       const crop=canvas(bitmap,[Number(detail.dataset.left)+Number(detail.dataset.column)*Number(detail.dataset.pitch),Math.max(0,Number(detail.dataset.end)-.33),Number(detail.dataset.pitch)*.96,.32],1);
       img.src=crop.toDataURL();bitmap.close();
@@ -1190,6 +1216,28 @@ const LocalOCR = (() => {
     el('ocr-sources').addEventListener('toggle',e=>{if(e.target.matches('[data-preview]'))preview(e.target);},true);
     root.addEventListener('toggle',e=>{if (e.target.matches('[data-preview]')) preview(e.target);},true);
     root.onclick=e=>{if (e.target.dataset.evidence) void evidence(files[Number(e.target.dataset.evidence)-1]).catch(error=>message(error.message));};
+    root.addEventListener('click',event=>{
+      const button=event.target.closest('[data-save-name]');
+      if(!button)return;
+      const node=button.closest('[data-candidate]');
+      const pair=table().uncertain[Number(node.dataset.candidate)];
+      if(!pair)return;
+      const {f,r}=pair, name=node.querySelector('[data-name]').value;
+      const item=docRows(f.kind).find(row=>clean(row.name)===clean(name));
+      if(!item){node.querySelector('[data-name-result]').textContent='기준 DB 레코드 없음 · 별도 검증 대상';return;}
+      correctName(f,r,item);
+    });
+    function correctName(f,r,item) {
+      const was=r.id, general=generalKind(f.kind);
+      r.id=item.id;r.name=item.name;r.include=false;r.rank='';r.level='';r.awake='';r.count='';r.status='';r.dbMissing=false;
+      const proven=general?r.checks?.list&&r.faction===item.faction&&r.ownership==='owned':
+        r.checks?.list&&r.checks?.ownership&&r.tacticObservation&&(!was||was===item.id);
+      if(!general&&proven)r.observedId=item.id;
+      if(general&&proven&&!r.specialMarker&&!trialCandidates().includes(item.name)&&!['SP노식','40주년 여포'].includes(item.name))r.status='영구';
+      r.normal=Boolean(proven&&(!general||r.status==='영구'));
+      r.reason=r.normal?null:'이름 수정 완료 · 보유 또는 이용 유형 확인 필요';
+      draw();message(r.normal?'이름 수정 완료 · 일괄 등록에 반영했습니다.':r.reason);
+    }
     root.onchange=e=>{
       if (e.target.dataset.kind && e.target.value&&!running) {
         const f=files[Number(e.target.dataset.kind)-1];
@@ -1200,12 +1248,10 @@ const LocalOCR = (() => {
       const pair=node&&table().uncertain[Number(node.dataset.candidate)];
       if (!pair) return;
       const {f,r}=pair;
-      if (e.target.matches('[data-choice]')) {r.id=e.target.value;r.include=false;draw();return;}
-      if (e.target.matches('[data-name]')) {
-        const item=docRows(f.kind).find(row=>clean(row.name)===clean(e.target.value));
-        r.id=item?.id ?? '';r.name=item?.name ?? r.name;r.include=false;r.rank='';r.level='';r.awake='';r.count='';
-        node.querySelector('[data-select-row]').checked=false;
-        node.querySelector('[data-name-result]').textContent=item?'이름 확인 완료':'기준 DB 이름과 일치하지 않습니다.';
+      if (e.target.matches('[data-choice]')) {
+        const item=aliases(f.kind,e.target.value);
+        if(item)correctName(f,r,item);
+        return;
       }
       if (e.target.matches('[data-select-row]')) {
         r.include=Boolean(r.id&&e.target.checked);
@@ -1243,7 +1289,7 @@ const LocalOCR = (() => {
   window.addEventListener('unhandledrejection',e=>logError(e.reason?.message??e.reason));
   function diagnostics() {
     const stats=table();
-    return {version:'S1 Ver.2.1',registration:{eligible:stats.accepted.size,automatic:stats.accurate.size,review:stats.uncertain.length,duplicates:stats.repeated},timing:structuredClone(timing),browserErrors:[...browserErrors],images:files.map(f=>({
+    return {version:'S1 Ver.2.2',registration:{eligible:stats.accepted.size,automatic:stats.accurate.size,review:stats.uncertain.length,duplicates:stats.repeated},timing:structuredClone(timing),browserErrors:[...browserErrors],images:files.map(f=>({
       index:f.index,resolution:f.resolution??null,screen:f.kind??null,status:f.status,blocked:f.blocked??null,excluded:Boolean(f.excluded), error:f.error??null,
       inspection:f.meter??null,screenReason:f.meter?.screenReason??(f.kind==='unsupported'?'화면 판별 근거 부족':f.meter?.layout?.detected?'카드 반복 경계 및 DB 이름':'화면별 문자 단서 또는 수동 지정'),
       eligible:[...stats.accepted.values()].filter(record=>record.f===f).length,

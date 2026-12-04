@@ -32,6 +32,45 @@ const Inventory = (() => {
   function main(entry) {
     return entry?.copies?.find(row=>row.id===entry.main) ?? entry?.prior ?? blank();
   }
+  const renamed = [
+    ['g-dd0296bb87badb09','장온','장윤'],
+    ['g-6b7bd06570950753','전무','진무'],
+    ['g-43b7f65a301ec48f','손우정','순우경']
+  ];
+  const canonical = new Map(renamed.flatMap(([,old,name])=>[[old,name],[name,name]]));
+  const generalName = name => canonical.get(name) ?? name;
+  const mergeKnown = (left,right) => Object.fromEntries(
+    [...new Set([...Object.keys(left),...Object.keys(right)])].map(k=>[k,left[k]??right[k]]));
+  function migrateGeneralNames(data) {
+    for(const field of ['ownedGenerals','trialGenerals','customTrialPool'])
+      if(Array.isArray(data[field]))data[field]=[...new Set(data[field].map(generalName))];
+    for(const team of data.armies??[])for(const member of team.members??[])member.name=generalName(member.name);
+    for(const deck of data.customDecks??[])for(const member of deck?.members??[])
+      if(typeof member?.general==='string')member.general=generalName(member.general);
+    for(const [id,old,name] of renamed) {
+      for(const key of [name,old]){
+        const cards=data.inventory?.cards, legacy=cards?.[key];
+        if(legacy){
+          const current=cards[id];
+          if(!current)cards[id]=legacy;
+          else {
+            const copies=new Map((current.copies??[]).map(c=>[c.id,c]));
+            for(const c of legacy.copies??[])copies.set(c.id,mergeKnown(copies.get(c.id)??{},c));
+            current.copies=current.copies||legacy.copies?[...copies.values()]:null;
+            current.main=current.main??legacy.main??current.copies?.[0]?.id??null;
+            current.prior=mergeKnown(current.prior,legacy.prior);
+            if(legacy.pendingOwnership&&current.prior.status===null&&!data.ownedGenerals?.includes(name)&&!current.copies?.length)current.pendingOwnership=true;
+          }
+          delete cards[key];
+        }
+        const training=data.generalTraining;
+        if(training?.[key]){
+          training[id]=mergeKnown(training[id]??{},training[key]);
+          delete training[key];
+        }
+      }
+    }
+  }
   function reconcile(previous,generals,owned,training) {
     const data=read(previous), names=new Set(owned);
     for(const g of generals) {
@@ -40,5 +79,5 @@ const Inventory = (() => {
     }
     return data;
   }
-  return {read,main,card,reconcile,statusValues};
+  return {read,main,card,reconcile,statusValues,generalName,migrateGeneralNames};
 })();

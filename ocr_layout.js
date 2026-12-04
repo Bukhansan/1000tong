@@ -57,22 +57,22 @@ const OCRLayout = (() => {
     }
     return result;
   }
-  function sampled(image) {
-    const {canvas,data}=raster(image,Math.min(1320,image.width));
+  function sampled(image,maxWidth=1320) {
+    const {canvas,data}=raster(image,Math.min(maxWidth,image.width));
     const {width:w,height:h}=canvas;
     const light=(x,y)=>Math.max(data[4*(y*w+x)],data[4*(y*w+x)+1],data[4*(y*w+x)+2]);
     return {w,h,light};
   }
-  function series(points, min, max, counts) {
+  function series(points,min,max,counts,fits=()=>true) {
     for(const count of counts)for(let i=0;i+count-1<points.length;i++) {
       const slice=points.slice(i,i+count);
       const pitch=(slice.at(-1)-slice[0])/(count-1);
-      if(pitch<min||pitch>max)continue;
+      if(pitch<min||pitch>max||!fits(slice,pitch))continue;
       if(slice.every((x,j)=>Math.abs(x-slice[0]-j*pitch)<pitch*.045))return {slice,pitch};
     }
     return null;
   }
-  function adaptiveWide(image) {
+  function adaptiveWide(image, inferred=false) {
     const {w,h,light}=sampled(image);
     const middle=([a,b])=>(a+b)/2;
     const gutters=spans(w,x=>{
@@ -82,7 +82,9 @@ const OCRLayout = (() => {
       }
       return dark/n>.76&&sq/n-(sum/n)**2<19**2;
     }).filter(([a,b])=>b-a>=w*.003&&b-a<=w*.027).map(middle);
-    const repeat=series(gutters,w*.075,w*.16,[7,5]);
+    const counts=inferred?Array.from({length:Math.min(11,gutters.length)-1},(_,i)=>Math.min(11,gutters.length)-i):[7,5];
+    const repeat=series(gutters,w*(inferred?.045:.075),w*(inferred?.295:.16),counts,
+      (slice,pitch)=>!inferred||slice[0]-pitch>=0&&slice.at(-1)+pitch<=w);
     if(!repeat)return null;
     const {slice,pitch}=repeat, columns=slice.length+1,left=slice[0]-pitch;
     if(left<0||left+pitch*columns>w)return null;
@@ -94,7 +96,7 @@ const OCRLayout = (() => {
       }
       return sum/n<82&&sq/n-(sum/n)**2<19**2;
     }).filter(([a,b])=>b-a>=pitch*.033);
-    const pairs=bands.flatMap(([top,topEnd])=>bands.filter(([end])=>end-topEnd>pitch*1.32&&end-topEnd<pitch*1.40).map(([end])=>({top:topEnd,end})));
+    const pairs=bands.flatMap(([top,topEnd])=>bands.filter(([end])=>end-topEnd>pitch*(inferred?1.23:1.32)&&end-topEnd<pitch*(inferred?1.55:1.40)).map(([end])=>({top:topEnd,end})));
     const full=pairs.filter((row,i)=>pairs.some((other,j)=>i!==j&&(Math.abs(other.end-row.top)<pitch*.15||Math.abs(other.top-row.end)<pitch*.15)));
     if(full.length<2)return null;
     const distinct=[...new Map(full.map(row=>[row.end,row])).values()].sort((a,b)=>a.end-b.end);
@@ -103,8 +105,117 @@ const OCRLayout = (() => {
     const previous=bands.find(([start,end])=>Math.abs(end-first.top)<pitch*.10&&start>h*.18);
     if(previous)distinct.unshift({top:h*.09,end:previous[0]});
     return {columns,left:left/w,pitch:pitch/w,rows:distinct.map(row=>row.end/h),
-      bounds:distinct.map(row=>[row.top/h,row.end/h]),wideLabel:true,adaptive:true};
+      bounds:distinct.map(row=>[row.top/h,row.end/h]),wideLabel:true,adaptive:true,inferred};
   }
+  function joinSpans(bands,gap) {
+    const joined=[];
+    for(const [a,b] of bands){
+      const prev=joined.at(-1);
+      if(prev&&a-prev[1]<=gap)prev[1]=b;
+      else joined.push([a,b]);
+    }
+    return joined;
+  }
+
+  function portraitCards(image) {
+    const {w,h,light}=sampled(image,472);
+    const quiet=(start,end,read,maxDeviation)=>{
+      let n=0,sum=0,squares=0;
+      for(let i=start;i<end;i++){const v=read(i);n++;sum+=v;squares+=v*v;}
+      return n>0&&sum/n<85&&squares/n-(sum/n)**2<maxDeviation**2;
+    };
+    const gaps=spans(w,x=>quiet(Math.round(h*.135),Math.round(h*.875),y=>light(x,y),10))
+      .filter(([a,b])=>b-a>=w*.008&&b-a<=w*.042&&a>w*.025&&b<w*.975);
+    const x=gaps.map(([a,b])=>(a+b)/2);
+    if(x.length<2)return null;
+    const pitch=(x.at(-1)-x[0])/(x.length-1);
+    if(pitch<w*.11||pitch>w*.34||x.some((v,i)=>Math.abs(v-x[0]-i*pitch)>pitch*.06))return null;
+    const columns=x.length+1,left=x[0]-pitch;
+    if(left<0||left+columns*pitch>w)return null;
+    const sample=Array.from({length:columns},(_,col)=>Array.from({length:18},(_,i)=>Math.floor(left+(col+.19+i*.034)*pitch))).flat();
+    const bands=joinSpans(spans(h,y=>y>h*.09&&y<h*.93&&quiet(0,sample.length,i=>light(sample[i],y),14)),pitch*.034)
+      .filter(([a,b])=>b-a>=pitch*.034);
+    const bounds=[];
+    for(let i=1;i<bands.length;i++){
+      const top=bands[i-1][1],end=bands[i][0];
+      if(end-top>pitch*1.16&&end-top<pitch*1.52)bounds.push([top,end]);
+    }
+    if(bounds.length<2)return null;
+    const ends=bounds.map(x=>x[1]);
+    const rhythm=ends.slice(1).map((end,i)=>{
+      const distance=end-ends[i],steps=Math.max(1,Math.round(distance/(pitch*1.46)));
+      return distance/steps;
+    }).sort((a,b)=>a-b);
+    const step=rhythm[Math.floor(rhythm.length/2)];
+    if(step>pitch*1.32&&step<pitch*1.58){
+      const refined=[bounds[0]];
+      for(let i=1;i<bounds.length;i++){
+        const [top,end]=bounds[i],previous=refined.at(-1)[1];
+        const count=Math.round((end-previous)/step);
+        if(count>=2&&count<=5&&Math.abs(end-previous-count*step)<step*.16){
+          for(let gap=1;gap<count;gap++){
+            const center=previous+gap*step;
+            const nearest=bands.filter(([a])=>Math.abs(a-center)<step*.085).sort((a,b)=>Math.abs(a[0]-center)-Math.abs(b[0]-center))[0];
+            if(nearest)refined.push([nearest[0]-step*.87,nearest[0]]);
+          }
+        }
+        const expected=refined.at(-1)[1]+step;
+        refined.push([top,i===bounds.length-1&&Math.abs(expected-end)<step*.07?Math.max(end,expected):end]);
+      }
+      bounds.splice(0,bounds.length,...refined);
+    }
+    const empty=[];
+    for(const [top,end] of bounds)for(let c=0;c<columns;c++){
+      let n=0,sum=0,squares=0;
+      for(let y=top+6;y<end-5;y+=8)for(let x=Math.round(left+pitch*(c+.24));x<left+pitch*(c+.78);x+=6){
+        const v=light(x,y);n++;sum+=v;squares+=v*v;
+      }
+      empty.push(n>0&&squares/n-(sum/n)**2<13**2);
+    }
+    return {columns,left:left/w,pitch:pitch/w,rows:bounds.map(x=>x[1]/h),bounds:bounds.map(x=>x.map(y=>y/h)),
+      empty,wideLabel:true,adaptive:true,nativePortrait:true};
+  }
+
+  function portraitTacticTable(image) {
+    const {w,h,light}=sampled(image,472);
+    let columns,top=0,bottom=0;
+    for(let y=Math.round(h*.14);y<h*.65;y++){
+      const cells=spans(w,x=>light(x,y)>158).filter(([a,b])=>b-a>w*.10);
+      if(cells.length!==4||cells[0][0]>w*.13||cells.at(-1)[1]<w*.87||
+        cells.slice(1).some(([a],i)=>a-cells[i][1]>w*.024))continue;
+      columns=cells;top=bottom=y;
+      const bright=row=>cells.filter(([l,r])=>light(Math.floor(l+(r-l)*.12),row)>139).length>=3;
+      while(top>0&&bright(top-1))top--;
+      while(bottom<h-1&&bright(bottom+1))bottom++;
+      if(bottom-top>=h*.008)break;
+      columns=null;
+    }
+    if(!columns)return null;
+    const [name,,rate,status]=columns;
+    const ink=joinSpans(spans(h,y=>{
+      if(y<bottom+h*.018||y>h*.859)return false;
+      let count=0;
+      for(let x=Math.floor(status[0]+(status[1]-status[0])*.18);x<status[1]-(status[1]-status[0])*.19;x+=2)
+        if(light(x,y)>104)count++;
+      return count>=3;
+    }),h*.003).filter(([a,b])=>b-a>=h*.003&&b-a<=h*.023);
+    if(ink.length<3)return null;
+    const centers=ink.map(([a,b])=>(a+b)/2);
+    const nearest=centers.slice(1).map((y,i)=>y-centers[i]).filter(x=>x>h*.035&&x<h*.085).sort((a,b)=>a-b);
+    if(nearest.length<2)return null;
+    const pitch=nearest[Math.floor(nearest.length/2)];
+    const anchors=centers.filter((y,i)=>centers.some((v,j)=>i!==j&&Math.abs(Math.abs(y-v)-pitch)<pitch*.17));
+    if(anchors.length<3)return null;
+    const expanded=anchors[0]>bottom+pitch*1.5||anchors.some((x,i)=>i&&x-anchors[i-1]>pitch*1.6);
+    const [l,r]=name,[sl,sr]=status;
+    const cells=anchors.map(y=>({
+      name:[(l+(r-l)*.29)/w,(y-pitch*.20)/h,(r-l)*.70/w,pitch*.4/h],
+      status:[sl/w,(y-pitch*.19)/h,(sr-sl)/w,pitch*.39/h]
+    }));
+    return {header:[l/w,top/h,(sr-l)/w,(bottom-top+1)/h],columns:[name,rate,status].map(x=>x.map(x=>x/w)),
+      rows:anchors.map(y=>[(y-pitch*.27)/h,(y+pitch*.73)/h]),cells,expanded};
+  }
+
   function tacticTable(image) {
     const {w,h,light}=sampled(image);
     let header=null;
@@ -191,6 +302,41 @@ const OCRLayout = (() => {
     }).length;
     return aligned>=5 ? {rows:best.map(y=>y/h),columns:8,left:.145,pitch:.09,classic:true} : null;
   }
+  // Strip only uniform near-black padding verified outside the inferred content rectangle.
+  function paddedViewport(image) {
+    const {canvas,data}=raster(image,Math.min(256,image.width));
+    const {width:w,height:h}=canvas;
+    const lit=(x,y)=>Math.max(data[(y*w+x)*4],data[(y*w+x)*4+1],data[(y*w+x)*4+2])>24;
+    const edge=(length,depth,isColumn)=>{
+      const active=[];
+      for(let i=0;i<length;i++){
+        let count=0;
+        for(let j=0;j<depth;j++)count+=Number(isColumn?lit(i,j):lit(j,i));
+        if(count>=Math.max(3,depth*.045))active.push(i);
+      }
+      return active.length?[active[0],active.at(-1)+1]:null;
+    };
+    const x=edge(w,h,true),y=edge(h,w,false);
+    if(!x||!y)return null;
+    const margins=[x[0]/w,(w-x[1])/w,y[0]/h,(h-y[1])/h];
+    const opposed=(a,b)=>a>=.018&&b>=.018;
+    const horizontal=opposed(margins[0],margins[1]),vertical=opposed(margins[2],margins[3]);
+    if(!horizontal&&!vertical)return null;
+    const [left,right]=horizontal?x:[0,w], [top,bottom]=vertical?y:[0,h];
+    if((right-left)/w<.45||(bottom-top)/h<.24)return null;
+    let colored=0,outside=0;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      if(i>=left&&i<right&&j>=top&&j<bottom)continue;
+      outside++;colored+=Number(lit(i,j));
+    }
+    if(!outside||colored/outside>.012)return null;
+    const x0=Math.max(0,Math.floor((left-1)*image.width/w));
+    const y0=Math.max(0,Math.floor((top-1)*image.height/h));
+    const x1=Math.min(image.width,Math.ceil((right+1)*image.width/w));
+    const y1=Math.min(image.height,Math.ceil((bottom+1)*image.height/h));
+    return [x0,y0,x1-x0,y1-y0];
+  }
+  const inferredGrid=image=>adaptiveWide(image,true);
   // A landscape game viewport may be centered in a portrait capture.
   // Only strip near-black margins. An arbitrary bright content band is insufficient.
   function portraitViewport(image) {
@@ -378,5 +524,5 @@ const OCRLayout = (() => {
     }
     return {canvas:atlas,specFor:box=>specs[Math.floor((box.y0+box.y1)/2/tileH)*columns+Math.floor((box.x0+box.x1)/2/tileW)]};
   }
-  return {grid,tacticTable,portraitViewport,portraitGrid,atlas,statusAtlas,hasSideBadge,iconRank,badges};
+  return {grid,inferredGrid,paddedViewport,portraitCards,portraitTacticTable,tacticTable,portraitViewport,portraitGrid,atlas,statusAtlas,hasSideBadge,iconRank,badges};
 })();

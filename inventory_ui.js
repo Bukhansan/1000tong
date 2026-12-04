@@ -17,6 +17,19 @@ const V4Inventory = (() => {
     state.ownedTactics = state.ownedTactics.filter(name => Army.key(name) !== key);
     if (owned) state.ownedTactics.push(t.name);
   }
+  function changeTactic(t, input) {
+    const owned=input.checked;
+    if (!owned && tacticAssignments(t.name).length) {
+      input.checked=ownsTactic(t.name);
+      showToast('부대에서 전법을 해제한 뒤 보유 상태를 변경하세요.');
+      return;
+    }
+    if (!change(()=>{
+      const previous=tacticRow(t);
+      userInventory().tactics[Army.key(t.name)]={...previous,learned:owned,count:owned?(previous.count||1):previous.count};
+      setTactic(t,owned);
+    })) input.checked=ownsTactic(t.name);
+  }
   const tacticRow = t => userInventory().tactics[Army.key(t.name)] ?? {learned:ownsTactic(t.name) ? true : null,count:null,level:null};
   function refresh() {
     updateHeaderCounts();
@@ -51,8 +64,9 @@ const V4Inventory = (() => {
     if(g.trialOnly||!g.id)return '';
     const owned=generalOwned(g), row=entry(g), copy=chosen(g,row), max=cap(g);
     const count=row.copies?.length ?? (owned?null:0);
+    const inherited=V42.transfer(g);
     return `<div class="v4-card-controls v42-pairs">
-      <div><div class="v4-row compact"><small>수량</small>${button(index,'minus','−','보유 수량 감소',!count)}<output>${count??'—'}</output>${button(index,'plus','+','보유 수량 증가')}</div><label><input type="checkbox" data-v4="transfer" data-index="${index}" ${copy.transferred?'checked':''} ${!V42.transfer(g)?'disabled':''}> 전법 전승</label></div>
+      <div><div class="v4-row compact"><small>수량</small>${button(index,'minus','−','보유 수량 감소',!count)}<output>${count??'—'}</output>${button(index,'plus','+','보유 수량 증가')}</div><label><input type="checkbox" data-v4="transfer" data-index="${index}" ${inherited&&ownsTactic(inherited.name)?'checked':''} ${!inherited?'disabled':''}> 전법 전승 완료</label></div>
       <div><div class="v4-row compact"><small>진급</small>${button(index,'rank-down','−','진급 감소',!owned||!max||!copy.promoted)}<output>${copy.promoted??'—'}</output>${button(index,'rank-up','+','진급 증가',!owned||!max||copy.promoted>=max)}</div><label><input type="checkbox" data-v4="awake" data-index="${index}" ${copy.awakened===true?'checked':''} ${copy.awakened===null?'data-unknown':''} ${owned?'':'disabled'}> 각성 완료</label></div>
     </div>`;
   }
@@ -65,18 +79,10 @@ const V4Inventory = (() => {
         selected.set(g.id,target.value);
         renderGenerals();
       }
-      if (target.dataset.v4==='transfer') change(()=>{
+      if (target.dataset.v4==='transfer') {
         const tactic=V42.transfer(g);
-        if(!tactic)return;
-        const row=entry(g);
-        chosen(g,row).transferred=target.checked;
-        userInventory().cards[g.id]=row;
-        if(target.checked) {
-          const previous=tacticRow(tactic);
-          userInventory().tactics[Army.key(tactic.name)]={...previous,learned:true,count:previous.count||1};
-          setTactic(tactic,true);
-        }
-      });
+        if(tactic)changeTactic(tactic,target);
+      }
       if (target.dataset.v4==='awake') change(()=>{
         const row=entry(g);
         chosen(g,row).awakened=target.checked;
@@ -139,9 +145,8 @@ const V4Inventory = (() => {
       const t=list[Number(target?.dataset.index)];
       if (!t) return;
       const action=target.dataset.v4, row={...tacticRow(t)}, used=tacticAssignments(t.name).length;
-      if (action==='t-owned' && !target.checked && used) {
-        target.checked=true;
-        showToast('부대에서 전법을 해제한 뒤 보유 상태를 변경하세요.');
+      if (action==='t-owned') {
+        changeTactic(t,target);
         return;
       }
       if(action==='t-trained'){
@@ -150,11 +155,7 @@ const V4Inventory = (() => {
         return;
       }
       change(()=>{
-        if (action==='t-owned') {
-          row.learned=target.checked;
-          row.count=target.checked ? (row.count||1) : 0;
-          setTactic(t,target.checked);
-        } else if (action==='t-plus') row.count=Math.min(t.equip_limit,Math.max(used,(row.count ?? 0)+1));
+        if (action==='t-plus') row.count=Math.min(t.equip_limit,Math.max(used,(row.count ?? 0)+1));
         else if (action==='t-minus') row.count=Math.max(used,1,row.count-1);
         else if (action==='t-level'&&!tacticTrainingRequired(t.name)) row.level=target.value ? Number(target.value) : null;
         userInventory().tactics[Army.key(t.name)]=row;
