@@ -37,3 +37,14 @@
 
 #v42-special{flex-wrap:wrap;overflow-x:visible}
 #v42-special button{font-size:.68rem;line-height:1.25;flex:none}
+
+/* Manual review: indicate missing fields and distinguish ready from blocked. */
+#ocr-panel form[data-review-form] :is(input,select)[aria-invalid="true"]{border-color:#bc3030;outline:1px solid #bc3030;outline-offset:0}
+#ocr-panel form[data-review-form] [data-review-error]{color:#952626;margin:0;font-weight:650}
+#ocr-panel form[data-review-form] [data-review-ready]{color:#175843;margin:0;font-weight:650}
+#ocr-panel form[data-review-form] [data-review-save]:disabled{background:#e5e7eb;color:#4b5563;border-color:#9ca3af;opacity:1;cursor:not-allowed}
+#ocr-panel form[data-review-form] [data-review-save]:enabled{background:#17634c;color:#fff;border-color:#17634c;font-weight:750}
+
+#ocr-panel [data-review-optional]{margin:.2rem 0;border:0;padding:0;color:#305448}
+#ocr-panel [data-review-optional] summary{cursor:pointer;font-size:.8rem;padding:.38rem .45rem;border-radius:.4rem;background:#f0f6f1}
+#ocr-panel .ocr-review-optional-fields{display:grid;gap:.35rem;padding:.42rem .15rem .15rem}

@@ -22374,6 +22374,62 @@
         "troop_restrictions",
         "type"
       ]
+    },
+    {
+      "id": "t-51af55bbd9e25880",
+      "name": "좌우개궁",
+      "category": "inherit",
+      "rank": "A",
+      "type": "액티브",
+      "activation_pct": null,
+      "target": null,
+      "damage_rates": null,
+      "healing_rates": null,
+      "buffs": null,
+      "debuffs": null,
+      "duration": null,
+      "condition": null,
+      "prep_turns": null,
+      "troop_restrictions": [
+        "궁병"
+      ],
+      "level_values": null,
+      "sources": null,
+      "source_general_ids": null,
+      "summary": null,
+      "source_files": [
+        "스크린샷 2026-12-03 000033.jpg"
+      ],
+      "verification_status": "partial",
+      "verified_fields": [
+        "name",
+        "equip_limit",
+        "s1_available"
+      ],
+      "mechanics": {
+        "source_file": "스크린샷 2026-12-03 000033.jpg",
+        "evidence": "55서버 S1 보유 전법 목록의 0/1 관측으로 등록 가능과 기본 수량 확인. 병종 제한은 고유 전법 원본의 궁병 제한을 보수적으로 유지. 전승 출처와 별도 발동 수치는 미확인.",
+        "tags": null,
+        "damage_type": null,
+        "scaling": null,
+        "activation_type": null,
+        "activation_pct": null,
+        "damage_rates": null,
+        "prep_turns": null,
+        "duration_turns": null,
+        "target": null,
+        "target_count": null,
+        "healing_rates": null,
+        "trigger": null,
+        "stack_limit": null,
+        "conflicts": null,
+        "troop_restrictions": [
+          "궁병"
+        ],
+        "season_restriction": null
+      },
+      "equip_limit": 1,
+      "s1_available": true
     }
   ],
   "tactic_aliases": {

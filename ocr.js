@@ -1046,26 +1046,30 @@ const LocalOCR = (() => {
     const matchesSlot=general&&item&&slotIdentity(f,r)&&V4Inventory.entry(item).copies?.some(c=>c.id===slotIdentity(f,r));
     const summary=r.routeReason??(matchesSlot?'같은 실물 카드 칸 · 재등록 대상 아님':special?'특수 카드 · 일반판과 별도':
       trial?'체험 가능 장수 · 영구 보유와 별도':r.reason||'실물 수량 또는 보유 상태 확인 필요');
+    const knownCount=general&&item?(V4Inventory.entry(item).copies?.length??0):0;
+    const countHint=knownCount?'비우면 기존 '+knownCount+'장 유지':'영구·등용은 1장 이상, 체험은 비워 두세요';
     const fields=general?`<label>진영 <select name="faction" required><option value="">진영 확인</option>
       ${['위','촉','오','군','한'].map(v=>option(v,v,saved?.faction??r.faction)).join('')}</select></label>
       <label>보유 유형 <select name="status" required><option value="">보유 유형 확인</option>
       ${['영구','등용','체험'].map(v=>option(v,v,saved?.status)).join('')}</select></label>
-      <label>현재 실물 카드 총수 <input name="count" inputmode="numeric" value="${esc(saved?.count??'')}" placeholder="체험은 비워 두세요"></label>
+      <label>현재 실물 카드 총수 <input name="count" inputmode="numeric" value="${esc(saved?.count??'')}" placeholder="${esc(countHint)}"></label>
+      <details data-review-optional><summary>상세 설정 (선택)</summary><div class="ocr-review-optional-fields">
       <label>적용 카드 <select name="copy"><option value="">주력 카드</option>
       ${(item?V4Inventory.entry(item).copies??[]:[]).map((c,i)=>option(c.id,'보유 카드 '+(i+1),saved?.copy)).join('')}</select></label>
       <label>진급 <input name="rank" inputmode="numeric" value="${esc(saved?.rank??'')}" placeholder="선택"></label>
       <label>레벨 <input name="level" inputmode="numeric" value="${esc(saved?.level??'')}" placeholder="선택"></label>
-      <label>각성 <select name="awake"><option value="">기존 기록 유지</option>${option('true','각성 완료',saved?.awake)}${option('false','미각성',saved?.awake)}</select></label>`:
+      <label>각성 <select name="awake"><option value="">기존 기록 유지</option>${option('true','각성 완료',saved?.awake)}${option('false','미각성',saved?.awake)}</select></label>
+      </div></details>`:
       `<label>습득 상태 <select name="learned" required><option value="">습득 여부 확인</option><option value="yes"${saved?' selected':''}>습득 완료</option></select></label>`;
     const noRegistration=r.rubbingMarker||r.routeReason?.startsWith('탁본')||r.routeReason?.startsWith('고유 전법');
     const content=noRegistration?'':`<button type="button" data-review-open="${index}" class="ocr23-pill">확인하기</button>`;
     const card=resultCard(special?'특':trial?'체':general?(item?.faction??'?'):(item?.rank??'?'),
       item?.name??r.displayName??r.name,summary,'미확인',content);
     if(noRegistration)return card;
-    return card.replace('</article>',`<form data-review-form="${index}" hidden>
+    return card.replace('</article>',`<form data-review-form="${index}" novalidate hidden>
       <label>기준 DB 이름 <input name="name" list="ocr23-choices-${index}" value="${esc(saved?.name??item?.name??'')}" required></label>
       <datalist id="ocr23-choices-${index}">${candidates.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
-      ${fields}<button type="submit">확인 및 저장</button><button type="button" data-review-cancel="${index}">취소</button></form></article>`);
+      ${fields}<p data-review-error id="ocr-review-error-${index}" aria-live="polite" hidden></p><p data-review-ready role="status" hidden>등록할 수 있어요.</p><button type="submit" data-review-save disabled>확인 및 저장</button><button type="button" data-review-cancel="${index}">취소</button></form></article>`);
   }
   function draw() {
     const pairs=table().uncertain;
@@ -1165,27 +1169,69 @@ const LocalOCR = (() => {
     undo={before,beforeStorage,afterStorage:localStorage.getItem(STORAGE_KEY),after:JSON.stringify(tracked()),
       rows:files.map(f=>[f,f.rows.slice(),f.status]),manual:new Map(manual)};
   }
-  function stageReview(form,pair) {
-    const {f,r}=pair;
+  function reviewInput(form,pair) {
     const values=Object.fromEntries(new FormData(form));
+    const issues=[];
+    const add=(field,text)=>issues.push({field,text});
+    if(!pair) return {issues:[{field:null,text:'이 항목은 더 이상 확인할 수 없습니다.'}]};
+    const {f,r}=pair;
     const item=docRows(f.kind).find(x=>dbKey(x.name)===dbKey(values.name));
-    if(!item)throw new Error('기준 DB 이름을 확인하세요.');
-    if(f.file&&!safeSource(f))throw new Error('보유 목록으로 확인할 수 없는 사진입니다.');
+    if(!item)add('name','기준 DB에 있는 이름을 선택해 주세요.');
+    if(f.file&&!safeSource(f))add(null,'보유 목록으로 확인할 수 없는 사진입니다.');
+    if(generalKind(f.kind)){
+      const {status,count,copy,rank,level,awake}=values;
+      if(!values.faction)add('faction','진영을 선택해 주세요.');
+      else if(item&&item.faction!==values.faction)add('faction','기준 DB의 진영과 일치해야 합니다.');
+      if(!['영구','등용','체험'].includes(status))add('status','보유 유형을 선택해 주세요.');
+      else if(status==='체험'){
+        if(item&&!trialCandidates().includes(item.name))add('status','이 장수는 현재 서버의 체험 대상이 아닙니다.');
+        for(const field of ['count','rank','level','awake','copy'])
+          if(values[field])add(field,'체험 장수는 수량·성장·적용 카드를 입력하지 않습니다.');
+      }else{
+        if(item&&!permanentAllowed(item))add('status','이 장수는 영구·등용으로 등록할 수 없습니다.');
+        const existingCount=item?(V4Inventory.entry(item).copies?.length??0):0;
+        if(count===''&&!existingCount)add('count','새 장수의 실제 카드 총수를 1장 이상 입력해 주세요.');
+        else if(count!==''&&(number(count,1,10000)===null||Number(count)<existingCount))
+          add('count','기존 보유보다 적지 않은 실제 총수량을 입력해 주세요.');
+        if(item&&rank!==''&&number(rank,0,V4Inventory.cap(item)??-1)===null)add('rank','이 장수의 진급 범위를 확인해 주세요.');
+        if(level!==''&&number(level,1,50)===null)add('level','장수 레벨은 1~50으로 입력해 주세요.');
+        if(item&&copy&&copy!=='new'&&!V4Inventory.entry(item).copies?.some(c=>c.id===copy))
+          add('copy','적용할 보유 카드를 다시 선택해 주세요.');
+      }
+    }else if(values.learned!=='yes')add('learned','습득 완료 여부를 선택해 주세요.');
+    return {issues,item,values,f,r};
+  }
+  function refreshReviewForm(form) {
+    const pair=table().uncertain[Number(form.dataset.reviewForm)];
+    const result=reviewInput(form,pair),{issues}=result;
+    const error=form.querySelector('[data-review-error]'),ready=form.querySelector('[data-review-ready]');
+    const invalid=new Set(issues.map(x=>x.field));
+    const optional=form.querySelector('[data-review-optional]');
+    if(optional&&['copy','rank','level','awake'].some(field=>invalid.has(field)))optional.open=true;
+    for(const input of form.querySelectorAll('input[name],select[name]')){
+      if(invalid.has(input.name)){
+        input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',error.id);
+      }else{
+        input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');
+      }
+    }
+    const text=[...new Set(issues.map(x=>x.text))].join(' ');
+    if(error.textContent!==text)error.textContent=text;
+    error.hidden=!issues.length;
+    const button=form.querySelector('[data-review-save]');
+    const canSave=!issues.length&&!running;
+    button.disabled=!canSave;
+    ready.hidden=!canSave;
+    return {pair,result};
+  }
+  function stageReview({item,values,f,r},pair) {
     const draft={...proposal(item),normal:true};
     if(generalKind(f.kind)){
-      if(item.faction!==values.faction)throw new Error('기준 DB의 진영과 일치해야 합니다.');
       const {status,count,copy,rank,level,awake}=values;
-      if(!['영구','등용','체험'].includes(status))throw new Error('보유 유형을 확인하세요.');
-      if(status==='체험'?!trialCandidates().includes(item.name)||Boolean(count||rank||level||awake||copy):!permanentAllowed(item))
-        throw new Error('체험과 실물 보유 카드를 구분해 주세요.');
-      if(status!=='체험'&&(number(count,1,10000)===null||Number(count)<(V4Inventory.entry(item).copies?.length??0)))
-        throw new Error('기존 보유보다 적지 않은 실제 총수량을 입력하세요.');
       Object.assign(draft,{status,count,copy,rank,level,awake,faction:values.faction});
-    }else{
-      if(values.learned!=='yes')throw new Error('습득 여부를 확인하세요.');
-      if(item.id===r.observedId)Object.assign(draft,{observedId:r.observedId,tacticObservation:r.tacticObservation});
-    }
-    commitPlans([{item,kind:f.kind,rows:[pair],draft,manualKey:f.file?null:r.id}]);
+    }else if(item.id===r.observedId)Object.assign(draft,{observedId:r.observedId,tacticObservation:r.tacticObservation});
+    if(!commitPlans([{item,kind:f.kind,rows:[pair],draft,manualKey:f.file?null:r.id}]))
+      throw new Error(el('ocr-message').textContent||'등록하지 못했습니다. 입력값을 확인하세요.');
   }
   function revert() {
     if (!undo||running) return;
@@ -1214,16 +1260,29 @@ const LocalOCR = (() => {
     el('ocr23-general').onclick=()=>{resultTab='general-list';draw();};
     el('ocr23-tactic').onclick=()=>{resultTab='tactic-list';draw();};
     root.onclick=e=>{
-      if(e.target.hasAttribute('data-review-open'))root.querySelector('[data-review-form="'+e.target.dataset.reviewOpen+'"]').hidden=false;
+      if(e.target.hasAttribute('data-review-open')){
+        const form=root.querySelector('[data-review-form="'+e.target.dataset.reviewOpen+'"]');
+        form.hidden=false;refreshReviewForm(form);
+      }
       if(e.target.hasAttribute('data-review-cancel')){
         root.querySelector('[data-review-form="'+e.target.dataset.reviewCancel+'"]').hidden=true;
       }
     };
+    root.oninput=root.onchange=e=>{
+      const form=e.target.closest('form[data-review-form]');
+      if(form)refreshReviewForm(form);
+    };
     root.onsubmit=e=>{
       e.preventDefault();
-      const pair=table().uncertain[Number(e.target.dataset.reviewForm)];
-      if(!pair||running)return;
-      try{stageReview(e.target,pair);}catch(error){message(error.message);}
+      const form=e.target;
+      const {pair,result}=refreshReviewForm(form);
+      if(!pair||running||result.issues.length)return;
+      try{stageReview(result,pair);}catch(error){
+        message(error.message);
+        const inline=form.querySelector('[data-review-error]');
+        inline.textContent=error.message;inline.hidden=false;
+        form.querySelector('[data-review-ready]').hidden=true;
+      }
     };
     for (const [id,kind] of [['ocr-general','general-list'],['ocr-tactic','tactic-list']]) el(id).onclick=()=>{
       searchKind=kind;
