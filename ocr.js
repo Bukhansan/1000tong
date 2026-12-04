@@ -226,6 +226,16 @@ const LocalOCR = (() => {
   const trustedSlots=rows=>new Set(rows.filter(row=>row.id&&row.checks?.name&&row.checks?.confidence&&row.checks?.variant).map(slotKey));
   const slotKey=row=>row.spot?.end+'|'+row.spot?.column;
   const blockedRoster=text=>otherRoster(text)||tacticEvidence(text)||/병종\s*적성|상세\s*정보/.test(text);
+  async function portraitRosterControls(bitmap,session,meter) {
+    // Inventory navigation labels are separate from the title and card grid.
+    const regions=[[.696,.062,.108,.024],[.036,.919,.072,.024],[.414,.919,.115,.024]];
+    const labels=[];
+    for(const region of regions)
+      labels.push((await read(session,canvas(bitmap,region,3),7,meter,true)).text);
+    const [points,filter,shop]=labels.map(clean);
+    const negative=labels.some(text=>/장수\s*도감|미\s*보유|미\s*획득|모집\s*확률|미\s*등록/.test(text));
+    return {labels,negative,verified:!negative&&/전법점수/.test(points)&&/선별/.test(filter)&&/외형상점/.test(shop)};
+  }
   async function identifyFactions(bitmap,grid,meter) {
     const started=performance.now();
     const width=grid.pitch*bitmap.width;
@@ -530,8 +540,8 @@ const LocalOCR = (() => {
       const blocked=blockedRoster(header.text);
       if(candidate&&!blocked)grid=candidate;
       rosterListed=Boolean(grid&&!blocked&&(forced==='general-list'||/^(?:보유장수|내장수|장수|장수목록)$/.test(heading)));
-      const footer=rosterListed&&(!meter.portrait||grid.nativePortrait)?await read(worker,canvas(bitmap,
-        grid.nativePortrait?[.36,.945,.39,.05]:[.64,.903,.26,.09],2),11,meter):null;
+      const footer=rosterListed?await read(worker,canvas(bitmap,
+        meter.portrait?[.36,.945,.39,.05]:[.64,.903,.26,.09],2),11,meter):null;
       if(cycle!==generation)return;
       const capacity=/\d{1,3}\s*\/\s*\d{2,3}/.test(footer?.text??'');
       let activeBadges=[];
@@ -543,8 +553,20 @@ const LocalOCR = (() => {
       }
       if(cycle!==generation)return;
       const matchingBadges=activeBadges.filter(text=>/출전\s*중|임명\s*중|징병[^\n]{0,24}\d{1,2}:\d{2}/.test(text)).length;
-      ordinaryRoster=Boolean(!forced&&rosterListed&&!grid.inferred&&(!meter.portrait||grid.nativePortrait&&/장수/.test(footer?.text??''))&&(capacity||matchingBadges>=2));
-      meter.roster={header:header.text,footer:footer?.text,listed:rosterListed,ordinaryRoster,blocked,activeBadges,matchingBadges};
+      const explicitOwnedHeader=/^(?:보유장수|내장수)$/.test(heading);
+      const rosterFooter=/장수/.test(footer?.text??'')&&capacity;
+      ordinaryRoster=Boolean(!forced&&rosterListed&&!blockedRoster(footer?.text??'')&&
+        (explicitOwnedHeader||(meter.portrait?rosterFooter:!grid.inferred&&(capacity||matchingBadges>=2))));
+      let controls;
+      if(!ordinaryRoster&&!forced&&meter.portrait&&rosterListed&&heading==='장수'&&
+        !blockedRoster(footer?.text??'')){
+        controls=await portraitRosterControls(bitmap,worker,meter);
+        if(cycle!==generation)return;
+        ordinaryRoster=controls.verified;
+      }
+      meter.roster={header:header.text,footer:footer?.text,listed:rosterListed,ordinaryRoster,
+        blocked:blocked||Boolean(controls?.negative),activeBadges,matchingBadges,
+        ...(controls?{inventoryControls:controls}:{})};
     }
     meter.classification=performance.now()-started;
     meter.layout={detected:Boolean(grid),inferred:Boolean(grid?.inferred),reason:grid?(grid.inferred?'measured-gutters-and-row-bands':grid.portrait?'portrait-card-boundaries-and-owned-header':'repeating-card-boundaries'):candidate?'portrait-grid-without-owned-header':meter.portrait?'portrait-no-letterbox-or-grid':forced&&forced!=='general-list'?'user-override':'landscape-card-boundaries-not-aligned',rows:grid?.rows??[],columns:grid?.columns??0,left:grid?.left??null,pitch:grid?.pitch??null,cards:grid?grid.rows.length*grid.columns-(grid.empty?.filter(Boolean).length??0):0};
@@ -731,8 +753,8 @@ const LocalOCR = (() => {
     const item=aliases(f.kind,r.id);
     return Boolean(item&&slotIdentity(f,r)&&r.checks?.name&&r.checks.variant&&r.checks.faction&&
       r.checks.confidence!==false&&r.agreement>=.9&&clean(r.name)===clean(item.name)&&r.faction===item.faction&&
-      (r.normal||r.reason==='장수 목록 유형 확인 필요')&&!r.dbMissing&&!r.specialMarker&&
-      permanentAllowed(item)&&!trialCandidates().includes(item.name)&&!['SP노식','40주년 여포'].includes(item.name));
+      f.meter?.roster?.ordinaryRoster===true&&!r.dbMissing&&
+      (r.normal||r.reason==='체험·등용·특별 이용 유형 확인 필요'));
   }
   function resetRosterConfirmation() {
     rosterSelection.clear();
@@ -743,40 +765,77 @@ const LocalOCR = (() => {
       ['general-list','tactic-list'].includes(f.kind)).flatMap(f=>f.rows.map(r=>({f,r})));
   }
   function table() {
-    const uncertain=visiblePairs().concat([...manual.values()]);
-    return {accurate:new Map(),accepted:new Map(),uncertain,repeated:files.filter(f=>f.status==='duplicate').length};
+    return {uncertain:visiblePairs().concat([...manual.values()]),
+      repeated:files.filter(f=>f.status==='duplicate').length};
   }
-  function automaticPlans() {
-    const pairs=visiblePairs(),groups=new Map(), tactics=new Map();
-    for(const {f,r} of pairs) {
-      if(!rosterSelection.has(f)||!safeSource(f))continue;
-      if(f.kind==='tactic-list'){
-        if(r.normal&&r.checks?.list&&r.checks.ownership&&r.id===r.observedId&&r.tacticObservation){
-          const rows=tactics.get(r.id)??[];
-          rows.push({f,r});tactics.set(r.id,rows);
-        }
-      }else if(confirmedGeneral(f,r)){
-        const group=groups.get(r.id)??[];
-        group.push({f,r,slot:slotIdentity(f,r)});groups.set(r.id,group);
+  function slotConflict(pairs,f,r) {
+    const slot=slotIdentity(f,r);
+    const aspect=f.resolution?.width/f.resolution?.height;
+    const margin=Number.isFinite(aspect)?(f.meter?.layout?.pitch??0)*aspect*.15:0;
+    return pairs.some(p=>{
+      if(p.f.hash!==f.hash||p.r===r||p.r.spot?.column!==r.spot.column)return false;
+      const other=slotIdentity(p.f,p.r);
+      return other===slot?p.r.id!==r.id:Math.abs(p.r.spot.end-r.spot.end)<margin;
+    });
+  }
+  function automaticGenerals() {
+    const pairs=visiblePairs().filter(({f})=>f.kind==='general-list');
+    const groups=new Map(),plans=[];
+    for(const {f,r} of pairs){
+      if(!safeSource(f)||!confirmedGeneral(f,r))continue;
+      const item=aliases(f.kind,r.id),entry=V4Inventory.entry(item);
+      const owned=state.ownedGenerals.includes(item.name)&&entry.copies?.length!==0;
+      const savedStatus=Inventory.main(entry).status;
+      // An identified variant is not, by itself, an ambiguous ownership status.
+      const existingPermanent=owned&&savedStatus==='영구';
+      const usageUnknown=r.specialMarker||(!r.normal&&!owned)||(!permanentAllowed(item)&&!existingPermanent)||
+        entry.pendingOwnership||['등용','체험'].includes(savedStatus);
+      if(usageUnknown){
+        r.routeReason='등용·체험 또는 특별 카드의 보유 유형 확인 필요';continue;
       }
+      if(slotConflict(pairs,f,r)){
+        r.routeReason='같은 카드 칸의 실물 구분 확인 필요';continue;
+      }
+      const group=groups.get(r.id)??[];
+      group.push({f,r,slot:slotIdentity(f,r)});groups.set(r.id,group);
     }
-    const plans=[];
     for(const [id,rows] of groups){
-      const item=aliases('general-list',id), entry=V4Inventory.entry(item), own=existing('general-list',item);
-      const savedIds=new Set((entry.copies??[]).map(c=>c.id));
-      const unresolved=rows.filter(x=>!savedIds.has(x.slot));
-      // Cross-photo overlap and existing cards without source identities need a confirmed total.
-      if(unresolved.length&&(own||entry.pendingOwnership||savedIds.size||new Set(rows.map(x=>x.f.hash)).size!==1))continue;
-      const slots=new Set(rows.map(x=>x.slot));
-      // A competing reading in the same physical slot invalidates automatic use of that slot.
-      if(pairs.some(({f,r})=>slots.has(slotIdentity(f,r))&&r.id!==id))continue;
-      plans.push({item,kind:'general-list',rows,slots:[...slots],unchanged:!unresolved.length});
-    }
-    for(const [id,rows] of tactics){
-      if(new Set(rows.map(({r})=>JSON.stringify(r.tacticObservation))).size===1)
-        plans.push({item:aliases('tactic-list',id),kind:'tactic-list',rows});
+      const item=aliases('general-list',id),entry=V4Inventory.entry(item);
+      const owned=state.ownedGenerals.includes(item.name)&&entry.copies?.length!==0;
+      const saved=new Set((entry.copies??[]).map(c=>c.id)),byPhoto=new Map();
+      for(const {f,slot} of rows){
+        const slots=byPhoto.get(f.hash)??new Set();slots.add(slot);byPhoto.set(f.hash,slots);
+      }
+      const slots=[...new Set(rows.map(x=>x.slot))];
+      const alreadyStored=owned&&(slots.every(slot=>saved.has(slot))||
+        [...byPhoto.values()].every(positions=>positions.size<=(saved.size||1)));
+      if(!alreadyStored&&(owned||saved.size||byPhoto.size!==1)){
+        for(const {r} of rows)r.routeReason='기존 카드 또는 겹치는 사진과 실물 수량 확인 필요';
+        continue;
+      }
+      plans.push({item,kind:'general-list',rows,slots,unchanged:alreadyStored});
     }
     return plans;
+  }
+  function automaticTactics() {
+    const tactics=new Map();
+    for(const {f,r} of visiblePairs()){
+      if(f.kind!=='tactic-list'||!rosterSelection.has(f)||!safeSource(f))continue;
+      if(r.normal&&r.checks?.list&&r.checks.ownership&&r.id===r.observedId&&r.tacticObservation){
+        const rows=tactics.get(r.id)??[];
+        rows.push({f,r});tactics.set(r.id,rows);
+      }
+    }
+    return [...tactics].filter(([,rows])=>new Set(rows.map(({r})=>JSON.stringify(r.tacticObservation))).size===1)
+      .map(([id,rows])=>({item:aliases('tactic-list',id),kind:'tactic-list',rows}));
+  }
+  function saveRecognizedGenerals() {
+    const plans=automaticGenerals();
+    if(!plans.length)return false;
+    if(commitPlans(plans))return true;
+    for(const plan of plans)for(const {r} of plan.rows)
+      r.routeReason='자동 저장 실패 · 사진을 다시 검사해 주세요';
+    return false;
   }
   function commitPlans(plans) {
     if(running||!plans.length)return false;
@@ -819,7 +878,7 @@ const LocalOCR = (() => {
   }
   function confirmSelectedRosters() {
     if(running||!rosterSelection.size)return;
-    const plans=automaticPlans();
+    const plans=automaticTactics();
     if(!plans.length){
       rosterSelection.clear();draw();message('자동 등록할 수 있는 항목이 없습니다. 미확인 항목을 확인하세요.');return;
     }
@@ -854,6 +913,8 @@ const LocalOCR = (() => {
           const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
           if (cycle!==generation) return;
           f.hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+          const failed=files.find(other=>other.hash===f.hash&&other.rows.some(r=>r.routeReason?.startsWith('자동 저장 실패')));
+          if(failed){failed.status='pending';failed.rows=[];failed.error=null;continue;}
           if (files.some(other=>other.hash===f.hash)) {f.status='duplicate';f.duplicate='이번 첨부와 동일';}
           else if (state.ocrHashes?.includes(f.hash)) {f.status='duplicate';f.duplicate='이미 등록된 이미지';}
         } catch(error) {f.status='failed';f.error=error.message;}
@@ -916,7 +977,9 @@ const LocalOCR = (() => {
       batch.total=performance.now()-begin;
       if (cycle===generation) {
         activity=null;running=false;detailProgress=0;
-        const start=performance.now();draw();batch.render=performance.now()-start;
+        const start=performance.now();
+        if(!saveRecognizedGenerals())draw();
+        batch.render=performance.now()-start;
       }
     }
   }
@@ -977,8 +1040,8 @@ const LocalOCR = (() => {
     const special=general&&item&&['SP노식','40주년 여포'].includes(item.name);
     const trial=general&&item&&trialCandidates().includes(item.name);
     const matchesSlot=general&&item&&slotIdentity(f,r)&&V4Inventory.entry(item).copies?.some(c=>c.id===slotIdentity(f,r));
-    const summary=matchesSlot?'같은 실물 카드 칸 · 재등록 대상 아님':special?'특수 카드 · 일반판과 별도':
-      trial?'체험 가능 장수 · 영구 보유와 별도':r.reason||'실물 수량 또는 보유 상태 확인 필요';
+    const summary=r.routeReason??(matchesSlot?'같은 실물 카드 칸 · 재등록 대상 아님':special?'특수 카드 · 일반판과 별도':
+      trial?'체험 가능 장수 · 영구 보유와 별도':r.reason||'실물 수량 또는 보유 상태 확인 필요');
     const fields=general?`<label>진영 <select name="faction" required><option value="">진영 확인</option>
       ${['위','촉','오','군','한'].map(v=>option(v,v,saved?.faction??r.faction)).join('')}</select></label>
       <label>보유 유형 <select name="status" required><option value="">보유 유형 확인</option>
@@ -1020,12 +1083,12 @@ const LocalOCR = (() => {
     el('ocr23-save-reviewed').disabled=running;
     el('ocr23-source-panel').hidden=!files.length;
     el('ocr-sources').innerHTML=files.map(f=>{
-      const eligible=!running&&safeSource(f)&&f.rows.length;
+      const eligible=!running&&f.kind==='tactic-list'&&safeSource(f)&&f.rows.length;
       return `<div>${eligible?`<label><input type="checkbox" data-roster-source="${f.index}" ${rosterSelection.has(f)?'checked':''}> 이미지 ${f.index} · ${esc(kinds[f.kind])}</label>`:
       `<span>이미지 ${f.index} · ${esc(f.status==='duplicate'?'중복 사진':f.status==='failed'?'인식 실패':f.rows.length&&!safeSource(f)?'일괄 등록 제외':'확인 가능한 항목 없음')}</span>`}
       ${sourceLine(f)}${f.kind==='tactic-detail'?'<button data-evidence="'+f.index+'">검증 후보 저장</button>':''}</div>`;
-    }).join('')+(files.some(f=>safeSource(f)&&f.rows.length)?
-      `<button type="button" id="ocr-confirm-rosters" ${running||!rosterSelection.size?'disabled':''}>선택한 사진은 내 보유 목록입니다</button>`:'');
+    }).join('')+(files.some(f=>f.kind==='tactic-list'&&safeSource(f)&&f.rows.length)?
+      `<button type="button" id="ocr-confirm-rosters" ${running||!rosterSelection.size?'disabled':''}>선택한 전법 사진은 내 보유 목록입니다</button>`:'');
     renderSearch();
     controls();
   }
@@ -1205,7 +1268,7 @@ const LocalOCR = (() => {
     el('ocr-sources').onchange=e=>{
       if(!e.target.hasAttribute('data-roster-source'))return;
       const f=files[Number(e.target.dataset.rosterSource)-1];
-      if(running||!f||!safeSource(f))return;
+      if(running||!f||f.kind!=='tactic-list'||!safeSource(f))return;
       if(e.target.checked)rosterSelection.add(f);else rosterSelection.delete(f);
       el('ocr-confirm-rosters').disabled=!rosterSelection.size;
     };
@@ -1260,7 +1323,7 @@ const LocalOCR = (() => {
       hashDuplicate:f.status==='duplicate'?f.duplicate??'동일 이미지':null,
       items:f.rows.map(r=>({name:r.name,id:r.id||null,engine:r.engine??null,agreement:r.agreement??null,
         faction:r.faction??null,tacticObservation:r.tacticObservation??null,ownership:r.ownership??'unknown',
-        automatic:r.normal,reason:r.reason??null,spot:r.spot??null,checks:r.checks??null,specialMarker:Boolean(r.specialMarker)}))
+        automatic:r.normal,reason:r.routeReason??r.reason??null,spot:r.spot??null,checks:r.checks??null,specialMarker:Boolean(r.specialMarker)}))
     }))};
   }
   function exportDiagnostics() {
