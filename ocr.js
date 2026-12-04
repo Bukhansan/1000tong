@@ -294,8 +294,8 @@ const LocalOCR = (() => {
     row.agreement=item&&row.checks.name?1:row.agreement??0;
     row.normal=Boolean(item&&listed&&row.agreement>=.9&&row.checks.variant&&row.checks.faction);
     row.ownership=listed?'owned':'unknown';
-    const uncertainType=item&&(row.usageConfirmed||trialCandidates().includes(item.name)||['SP노식','40주년 여포'].includes(item.name));
-    if(row.normal&&uncertainType){row.normal=false;row.reason='체험·등용·특별 이용 유형 확인 필요';}
+    const uncertainType=item&&!permanentOnly(item)&&(row.usageConfirmed||trialCandidates().includes(item.name)||item.name==='SP노식');
+    if(row.normal&&uncertainType){row.normal=false;row.reason='체험·등용 여부 확인 필요';}
     else if(row.normal){row.status='영구';row.reason=null;}
     else if(row.dbMissing)return;
     else if(!listed)row.reason='장수 목록 유형 확인 필요';
@@ -793,9 +793,10 @@ const LocalOCR = (() => {
       const item=aliases(f.kind,r.id),entry=V4Inventory.entry(item);
       const owned=state.ownedGenerals.includes(item.name)&&entry.copies?.length!==0;
       const savedStatus=Inventory.main(entry).status;
-      if(r.usageConfirmed||realUsage(r.observation)||['등용','체험'].includes(savedStatus)||
-        (!owned&&(trialCandidates().includes(item.name)||['SP노식','40주년 여포'].includes(item.name)||!permanentAllowed(item)))){
-        r.routeReason='등용·체험 또는 특별 카드의 보유 유형 확인 필요';continue;
+      if(!permanentAllowed(item)||(!permanentOnly(item)&&(r.usageConfirmed||realUsage(r.observation)||['등용','체험'].includes(savedStatus)||
+        (!owned&&(trialCandidates().includes(item.name)||item.name==='SP노식'))))||
+        (permanentOnly(item)&&(/등\s*용|체\s*험/.test(r.observation??'')||['등용','체험'].includes(savedStatus)))){
+        r.routeReason='등용·체험 여부 확인 필요';continue;
       }
       const group=groups.get(r.id)??[];
       group.push({f,r,slot:slotIdentity(f,r)});groups.set(r.id,group);
@@ -1030,8 +1031,11 @@ const LocalOCR = (() => {
     draw();
     el('ocr-progress').textContent='처리 중지 · 완료된 결과를 유지했습니다.';
   }
+  function permanentOnly(item) {
+    return Array.isArray(item?.ownership_modes)&&item.ownership_modes.length===1&&item.ownership_modes[0]==='영구';
+  }
   function permanentAllowed(item) {
-    return !item.trial_only&&!item.research_only;
+    return permanentOnly(item)||(!item.trial_only&&!item.research_only);
   }
   function resultCard(badge,name,description,status,content='') {
     return `<article class="ocr23-card ${status==='미확인'?'unknown':''}">
@@ -1044,14 +1048,15 @@ const LocalOCR = (() => {
     const special=general&&item&&['SP노식','40주년 여포'].includes(item.name);
     const trial=general&&item&&trialCandidates().includes(item.name);
     const matchesSlot=general&&item&&slotIdentity(f,r)&&V4Inventory.entry(item).copies?.some(c=>c.id===slotIdentity(f,r));
-    const summary=r.routeReason??(matchesSlot?'같은 실물 카드 칸 · 재등록 대상 아님':special?'특수 카드 · 일반판과 별도':
-      trial?'체험 가능 장수 · 영구 보유와 별도':r.reason||'실물 수량 또는 보유 상태 확인 필요');
+    const summary=permanentOnly(item)?'특별판 · 실제 획득한 카드는 영구 보유':(r.routeReason??(matchesSlot?'같은 실물 카드 칸 · 재등록 대상 아님':special?'특별판 · 일반판과 별도':
+      trial?'실제 획득은 영구, 체험 이용분만 시즌 종료 시 회수':r.reason||'실물 수량 또는 보유 상태 확인 필요'));
     const knownCount=general&&item?(V4Inventory.entry(item).copies?.length??0):0;
     const countHint=knownCount?'비우면 기존 '+knownCount+'장 유지':'영구·등용은 1장 이상, 체험은 비워 두세요';
     const fields=general?`<label>진영 <select name="faction" required><option value="">진영 확인</option>
       ${['위','촉','오','군','한'].map(v=>option(v,v,saved?.faction??r.faction)).join('')}</select></label>
       <label>보유 유형 <select name="status" required><option value="">보유 유형 확인</option>
-      ${['영구','등용','체험'].map(v=>option(v,v,saved?.status)).join('')}</select></label>
+      ${['영구','등용','체험'].map(v=>option(v,v,permanentOnly(item)?'영구':saved?.status)).join('')}</select></label>
+      <small data-ownership-note hidden></small>
       <label>현재 실물 카드 총수 <input name="count" inputmode="numeric" value="${esc(saved?.count??'')}" placeholder="${esc(countHint)}"></label>
       <details data-review-optional><summary>상세 설정 (선택)</summary><div class="ocr-review-optional-fields">
       <label>적용 카드 <select name="copy"><option value="">주력 카드</option>
@@ -1118,6 +1123,7 @@ const LocalOCR = (() => {
       return;
     }
     const trialOnly=getAllGenerals().find(g=>g.id===item.id)?.trialOnly;
+    if(permanentOnly(item)&&r.status!=='영구')throw new Error('이 특별판은 실제 획득 시 영구로만 등록합니다.');
     const isTrial=r.status==='체험'||trialOnly;
     if (isTrial && !trialCandidates().includes(item.name)) throw new Error(item.name+'은 이 서버의 체험 목록에 없습니다.');
     if (isTrial && (r.copy || r.count!=='' || r.status && r.status!=='체험')) throw new Error('체험 카드는 보유 카드 수량에 추가할 수 없습니다.');
@@ -1138,7 +1144,7 @@ const LocalOCR = (() => {
       if (count-old>10000) throw new Error('한 번에 저장할 수 없는 수량입니다. 입력한 수량을 확인하세요.');
       (row.copies ??= []);
       while (row.copies.length<count) {
-        row.copies.push({id:V4Inventory.copyId(),...Inventory.card(row.copies.length?{}:row.prior)});
+        row.copies.push({id:V4Inventory.copyId(),...Inventory.card(row.copies.length?{}:row.prior),...(permanentOnly(item)?{status:'영구'}:{})});
         row.main ??= row.copies[0].id;
       }
     }
@@ -1183,6 +1189,7 @@ const LocalOCR = (() => {
       if(!values.faction)add('faction','진영을 선택해 주세요.');
       else if(item&&item.faction!==values.faction)add('faction','기준 DB의 진영과 일치해야 합니다.');
       if(!['영구','등용','체험'].includes(status))add('status','보유 유형을 선택해 주세요.');
+      else if(permanentOnly(item)&&status!=='영구')add('status','이 특별판은 실제 획득 시 영구로만 등록합니다.');
       else if(status==='체험'){
         if(item&&!trialCandidates().includes(item.name))add('status','이 장수는 현재 서버의 체험 대상이 아닙니다.');
         for(const field of ['count','rank','level','awake','copy'])
@@ -1203,6 +1210,16 @@ const LocalOCR = (() => {
   }
   function refreshReviewForm(form) {
     const pair=table().uncertain[Number(form.dataset.reviewForm)];
+    const statusInput=form.querySelector('select[name="status"]');
+    if(statusInput){
+      const selected=Object.fromEntries(new FormData(form));
+      const item=pair&&docRows(pair.f.kind).find(x=>dbKey(x.name)===dbKey(selected.name));
+      for(const o of statusInput.options)o.disabled=permanentOnly(item)&&o.value!=='영구';
+      if(permanentOnly(item))statusInput.value='영구';
+      const note=form.querySelector('[data-ownership-note]');
+      note.textContent=statusInput.value==='등용'?'조건을 충족하면 영구 보유로 전환되고, 게임에서 다음 시즌 우편함으로 카드가 지급됩니다.':statusInput.value==='체험'?'체험 이용분만 시즌이 끝나면 회수됩니다. 실제 획득한 카드는 영구를 선택하세요.':permanentOnly(item)?'특별판 표시는 카드 종류이며, 실제 획득한 카드는 영구 보유입니다.':'';
+      note.hidden=!note.textContent;
+    }
     const result=reviewInput(form,pair),{issues}=result;
     const error=form.querySelector('[data-review-error]'),ready=form.querySelector('[data-review-ready]');
     const invalid=new Set(issues.map(x=>x.field));

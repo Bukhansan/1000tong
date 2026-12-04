@@ -7614,7 +7614,7 @@
         "unique_tactic_id",
         "variant"
       ],
-      "trial_only": true,
+      "trial_only": false,
       "analysis": {
         "roles": [
           "지원형",
@@ -7658,7 +7658,7 @@
         "image(20261203-063200).webp"
       ],
       "identity_evidence": "실사용 보유 장수 사례의 판본명",
-      "research_only": true,
+      "research_only": false,
       "verification_status": "partial",
       "verified_fields": [
         "aptitude",
@@ -7668,7 +7668,11 @@
         "stars",
         "unique_tactic_id",
         "variant"
-      ]
+      ],
+      "ownership_modes": [
+        "영구"
+      ],
+      "ownership_basis": "관리자 확인: 40주년은 특별 판본이며 실제 획득 카드는 영구 보유"
     },
     {
       "id": "g-zhou-yu-kr-s1",
