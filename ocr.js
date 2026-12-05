@@ -17,7 +17,7 @@ const LocalOCR = (() => {
   const clean = name => String(name).normalize('NFKC').replace(/\s/g,'').toLowerCase();
   const dbKey = name => clean(name??'').replace(/[^가-힣a-z0-9]/g,'');
   const rubbingText = text => /탁\s*본|탁\s*[·ㆍ-]\s*전법/.test(text??'');
-  const realUsage = text => /등\s*용|체\s*험|특\s*별/.test(text??'');
+  const realUsage = text => /등\s*용|체\s*험/.test(text??'');
   const number = (value,min,max) => value!=='' && /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value)>=min && Number(value)<=max ? Number(value) : null;
   const manual = new Map();
   const timing = {batches:[],images:[]};
@@ -280,9 +280,63 @@ const LocalOCR = (() => {
       return new Map();
     }finally{meter.factionMs=performance.now()-started;}
   }
+  const noshikKey=name=>['노식','sp노식'].includes(clean(name??''));
+  function noshikStars(bitmap,grid,spot) {
+    if(!grid.nativePortrait||!spot||!Number.isFinite(spot.end))return null;
+    const pitch=grid.pitch*bitmap.width;
+    const left=(grid.left+grid.pitch*spot.column)*bitmap.width;
+    const bottom=spot.end*bitmap.height;
+    const slice=document.createElement('canvas');
+    slice.width=140;slice.height=28;
+    const ctx=slice.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(bitmap,left+pitch*.27,bottom-pitch*.27,pitch*.69,pitch*.13,0,0,140,28);
+    const pixels=ctx.getImageData(0,0,140,28).data;
+    const runs=[];
+    let start=-1;
+    for(let x=0;x<=140;x++){
+      let ink=0;
+      if(x<140)for(let y=0;y<28;y++){
+        const j=(y*140+x)*4,r=pixels[j],g=pixels[j+1],b=pixels[j+2];
+        if(r>=145&&g>=47&&r>=g*1.06&&g>=b*1.25&&r-b>=55)ink++;
+      }
+      if(ink>=5&&start<0)start=x;
+      if(ink<5&&start>=0){
+        if(x-start>=4)runs.push([start,x]);
+        start=-1;
+      }
+    }
+    if(![4,5].includes(runs.length)||runs.some(([a,b])=>a<4||b>137||b-a<7||b-a>20))return null;
+    const centers=runs.map(([a,b])=>(a+b)/2);
+    const gaps=centers.slice(1).map((x,i)=>x-centers[i]);
+    return centers[0]>=12&&centers[0]<=34&&gaps.every(gap=>gap>=17&&gap<=28)&&
+      Math.max(...gaps)-Math.min(...gaps)<=5?runs.length:null;
+  }
+  function chooseNoshik(marker,stars) {
+    return marker?'SP노식':stars===4?'노식':stars===5?'SP노식':null;
+  }
+  async function resolveNoshik(bitmap,grid,row,meter) {
+    if(!noshikKey(row.name)||!row.checks?.name||!row.spot)return;
+    const records=docRows('general-list').filter(g=>noshikKey(g.name));
+    if(records.length!==2)return;
+    const explicit=text=>/^(?:lv\.?)?\d{0,2}sp노식$/.test(clean(text??'').replace(/[^가-힣a-z0-9.]/g,''));
+    let marker=row.checks.confidence===true&&(explicit(row.observation)||explicit(row.name));
+    if(!marker&&grid.nativePortrait){
+      const pitch=grid.pitch*bitmap.width,left=grid.left+grid.pitch*row.spot.column;
+      const label=await read(worker,canvas(bitmap,
+        [left+grid.pitch*.22,row.spot.end-pitch*.16/bitmap.height,grid.pitch*.72,pitch*.155/bitmap.height],4),7,meter);
+      marker=label.confidence>=80&&explicit(label.text);
+    }
+    const stars=marker?null:noshikStars(bitmap,grid,row.spot);
+    const item=records.find(g=>g.name===chooseNoshik(marker,stars)&&g.stars===(g.name==='노식'?4:5));
+    (meter.noshik??=[]).push({slot:slotKey(row),marker,stars,resolved:item?.name??null});
+    row.noshikEvidence={marker,stars};
+    Object.assign(row,{id:item?.id??'',name:item?.name??'노식',choices:item?null:records,
+      agreement:item?1:row.agreement,normal:false,reason:item?null:'SP 표기와 별 개수 확인 필요'});
+    row.checks={...row.checks,variant:Boolean(item)};
+  }
   function qualifyGeneral(row,faction,listed) {
     const variants=(row.choices??[]).filter(candidate=>candidate.faction===faction);
-    if(row.checks?.variant===false&&variants.length===1&&row.checks?.name){
+    if(!noshikKey(row.name)&&row.checks?.variant===false&&variants.length===1&&row.checks?.name){
       row.id=variants[0].id;row.name=variants[0].name;row.checks.variant=true;row.choices=null;
     }
     const item=aliases('general-list',row.id);
@@ -294,7 +348,7 @@ const LocalOCR = (() => {
     row.agreement=item&&row.checks.name?1:row.agreement??0;
     row.normal=Boolean(item&&listed&&row.agreement>=.9&&row.checks.variant&&row.checks.faction);
     row.ownership=listed?'owned':'unknown';
-    const uncertainType=item&&!permanentOnly(item)&&(row.usageConfirmed||trialCandidates().includes(item.name)||item.name==='SP노식');
+    const uncertainType=item&&(row.usageConfirmed||(!permanentOnly(item)&&trialCandidates().includes(item.name)));
     if(row.normal&&uncertainType){row.normal=false;row.reason='체험·등용 여부 확인 필요';}
     else if(row.normal){row.status='영구';row.reason=null;}
     else if(row.dbMissing)return;
@@ -324,8 +378,49 @@ const LocalOCR = (() => {
     }
     return dark>=175&&bars.some(y=>y>=6&&y<=19)&&bars.some(y=>y>=22&&y<=33);
   }
+  function portraitUsageLabel(bitmap,grid,spot) {
+    if(!grid.nativePortrait)return null;
+    const pitch=grid.pitch*bitmap.width;
+    const x=(grid.left+grid.pitch*spot.column)*bitmap.width;
+    const y=spot.end*bitmap.height-pitch*1.4;
+    if(y<0||x+pitch>bitmap.width)return null;
+    const output=document.createElement('canvas');
+    output.width=188;output.height=110;
+    const ctx=output.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,188,110);
+    const glyphs=[];
+    // Lay out the two vertical glyphs as a horizontal word for the Korean reader.
+    for(let i=0;i<2;i++){
+      const left=14+i*80;
+      ctx.drawImage(bitmap,x+pitch*.79,y+pitch*(.345+i*.128),pitch*.16,pitch*.12,left,16,74,68);
+      const glyph=ctx.getImageData(left,16,74,68);
+      let ink=0;
+      for(let k=0;k<glyph.data.length;k+=4){
+        const [r,g,b]=glyph.data.subarray(k,k+3);
+        const gold=r>=185&&g>=96&&r-g>=22&&g-b>=22;
+        if(gold)ink++;
+        glyph.data.fill(gold?0:255,k,k+3);
+      }
+      glyphs.push(ink/(74*68));
+      ctx.putImageData(glyph,left,16);
+    }
+    return glyphs.every(coverage=>coverage>=.08&&coverage<=.55)?output:null;
+  }
   async function verifyUsageMarker(bitmap,grid,row,meter) {
-    if(!row.specialMarker||!row.spot)return;
+    if(!row.spot||!row.checks?.name)return;
+    const vertical=portraitUsageLabel(bitmap,grid,row.spot);
+    if(vertical){
+      const badge=await read(worker,vertical,7,meter,true);
+      const text=clean(badge.text);
+      const usage=/^(등용|체험)$/.test(text)?text:null;
+      // If the bottom glyph is partly covered, hold only the matching badge
+      // reading for review. A partial reading never supplies a saved type.
+      row.usageConfirmed=Boolean(usage||/^등[운오요]$/.test(text));
+      row.usageHint=usage;
+      (meter.usageBadges??=[]).push({slot:slotKey(row),name:row.name,text:badge.text,review:row.usageConfirmed,type:usage});
+      if(row.usageConfirmed)return;
+    }
+    if(!row.specialMarker)return;
     const pitch=grid.pitch*bitmap.width;
     const x=grid.left+grid.pitch*row.spot.column;
     const y=row.spot.end-pitch*1.4/bitmap.height;
@@ -333,17 +428,19 @@ const LocalOCR = (() => {
     const badge=await read(worker,canvas(bitmap,
       [x+grid.pitch*.72,y+pitch*.27/bitmap.height,grid.pitch*.24,pitch*.37/bitmap.height],5),11,meter,true);
     row.usageConfirmed=realUsage(badge.text);
+    row.usageHint=badge.text.match(/등\s*용|체\s*험/)?.[0].replace(/\s/g,'')??null;
   }
-  function focusedNameCanvas(bitmap,grid,spot) {
+  function focusedNameCanvas(bitmap,grid,spot,wide=false) {
     const pitch=grid.pitch*bitmap.width;
     const output=document.createElement('canvas');
-    output.width=Math.round(pitch*.23*6)+40;
+    const width=wide?.69:.23;
+    output.width=Math.round(pitch*width*6)+40;
     output.height=Math.round(pitch*.134*6)+40;
     const ctx=output.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#fff';ctx.fillRect(0,0,output.width,output.height);
     ctx.imageSmoothingQuality='high';
-    ctx.drawImage(bitmap,Math.round((grid.left+grid.pitch*(spot.column+.452))*bitmap.width),
-      Math.round(spot.end*bitmap.height-pitch*.199),Math.round(pitch*.23),Math.round(pitch*.134),20,20,output.width-40,output.height-40);
+    ctx.drawImage(bitmap,Math.round((grid.left+grid.pitch*(spot.column+(wide?.24:.452)))*bitmap.width),
+      Math.round(spot.end*bitmap.height-pitch*.199),Math.round(pitch*width),Math.round(pitch*.134),20,20,output.width-40,output.height-40);
     const pixels=ctx.getImageData(20,20,output.width-40,output.height-40);
     const values=new Uint8Array(pixels.data.length/4);
     const hist=new Uint32Array(256);
@@ -367,6 +464,21 @@ const LocalOCR = (() => {
     }
     ctx.putImageData(pixels,20,20);
     return output;
+  }
+  const exactJegallyang=row=>row?.name==='제갈량'&&row.checks?.name===true;
+  async function resolveJegallyang(bitmap,grid,row,meter) {
+    if(!exactJegallyang(row)||!row.spot||!grid.nativePortrait)return;
+    const label=await read(worker,focusedNameCanvas(bitmap,grid,row.spot,true),7,meter,true);
+    const text=clean(label.text).replace(/^["“”'_]+|["“”'_]+$/g,'').replace(/[.·]/g,'');
+    // The level before the full name anchors the prefix within this crop.
+    const labelMatch=text.match(/^(?:lv)?([1-9]|[1-4]\d|50)(sp)?제갈량$/);
+    const item=labelMatch&&label.confidence>=72
+      ? docRows('general-list').find(g=>g.name===(labelMatch[2]?'SP제갈량':'제갈량'))
+      : null;
+    (meter.jegallyang??=[]).push({slot:slotKey(row),first:row.name,label:label.text,confidence:label.confidence,resolved:item?.name??null});
+    if(!item)return;
+    Object.assign(row,{id:item.id,name:item.name,choices:null});
+    row.checks.variant=true;
   }
   async function recognizeNames(bitmap,grid,meter) {
     const result=await paddleRead(bitmap,grid,meter);
@@ -625,6 +737,8 @@ const LocalOCR = (() => {
         }
       }
       for(const row of proposed){
+        await resolveNoshik(bitmap,grid,row,meter);
+        if(cycle!==generation)return;
         if(ordinaryRoster)await verifyUsageMarker(bitmap,grid,row,meter);
         if(cycle!==generation)return;
         qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
@@ -648,16 +762,36 @@ const LocalOCR = (() => {
       meter.nameFallbackSlots=recovered.map(row=>({slot:slotKey(row),name:row.name,confidence:row.confidence??null,observation:row.observation??null}));
       for(const row of recovered) {
         const previous=proposed.find(other=>slotKey(other)===slotKey(row));
+        if(!accepted.has(slotKey(row))){
+          await resolveNoshik(bitmap,grid,row,meter);
+          if(cycle!==generation)return;
+        }
         const conflict=previous?.id&&row.id&&previous.id!==row.id;
         row.specialMarker=previous?.specialMarker||Boolean(row.spot&&hasUsageMarker(bitmap,grid,row.spot));
         row.usageConfirmed=previous?.usageConfirmed||realUsage(row.observation);
+        row.usageHint=previous?.usageHint;
+        if(ordinaryRoster&&!previous?.checks?.name&&!row.usageConfirmed)await verifyUsageMarker(bitmap,grid,row,meter);
+        if(cycle!==generation)return;
         qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
         if(conflict){row.normal=false;row.reason='두 OCR 엔진의 장수명이 다름';}
+      }
+      for(const row of proposed.filter(exactJegallyang)){
+        await resolveJegallyang(bitmap,grid,row,meter);
+        if(cycle!==generation)return;
+        qualifyGeneral(row,factions.get(slotKey(row)),ordinaryRoster);
       }
       const bySlot=new Map(proposed.map(row=>[slotKey(row),row]));
       meter.nameFallbackSlots=recovered.map(row=>({slot:slotKey(row),name:row.name,confidence:row.confidence??null,observation:row.observation??null}));
       for(const row of recovered) {
         const key=slotKey(row);
+        const first=proposed.find(other=>slotKey(other)===key);
+        if(first&&(exactJegallyang(first)||meter.jegallyang?.some(entry=>entry.slot===key))){
+          const conflict=row.checks?.name&&row.name!==first.name&&
+            (row.name!=='제갈량'||first.name!=='SP제갈량');
+          if(conflict){first.normal=false;first.reason='두 OCR 엔진의 장수명이 다름';}
+          (meter.jegallyangFallback??=[]).push({slot:key,kept:first.name,fallback:row.name,conflict:Boolean(conflict)});
+          continue;
+        }
         if(!accepted.has(key)&&!bySlot.get(key)?.dbMissing&&(!bySlot.get(key)?.id||row.normal||row.reason==='두 OCR 엔진의 장수명이 다름'))bySlot.set(key,row);
       }
       const rows=[...bySlot.values()];
@@ -793,9 +927,8 @@ const LocalOCR = (() => {
       const item=aliases(f.kind,r.id),entry=V4Inventory.entry(item);
       const owned=state.ownedGenerals.includes(item.name)&&entry.copies?.length!==0;
       const savedStatus=Inventory.main(entry).status;
-      if(!permanentAllowed(item)||(!permanentOnly(item)&&(r.usageConfirmed||realUsage(r.observation)||['등용','체험'].includes(savedStatus)||
-        (!owned&&(trialCandidates().includes(item.name)||item.name==='SP노식'))))||
-        (permanentOnly(item)&&(/등\s*용|체\s*험/.test(r.observation??'')||['등용','체험'].includes(savedStatus)))){
+      if(!permanentAllowed(item)||r.usageConfirmed||realUsage(r.observation)||
+        ['등용','체험'].includes(savedStatus)||(!owned&&trialCandidates().includes(item.name))){
         r.routeReason='등용·체험 여부 확인 필요';continue;
       }
       const group=groups.get(r.id)??[];
@@ -1055,7 +1188,7 @@ const LocalOCR = (() => {
     const fields=general?`<label>진영 <select name="faction" required><option value="">진영 확인</option>
       ${['위','촉','오','군','한'].map(v=>option(v,v,saved?.faction??r.faction)).join('')}</select></label>
       <label>보유 유형 <select name="status" required><option value="">보유 유형 확인</option>
-      ${['영구','등용','체험'].map(v=>option(v,v,permanentOnly(item)?'영구':saved?.status)).join('')}</select></label>
+      ${['영구','등용','체험'].map(v=>option(v,v,permanentOnly(item)?'영구':saved?.status??r.usageHint)).join('')}</select></label>
       <small data-ownership-note hidden></small>
       <label>현재 실물 카드 총수 <input name="count" inputmode="numeric" value="${esc(saved?.count??'')}" placeholder="${esc(countHint)}"></label>
       <details data-review-optional><summary>상세 설정 (선택)</summary><div class="ocr-review-optional-fields">
@@ -1336,7 +1469,7 @@ const LocalOCR = (() => {
       hashDuplicate:f.status==='duplicate'?f.duplicate??'동일 이미지':null,
       items:f.rows.map(r=>({name:r.name,id:r.id||null,engine:r.engine??null,agreement:r.agreement??null,
         faction:r.faction??null,tacticObservation:r.tacticObservation??null,ownership:r.ownership??'unknown',
-        automatic:r.normal,reason:r.routeReason??r.reason??null,spot:r.spot??null,checks:r.checks??null,specialMarker:Boolean(r.specialMarker),usageConfirmed:Boolean(r.usageConfirmed),rubbingMarker:Boolean(r.rubbingMarker)}))
+        automatic:r.normal,reason:r.routeReason??r.reason??null,spot:r.spot??null,checks:r.checks??null,noshikEvidence:r.noshikEvidence??null,specialMarker:Boolean(r.specialMarker),usageConfirmed:Boolean(r.usageConfirmed),rubbingMarker:Boolean(r.rubbingMarker)}))
     }))};
   }
   function exportDiagnostics() {
