@@ -920,6 +920,90 @@ const LocalOCR = (() => {
     const margin=Number.isFinite(aspect)?(a.f.meter?.layout?.pitch??0)*aspect*.15:0;
     return a.slot===b.slot||Math.abs(a.r.spot.end-b.r.spot.end)<margin;
   }
+  function generalPhotoOffset(a,b) {
+    if(!a.grid||!b.grid||a.columns!==b.columns)return {reason:'grid-unavailable-or-different'};
+    const shifts=new Set();
+    for(const x of a.cells.values())for(const y of b.cells.values()){
+      if(x.column===y.column&&x.r.id===y.r.id)shifts.add(x.line-y.line);
+    }
+    const possible=[];
+    for(const shift of shifts){
+      const names=new Set(),columns=new Set();
+      let conflict=false;
+      for(const y of b.cells.values()){
+        const x=a.cells.get((y.line+shift)+':'+y.column);
+        if(!x)continue;
+        if(x.r.id!==y.r.id){conflict=true;break;}
+        names.add(x.r.id);columns.add(x.column);
+      }
+      if(!conflict)possible.push({shift,anchors:names.size,columns:columns.size});
+    }
+    const supported=possible.filter(match=>match.anchors>=3&&match.columns>=2);
+    if(supported.length===1)return supported[0];
+    return {reason:supported.length?'ambiguous-overlap':possible.length?'insufficient-neighbours':'no-consistent-overlap'};
+  }
+  function generalQuantityEvidence(candidates) {
+    const photos=new Map();
+    const sortSlots=(a,b)=>a.slot.localeCompare(b.slot);
+    for(const pair of [...candidates].sort(sortSlots)){
+      const {f,r}=pair,layout=f.meter.layout;
+      if(!photos.has(f.hash))photos.set(f.hash,{hash:f.hash,columns:layout.columns,grid:true,cells:new Map(),pairs:[],links:[]});
+      const photo=photos.get(f.hash);
+      if(photo.pairs.some(other=>samePhysicalSlot(other,pair)))continue;
+      photo.pairs.push(pair);
+      const ends=layout.rows??[];
+      const line=ends.findIndex(end=>samePhysicalSlot(pair,{f,r:{spot:{end,column:r.spot.column}}}));
+      if(line<0||r.spot.column>=photo.columns){photo.grid=false;continue;}
+      const cell=line+':'+r.spot.column;
+      if(photo.cells.has(cell))photo.grid=false;
+      else photo.cells.set(cell,{...pair,line,column:r.spot.column});
+    }
+    const frames=[...photos.values()], comparisons=[], components=[];
+    for(let i=0;i<frames.length;i++)for(let j=i+1;j<frames.length;j++){
+      const a=frames[i],b=frames[j],match=generalPhotoOffset(a,b);
+      comparisons.push({photos:[a.hash,b.hash],...match});
+      if(!Object.hasOwn(match,'shift'))continue;
+      a.links.push([b,match.shift]);b.links.push([a,-match.shift]);
+    }
+    const visited=new Set();
+    for(const first of frames){
+      if(visited.has(first))continue;
+      const offsets=new Map([[first,0]]),queue=[first],cells=new Map();
+      let conflict=false;
+      for(const photo of queue){
+        visited.add(photo);
+        const offset=offsets.get(photo);
+        for(const [other,shift] of photo.links){
+          if(!offsets.has(other)){offsets.set(other,offset+shift);queue.push(other);}
+          else if(offsets.get(other)!==offset+shift)conflict=true;
+        }
+        for(const pair of photo.cells.values()){
+          const cell=(offset+pair.line)+':'+pair.column;
+          const prior=cells.get(cell);
+          if(!prior)cells.set(cell,pair);
+          else if(prior.r.id!==pair.r.id)conflict=true;
+        }
+      }
+      if(conflict)comparisons.push({photos:queue.map(photo=>photo.hash),reason:'conflicting-transitive-overlap'});
+      if(conflict||queue.length===1)components.push(...queue.map(photo=>photo.pairs));
+      else components.push([...cells.values()]);
+    }
+    // Unaligned groups may show the same cards. Use the largest proven count,
+    // never the sum of independent groups.
+    const best=new Map(),appearances=new Map();
+    for(const component of components){
+      const counts=new Map();
+      for(const pair of component){
+        const id=pair.r.id,slots=counts.get(id)??[];
+        slots.push(pair.slot);counts.set(id,slots);
+      }
+      for(const [id,slots] of counts){
+        appearances.set(id,(appearances.get(id)??0)+1);
+        if(slots.length>(best.get(id)?.length??0))best.set(id,slots);
+      }
+    }
+    return {best,appearances,comparisons};
+  }
   function automaticGenerals() {
     const pairs=visiblePairs().filter(({f})=>f.kind==='general-list'),groups=new Map(),plans=[];
     for(const {f,r} of pairs){
@@ -935,21 +1019,21 @@ const LocalOCR = (() => {
       group.push({f,r,slot:slotIdentity(f,r)});groups.set(r.id,group);
     }
     const candidates=[...groups.values()].flat();
+    const eligible=candidates.filter(a=>{
+      if(!candidates.some(b=>b.r.id!==a.r.id&&samePhysicalSlot(a,b)))return true;
+      a.r.routeReason='같은 카드 칸에서 다른 장수명이 확인됨';return false;
+    });
+    const evidence=generalQuantityEvidence(eligible);
+    const quantities=[];
+    timing.generalQuantity={comparisons:evidence.comparisons,quantities};
     for(const [id,group] of groups){
-      const rows=group.filter(a=>{
-        if(!candidates.some(b=>b.r.id!==a.r.id&&samePhysicalSlot(a,b)))return true;
-        a.r.routeReason='같은 카드 칸에서 다른 장수명이 확인됨';return false;
-      });
+      const rows=group.filter(pair=>eligible.includes(pair));
       if(!rows.length)continue;
       const item=aliases('general-list',id),entry=V4Inventory.entry(item);
-      const byPhoto=new Map();
-      for(const pair of rows){
-        const distinct=byPhoto.get(pair.f.hash)??[];
-        if(!distinct.some(existing=>samePhysicalSlot(existing,pair)))distinct.push(pair);
-        byPhoto.set(pair.f.hash,distinct);
-      }
-      // Different photos may overlap. Keep the largest proven simultaneous count.
-      const slots=[...byPhoto.values()].sort((a,b)=>b.length-a.length)[0].map(pair=>pair.slot);
+      const slots=evidence.best.get(id)??[];
+      const existing=entry.copies?.length??null;
+      quantities.push({id,name:item.name,previous:existing,proven:slots.length,
+        planned:Math.max(existing??0,slots.length),unaligned:(evidence.appearances.get(id)??0)>1});
       const owned=state.ownedGenerals.includes(item.name);
       plans.push({item,kind:'general-list',rows,slots,unchanged:owned&&
         (entry.copies?.length??0)>=slots.length&&!entry.pendingOwnership});
