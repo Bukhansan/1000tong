@@ -38,15 +38,20 @@ const V4Inventory = (() => {
     renderTactics();
     if (!el('tab-decks')?.classList.contains('hidden')) renderDecks();
   }
-  function change(operation) {
-    const before = structuredClone(state);
-    operation();
-    if (!saveState()) {
-      Object.assign(state,before);
-      showToast('브라우저 저장 공간을 확인한 뒤 다시 시도하세요.');
+  function change(operation,refreshAfter=true) {
+    const before=structuredClone(state), protectedBefore=protectedAssetState();
+    try {
+      operation();
+      const conflict=protectedAssetError(protectedBefore);
+      if (conflict) throw new Error(conflict);
+      if (!saveState()) throw new Error('브라우저 저장 공간을 확인한 뒤 다시 시도하세요.');
+    } catch(error) {
+      state=before;
+      showToast(error.message);
+      if (refreshAfter) refresh();
       return false;
     }
-    refresh();
+    if (refreshAfter) refresh();
     return true;
   }
   const button = (index, action, mark, label, disabled=false) =>
@@ -65,74 +70,85 @@ const V4Inventory = (() => {
     const owned=generalOwned(g), row=entry(g), copy=chosen(g,row), max=cap(g);
     const count=row.copies?.length ?? (owned?null:0);
     const inherited=V42.transfer(g);
+    const pendingSource=!inherited&&g.inherit&&tacticById.get(g.inherit_tactic_id)?.sources?.includes(g.name);
     return `<div class="v4-card-controls v42-pairs">
-      <div><div class="v4-row compact"><small>수량</small>${button(index,'minus','−','보유 수량 감소',!count)}<output>${count??'—'}</output>${button(index,'plus','+','보유 수량 증가')}</div><label><input type="checkbox" data-v4="transfer" data-index="${index}" ${inherited&&ownsTactic(inherited.name)?'checked':''} ${!inherited?'disabled':''}> 전법 전승 완료</label></div>
+      <div><div class="v4-row compact"><small>수량</small>${button(index,'minus','−','보유 수량 감소',!count)}<output>${count??'—'}</output>${button(index,'plus','+','보유 수량 증가')}</div><label><input type="checkbox" data-v4="transfer" data-index="${index}" ${inherited&&ownsTactic(inherited.name)?'checked':''} ${!inherited?'disabled':''}> 전법 전승 완료</label>${pendingSource?'<small>전승 출처 근거 확인 필요</small>':''}</div>
       <div><div class="v4-row compact"><small>진급</small>${button(index,'rank-down','−','진급 감소',!owned||!max||!copy.promoted)}<output>${copy.promoted??'—'}</output>${button(index,'rank-up','+','진급 증가',!owned||!max||copy.promoted>=max)}</div><label><input type="checkbox" data-v4="awake" data-index="${index}" ${copy.awakened===true?'checked':''} ${copy.awakened===null?'data-unknown':''} ${owned?'':'disabled'}> 각성 완료</label></div>
     </div>`;
   }
   function bindGenerals(grid, list) {
     grid.querySelectorAll('[data-unknown]').forEach(input=>input.indeterminate=true);
     grid.onchange = ({target}) => {
-      const g=list[Number(target.dataset.index)];
-      if (!g) return;
       if (target.dataset.v4==='copy') {
-        selected.set(g.id,target.value);
-        renderGenerals();
+        const g=list[Number(target.dataset.index)];
+        if (g) {selected.set(g.id,target.value);renderGenerals();}
+        return;
       }
-      if (target.dataset.v4==='transfer') {
-        const tactic=V42.transfer(g);
-        if(tactic)changeTactic(tactic,target);
-      }
-      if (target.dataset.v4==='awake') change(()=>{
-        const row=entry(g);
-        chosen(g,row).awakened=target.checked;
-        userInventory().cards[g.id]=row;
-      });
+      void withStateWrite(()=>{
+        const g=list[Number(target.dataset.index)];
+        if (!g) return;
+        if (target.dataset.v4==='transfer') {
+          const tactic=V42.transfer(g);
+          if(tactic)changeTactic(tactic,target);
+        }
+        if (target.dataset.v4==='awake') change(()=>{
+          const row=entry(g);
+          chosen(g,row).awakened=target.checked;
+          userInventory().cards[g.id]=row;
+        });
+      }).then(ok=>{if(ok===false&&target.isConnected) renderGenerals();});
     };
     grid.onclick = event => {
       const target=event.target.closest('button[data-v4]');
       const g=list[Number(target?.dataset.index)];
       if (!g) return;
-      const action=target.dataset.v4, row=entry(g), card=chosen(g,row);
-      const owned=generalOwned(g);
-      if (owned && (action==='owned' || action==='minus' && row.copies.length===1)
-        && !window.confirm(g.name+'의 보유 등록을 해제할까요?')) return;
-      if (action==='minus' && row.copies?.length>1 && !window.confirm('선택한 '+g.name+' 카드 한 장을 제거할까요?')) return;
-      const restoreFocus = target.matches(':focus');
-      if (!change(()=>{
-        if (action==='owned') {
-          setGeneral(g,!owned);
-          if (g.id && owned && row.copies) {
-            row.prior=Inventory.card(Inventory.main(row));
-            row.copies=[];
-            row.main=null;
-          } else if (g.id && !owned && !row.copies?.length) row.copies=null;
-        } else if (action==='plus') {
-          const next={id:copyId(),...Inventory.card(row.copies?.length ? {} : row.prior)};
-          (row.copies ??= []).push(next);
-          row.main ??= next.id;
-          selected.delete(g.id);
-          setGeneral(g,true);
-        } else if (action==='minus') {
-          if (row.copies.length===1) row.prior=Inventory.card(card);
-          row.copies=row.copies.filter(c=>c.id!==card.id);
-          if (row.main===card.id) row.main=row.copies[0]?.id ?? null;
-          selected.delete(g.id);
-          setGeneral(g,row.copies.length>0);
-        } else if (action==='main') row.main=card.id;
-        else if (action==='rank-up') card.promoted=Math.min(cap(g),(card.promoted ?? 0)+1);
-        else if (action==='rank-down') card.promoted=Math.max(0,card.promoted-1);
-        if (action==='owned'||action==='plus')delete row.pendingOwnership;
-        if (g.id) userInventory().cards[g.id]=row;
-      })) return;
-      if (restoreFocus) grid.querySelector(`[data-index="${target.dataset.index}"][data-v4="${action}"]:not(:disabled)`)?.focus({preventScroll:true});
+      void withStateWrite(()=>{
+        const action=target.dataset.v4, row=entry(g), card=chosen(g,row);
+        const owned=generalOwned(g);
+        if (owned && (action==='owned' || action==='minus' && row.copies.length===1)
+          && !window.confirm(g.name+'의 보유 등록을 해제할까요?')) return;
+        if (action==='minus' && row.copies?.length>1 && !window.confirm('선택한 '+g.name+' 카드 한 장을 제거할까요?')) return;
+        const restoreFocus = target.matches(':focus');
+        if (!change(()=>{
+          if (action==='owned') {
+            setGeneral(g,!owned);
+            if (g.id && owned && row.copies) {
+              row.prior=Inventory.card(Inventory.main(row));
+              row.copies=[];
+              row.main=null;
+            } else if (g.id && !owned && !row.copies?.length) row.copies=null;
+          } else if (action==='plus') {
+            const next={id:copyId(),...Inventory.card(row.copies?.length ? {} : row.prior)};
+            (row.copies ??= []).push(next);
+            row.main ??= next.id;
+            selected.delete(g.id);
+            setGeneral(g,true);
+          } else if (action==='minus') {
+            if (row.copies.length===1) row.prior=Inventory.card(card);
+            row.copies=row.copies.filter(c=>c.id!==card.id);
+            if (row.main===card.id) row.main=row.copies[0]?.id ?? null;
+            selected.delete(g.id);
+            setGeneral(g,row.copies.length>0);
+          } else if (action==='main') row.main=card.id;
+          else if (action==='rank-up') card.promoted=Math.min(cap(g),(card.promoted ?? 0)+1);
+          else if (action==='rank-down') card.promoted=Math.max(0,card.promoted-1);
+          if (action==='owned'||action==='plus')delete row.pendingOwnership;
+          if (g.id) userInventory().cards[g.id]=row;
+        })) return;
+        if (restoreFocus) grid.querySelector(`[data-index="${target.dataset.index}"][data-v4="${action}"]:not(:disabled)`)?.focus({preventScroll:true});
+      });
     };
   }
   function tactic(t,index) {
     const owned=ownsTactic(t.name), row=tacticRow(t);
+    const sources=t.sources?.map(name=>{
+      const general=catalog?.generals.find(g=>g.name===name);
+      return general&&t.source_general_ids?.includes(general.id)?name:name+' (연결 확인 필요)';
+    });
     return `<article class="army-panel v4-tactic">
       <div class="v42-line"><h3>${esc(t.name)} <span data-grade="${esc(t.rank??'')}">${esc(t.rank??'')}</span></h3><small>${owned?(tacticTrainingRequired(t.name)?'훈련 필요 '+row.trainingProgress+'%':'보유 중'+([0,1].includes(row.observedRemaining)?' · 배치 가능 '+row.observedRemaining+'/1':'')):'미보유'}</small></div>
-      <small>전승 장수 · ${esc(t.sources?.join(' · ')||'—')}</small>
+      <small>전승 장수 · ${esc(sources?.join(' · ')||'—')}</small>
+      ${tacticAssignments(t.name).map(({team})=>assignmentBadge(team)).join('')}
       <div class="v42-pairs">
        <label><input type="checkbox" data-v4="t-owned" data-index="${index}" ${owned?'checked':''}> ${tacticTrainingRequired(t.name)?'습득 · 훈련 필요':'습득 완료'}</label>
        <label>탁본 수량 <input type="number" min="0" step="1" inputmode="numeric" data-v4="t-rubbing" data-index="${index}" value="${row.rubbingCount??''}" placeholder="미확인"></label>
@@ -165,8 +181,13 @@ const V4Inventory = (() => {
         userInventory().tactics[Army.key(t.name)]=row;
       });
     };
-    grid.onclick = event => edit(event.target.closest('button[data-v4]'));
-    grid.onchange = event => edit(event.target);
+    grid.onclick = event => {
+      const target=event.target.closest('button[data-v4]');
+      if (target) void withStateWrite(()=>edit(target));
+    };
+    grid.onchange = ({target})=>void withStateWrite(()=>edit(target)).then(ok=>{
+      if (ok===false&&target.isConnected) renderTactics();
+    });
   }
   function generalStats() {
     const generals=getAllGenerals().filter(g=>!g.trialOnly && generalOwned(g));

@@ -1070,10 +1070,10 @@ const LocalOCR = (() => {
         tacticObservation:{trainingProgress,remaining}}};
     });
   }
-  function saveRecognizedAssets() {
+  async function saveRecognizedAssets() {
     const plans=[...automaticGenerals(),...automaticTactics()];
     if(!plans.length)return false;
-    if(commitPlans(plans))return true;
+    if(await withStateWrite(()=>commitPlans(plans)))return true;
     for(const plan of plans)for(const {r} of plan.rows)
       r.routeReason='자동 저장 실패 · 사진을 다시 검사해 주세요';
     return false;
@@ -1081,7 +1081,7 @@ const LocalOCR = (() => {
   function commitPlans(plans) {
     if(running||!plans.length)return false;
     const beforeStorage=localStorage.getItem(STORAGE_KEY), before=structuredClone(tracked());
-    const previousProposal=armyProposal;
+    const previousProposal=armyProposal, protectedBefore=protectedAssetState();
     try {
       for(const plan of plans){
         const {item,kind,rows,slots,unchanged,draft}=plan;
@@ -1103,6 +1103,8 @@ const LocalOCR = (() => {
       const handled=new Set(plans.flatMap(plan=>plan.rows.map(x=>x.r)));
       const hashes=files.filter(f=>safeSource(f)&&f.rows.length&&f.rows.every(r=>handled.has(r))).map(f=>f.hash).filter(validHash);
       if(hashes.length)state.ocrHashes=[...new Set([...(state.ocrHashes??[]),...hashes])].slice(-500);
+      const conflict=protectedAssetError(protectedBefore);
+      if (conflict) throw new Error(conflict);
       if(JSON.stringify(before)!==JSON.stringify(tracked())&&!saveState())throw new Error('브라우저에 저장할 수 없습니다.');
       rememberUndo(before,beforeStorage);
       undo.receipts=new Map(receipts);
@@ -1214,7 +1216,7 @@ const LocalOCR = (() => {
       if (cycle===generation) {
         activity=null;running=false;detailProgress=0;
         const start=performance.now();
-        if(!saveRecognizedAssets())draw();
+        if(!await saveRecognizedAssets())draw();
         batch.render=performance.now()-start;
       }
     }
@@ -1471,8 +1473,7 @@ const LocalOCR = (() => {
     if (!undo||running) return;
     if (JSON.stringify(tracked())!==undo.after||localStorage.getItem(STORAGE_KEY)!==undo.afterStorage) {message('등록 후 보유 기록이 변경되었습니다. 현재 기록을 보존했습니다.');return;}
     try {
-      if(undo.beforeStorage===null)localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY,undo.beforeStorage);
+      writeStateRaw(undo.beforeStorage);
     } catch(error) {message('취소 결과를 저장하지 못했습니다.');return;}
     restoreTracked(undo.before);
     armyProposal=null;
@@ -1490,7 +1491,7 @@ const LocalOCR = (() => {
     el('ocr-run').onclick=()=>void run(false);
     el('ocr-retry').onclick=()=>void run(true);
     el('ocr-cancel').onclick=cancel;
-    el('ocr-undo').onclick=revert;
+    el('ocr-undo').onclick=()=>void withStateWrite(revert);
     el('ocr23-general').onclick=()=>{resultTab='general-list';draw();};
     el('ocr23-tactic').onclick=()=>{resultTab='tactic-list';draw();};
     root.onclick=e=>{
@@ -1511,12 +1512,14 @@ const LocalOCR = (() => {
       const form=e.target;
       const {pair,result}=refreshReviewForm(form);
       if(!pair||running||result.issues.length)return;
-      try{stageReview(result,pair);}catch(error){
-        message(error.message);
-        const inline=form.querySelector('[data-review-error]');
-        inline.textContent=error.message;inline.hidden=false;
-        form.querySelector('[data-review-ready]').hidden=true;
-      }
+      void withStateWrite(()=>{
+        try{stageReview(result,pair);}catch(error){
+          message(error.message);
+          const inline=form.querySelector('[data-review-error]');
+          inline.textContent=error.message;inline.hidden=false;
+          form.querySelector('[data-review-ready]').hidden=true;
+        }
+      });
     };
     for (const [id,kind] of [['ocr-general','general-list'],['ocr-tactic','tactic-list']]) el(id).onclick=()=>{
       searchKind=kind;

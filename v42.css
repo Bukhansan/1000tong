@@ -122,3 +122,5 @@
 #owned-reset-confirm{background:#a83d49;border-color:#a83d49}
 #owned-reset-cancel:focus-visible{outline:2px solid #e7c35c}
 .ocr-diagnostics{font-size:12px}
+
+.v42-assignment{display:inline-block;margin:.25rem .25rem .25rem 0;padding:.15rem .35rem;border:1px solid #8e7851;border-radius:.25rem;color:#f3dca8;font-size:.72rem}

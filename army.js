@@ -309,8 +309,13 @@ const Army = (() => {
     const results=[], hypotheses=[], counts={evaluated:0,valid:0,overCost:0,unknown:0,lowAptitude:0};
     const push = (bucket,candidate,max) => {
       if (bucket.length>=max && candidate.score<=bucket[bucket.length-1].score) return;
-      bucket.push(candidate);
-      bucket.sort((a,b)=>b.score-a.score);
+      let left=0,right=bucket.length;
+      while(left<right) {
+        const mid=(left+right)>>>1;
+        if(bucket[mid].score>=candidate.score) left=mid+1;
+        else right=mid;
+      }
+      bucket.splice(left,0,candidate);
       if(bucket.length>max) bucket.pop();
     };
     const types=troops.filter(t=>(ctx.potential||t!=='병기') && (troop==='전체'||t===troop));
@@ -441,7 +446,7 @@ const Army = (() => {
   function recommend(templates,ctx,filters) {
     const neutral={...ctx,training:{},potential:new Map()};
     const used=assets([]);
-    const discovery=research(neutral,used,{...filters,limit:80});
+    const discovery=research(neutral,used,{...filters,limit:320});
     const results=new Map();
     const signatures=new Set();
     for (const template of [...templates,...discovery.candidates]) {
