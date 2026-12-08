@@ -46,6 +46,11 @@ const Army = (() => {
     return {
       generals,tactics,uniques,status,cap,training:readTraining(training),
       evidenceRules:evidence.rules,observations:evidence.records,
+      formationEvidence:(catalog?.formation_evidence??[]).filter(rule=>
+        rule?.source && typeof rule.effect==='string' && Number.isFinite(rule.points) && rule.points>0 &&
+        (rule.kind==='faction'&&typeof rule.faction==='string' ||
+         rule.kind==='troop'&&troops.includes(rule.troop) ||
+         rule.kind==='bond'&&rule.members?.length===3&&new Set(rule.members.map(key)).size===3)),
       ownedG:new Set(ownedGenerals.map(key)),ownedT:new Set(ownedTactics.map(key).filter(id=>personalTactics[id]?.count!==0&&personalTactics[id]?.learned!==false)),personalTactics
     };
   }
@@ -77,7 +82,7 @@ const Army = (() => {
 
   // This check is independent of all search scores and pruning.
   function validate(teams, ctx, protectedTeams = [], complete = true) {
-    const errors = [], generals = new Set(), tactics = new Set(), indices = new Set();
+    const errors = [], generals = new Set(), tactics = new Map(), indices = new Set();
     for (const original of protectedTeams) {
       const entry = teams.find(team => team.index === original.index);
       if (JSON.stringify(entry) !== JSON.stringify(original)) errors.push('보호된 부대가 변경되었습니다.');
@@ -108,14 +113,19 @@ const Army = (() => {
             JSON.stringify(saved.slots[1])===JSON.stringify(member.slots[1]);
           if(!unchanged)errors.push('2번 슬롯 각성 필요 '+member.name);
         }
+        const memberTactics = new Set();
         for (const slot of member.slots) {
           const tk = key(slot.name);
           if (slot.level !== '' && (!Number.isInteger(Number(slot.level)) || Number(slot.level)<1 || Number(slot.level)>10)) errors.push('전법 레벨은 1~10 사이입니다.');
           if (!tk && !complete && !team.locked) continue;
           if (!tk || !ctx.ownedT.has(tk)) errors.push(label + ' 미보유 또는 빈 전법 ' + (slot.name || '슬롯'));
           if (!allowedTactic(ctx.tactics.get(tk),team.troop)) errors.push('전투 전법·병종 적용 미확인 또는 위반 ' + (slot.name || '슬롯'));
-          if (tk && tactics.has(tk)) errors.push('전법 중복 ' + slot.name);
-          if (tk) tactics.add(tk);
+          if (tk) {
+            const assigned = (tactics.get(tk) ?? 0) + 1;
+            if (memberTactics.has(tk) || assigned > (ctx.tacticCopies?.get(tk) ?? 1)) errors.push('전법 중복 ' + slot.name);
+            tactics.set(tk,assigned);
+            memberTactics.add(tk);
+          }
         }
       }
       if (cost > ctx.cap) errors.push(label + ' 코스트 ' + cost + '/' + ctx.cap + ' 초과');
@@ -273,6 +283,15 @@ const Army = (() => {
     return {draft,pending,errors,filled:draft.members.flatMap(m=>m.slots).filter(s=>s.name).length};
   }
 
+  function formationEffects(team,ctx) {
+    const names=team.members.map(member=>key(member.name));
+    const factions=names.map(name=>ctx.generals.get(name)?.faction);
+    return (ctx.formationEvidence??[]).filter(rule=>
+      (!rule.troop||rule.troop===team.troop) && (
+        rule.kind==='troop' || rule.kind==='faction'&&factions.every(f=>f===rule.faction) ||
+        rule.kind==='bond'&&rule.members.every(name=>names.includes(key(name)))));
+  }
+
   function synergyReport(team,ctx){
     const generals=team.members.map(m=>ctx.generals.get(key(m.name)));
     const records=team.members.flatMap(m=>m.slots.map(s=>ctx.tactics.get(key(s.name))).filter(Boolean));
@@ -300,8 +319,10 @@ const Army = (() => {
     const verified=verifiedInteractions(team,ctx);
     const evidenceBonus=Math.min(6,new Set(verified.map(rule=>rule.bonus_group??rule.id)).size*2);
     const points=Object.fromEntries(Object.entries(factors).map(([k,v])=>[k,Math.max(0,v)*weights[k]]));
-    return {style,factors,points,uniqueSupport,verified,evidenceBonus,
-      score:Object.values(points).reduce((a,b)=>a+b,0)+evidenceBonus,
+    const verifiedFormation=formationEffects(team,ctx);
+    return {style,factors,points,uniqueSupport,verified,evidenceBonus,verifiedFormation,
+      score:Object.values(points).reduce((a,b)=>a+b,0)+evidenceBonus+
+        verifiedFormation.reduce((sum,rule)=>sum+rule.points,0),
       evidence:'행동 순서, 같은 대상의 상태 유지와 실제 발동 결과는 전투에서 확인해야 합니다.'};
   }
 
@@ -392,16 +413,16 @@ const Army = (() => {
       bucket.splice(left,0,candidate);
       if(bucket.length>max) bucket.pop();
     };
+    const factionPool=faction==='전체'?entries:entries.filter(entry=>!entry.g.faction||entry.g.faction===faction);
     const types=troops.filter(t=>(ctx.potential||t!=='병기') && (troop==='전체'||t===troop));
     for (const type of types) {
-      const pool = entries.map(e=>({...e,apt:'CBAS'.indexOf(e.g.aptitude?.[type] ?? '?')}));
+      const pool = factionPool.map(e=>({...e,apt:'CBAS'.indexOf(e.g.aptitude?.[type] ?? '?')}));
       for (let i=0;i<pool.length-2;i++) for(let j=i+1;j<pool.length-1;j++) for(let k=j+1;k<pool.length;k++) {
         const a=pool[i],b=pool[j],c=pool[k];
         if (focusKeys.some(id=>id!==a.id && id!==b.id && id!==c.id)) continue;
         const same=(a.g.faction && a.g.faction===b.g.faction ? 1:0)+(a.g.faction && a.g.faction===c.g.faction ? 1:0)+(b.g.faction && b.g.faction===c.g.faction ? 1:0);
         const trio=[a,b,c];
         if(hanTrial&&!trio.every(e=>e.g.faction==='한')&&!trio.some(e=>ctx.status[e.g.name]==='trial')) continue;
-        if(faction!=='전체' && trio.some(e=>e.g.faction && e.g.faction!==faction)) continue;
         counts.evaluated++;
         const known=trio.every(e=>Number.isFinite(e.g.cost) && e.apt>=0 && !e.g.research_only && (faction==='전체'||e.g.faction));
         const cost=known?a.g.cost+b.g.cost+c.g.cost:null;
@@ -472,10 +493,11 @@ const Army = (() => {
     return cache.get(signature);
   }
 
-  function availableBuildTactics(pool,reserved) {
+  function availableBuildTactics(pool,reserved,copies,member) {
     const available=[];
     for (const entry of pool) {
-      if (reserved.has(entry.id)) continue;
+      if ((reserved.get(entry.id) ?? 0) >= (copies?.get(entry.id) ?? 1) ||
+          member.slots.some(slot=>key(slot.name)===entry.id)) continue;
       available.push(entry);
       if (available.length===3) break;
     }
@@ -511,14 +533,14 @@ const Army = (() => {
         return sum+30+'CBAS'.indexOf(g.aptitude[troop])*2+
           (progress?.level??0)*.16+(progress?.promoted??0)*.6+Number(progress?.awakened===true)*3;
       },0) : row.score;
-      let variants = [{members:base, score:comparableBase, reserved:new Set(used.t)}];
+      let variants = [{members:base, score:comparableBase, reserved:new Map([...used.t].map(id=>[id,1]))}];
       for (let pos=0;pos<6 && variants.length;pos++) {
         const m = Math.floor(pos/2), slot = pos%2, options = template.members[m].slots?.[slot] ?? [];
         const general=ctx.generals.get(key(row.names[m]));
         const pool=buildTacticPool(options,troop,general,ctx,template);
-        variants = variants.flatMap(v => availableBuildTactics(pool,v.reserved).map(candidate => {
-          const members = v.members.map((entry,i)=>i===m ? {...entry,slots:[...entry.slots,{name:candidate.name,level:ctx.personalTactics[candidate.id]?.level ?? ''}]} : entry);
-          return {members,score:v.score+candidate.score,reserved:new Set([...v.reserved,candidate.id])};
+        variants = variants.flatMap(v => availableBuildTactics(pool,v.reserved,ctx.tacticCopies,v.members[m]).map(candidate => {
+          const members = v.members.map((entry,i)=>i===m ? {...entry,slots:[...entry.slots,{name:candidate.name,level:ctx.potential?'':ctx.personalTactics[candidate.id]?.level ?? ''}]} : entry);
+          return {members,score:v.score+candidate.score,reserved:new Map(v.reserved).set(candidate.id,(v.reserved.get(candidate.id) ?? 0)+1)};
         })).sort((a,b)=>b.score-a.score).slice(0,8);
       }
       for (const v of variants) {
@@ -550,9 +572,9 @@ const Army = (() => {
     return cache.get(signature);
   }
 
-  function recommend(templates,ctx,{focus=[],troop='전체',faction='전체',hanTrial=false}={}) {
+  function recommend(templates,ctx,{focus=[],troop='전체',faction='전체',hanTrial=false,limit=24}={}) {
     const focusKeys=new Set(focus.map(key).filter(Boolean));
-    const neutral={...ctx,training:{},potential:new Map(),compareIndividual:true};
+    const neutral={...ctx,training:{},potential:new Map(),compareIndividual:limit!==1};
     const projected={...neutral,training:Object.fromEntries(
       [...neutral.ownedG].map(id=>neutral.generals.get(id)).filter(Boolean).map(g=>[g.id,{awakened:true}])
     )};
@@ -576,14 +598,43 @@ const Army = (() => {
       signatures.add(scoped);
       const layouts=builds(template,3,neutral,used,false).filter(entry=>validate([entry.team],projected).length===0);
       for (const entry of layouts) {
-        if (!baseline||entry.individualScore>baseline.individualScore) baseline=entry;
+        if (neutral.compareIndividual&&(!baseline||entry.individualScore>baseline.individualScore)) baseline=entry;
       }
       const [entry]=layouts;
       if (!entry) continue;
       const lineup=JSON.stringify([template.troop,names[0],...names.slice(1).sort()]);
       if (!results.has(lineup)||entry.score>results.get(lineup).score) results.set(lineup,entry);
     }
-    return {results:[...results.values()].sort((a,b)=>b.score-a.score).slice(0,24),counts:discovery.counts,baseline};
+    return {results:[...results.values()].sort((a,b)=>b.score-a.score).slice(0,limit),counts:discovery.counts,baseline};
+  }
+
+  function armyPlan(templates,ctx,{faction,troop}) {
+    const primary=recommend(templates,ctx,{faction,troop,limit:1}).results[0]??null;
+    if (!primary || !(ctx.formationEvidence??[]).some(rule=>rule.kind==='bond')) {
+      return {entry:primary,mixed:null};
+    }
+    let bestSame=primary;
+    const factions=new Set([...ctx.ownedG].map(id=>ctx.generals.get(id)?.faction).filter(Boolean));
+    for (const other of factions) {
+      if (other===faction) continue;
+      const candidate=recommend(templates,ctx,{faction:other,troop,limit:1}).results[0];
+      if (candidate && candidate.score>bestSame.score) bestSame=candidate;
+    }
+    const sameFactions=bestSame.assessment.verifiedFormation.filter(rule=>rule.kind==='faction');
+    if (!sameFactions.length) return {entry:primary,mixed:null};
+    const lost=sameFactions.reduce((sum,rule)=>sum+rule.points,0)+2;
+    let mixed=null;
+    for (const bond of ctx.formationEvidence.filter(rule=>rule.kind==='bond')) {
+      if (bond.troop&&bond.troop!==troop) continue;
+      const ids=bond.members.map(key);
+      if (new Set(ids.map(id=>ctx.generals.get(id)?.faction)).size<2) continue;
+      const candidate=recommend(templates,ctx,{focus:bond.members,troop,limit:1}).results[0];
+      if (candidate?.assessment.verifiedFormation.includes(bond)&&bond.points>=lost&&
+          candidate.score>bestSame.score&&(!mixed||candidate.score>mixed.entry.score)) {
+        mixed={entry:candidate,effect:bond.effect};
+      }
+    }
+    return {entry:primary,mixed};
   }
 
   function prioritizeRecommendations(entries,teams,ctx) {
@@ -783,5 +834,5 @@ const Army = (() => {
     return tacticsFor(template.members[memberIndex].slots?.[slotIndex] ?? [],team.troop,
       ctx.generals.get(key(team.members[memberIndex].name)),ctx,used,template.research,template.rankLimit).slice(0,2);
   }
-  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,tacticsFor,synergyReport,uniqueActiveSupport,research,researchReason,readTraining,preparation,recommend,prioritizeRecommendations,recommendationEvidence,verifiedInteractions,interactionDetails,currentProjection,recommendationAlternatives};
+  return {key,read,empty,context,assets,validate,troopStatus,allowedTactic,compatibleOptions,builds,optimize,alternatives,replacements,profile,tacticsFor,synergyReport,uniqueActiveSupport,research,researchReason,readTraining,preparation,recommend,armyPlan,prioritizeRecommendations,recommendationEvidence,verifiedInteractions,interactionDetails,currentProjection,recommendationAlternatives};
 })();

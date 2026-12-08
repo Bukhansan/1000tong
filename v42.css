@@ -124,3 +124,15 @@
 .ocr-diagnostics{font-size:12px}
 
 .v42-assignment{display:inline-block;margin:.25rem .25rem .25rem 0;padding:.15rem .35rem;border:1px solid #8e7851;border-radius:.25rem;color:#f3dca8;font-size:.72rem}
+
+.v42-tabs[aria-label="주 메뉴"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.v42-tabs[aria-label="주 메뉴"] button{white-space:normal}
+#asset-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#asset-tabs.hidden{display:none}
+@media(max-width:640px){
+  .v42-tabs[aria-label="주 메뉴"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.season-material-table{width:100%;border-collapse:collapse;text-align:left}
+.season-material-table th,.season-material-table td{padding:.55rem;border-bottom:1px solid #263343}
+#tab-next-season button[aria-pressed="true"]{color:#e7c35c}
+#army-results [data-find-army]:disabled{opacity:.55}
