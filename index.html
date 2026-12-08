@@ -613,6 +613,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         ids.add(general.id);
         names.add(general.name);
       }
+      try {
+        const evidence=await fetch('./synergy_evidence.json',{cache:'no-cache',signal:AbortSignal.timeout(3000)});
+        if (evidence.ok) data.synergy_evidence=await evidence.json();
+      } catch {
+        // Optional source-backed rules. The base catalog remains usable.
+      }
       tacticById = tactics;
       catalog = data;
     }
@@ -1030,7 +1036,9 @@ function planningContext(ctx) {
   }
   const ownedT=new Set([...ctx.tactics.keys()].filter(id=>{
     const row=ctx.personalTactics[id];
-    return ownsTactic(id)||row?.rubbing===true||row?.rubbingCount>0;
+    const ownsCopy=row?.count>0||(row?.count!==0&&(ownsTactic(id)||row?.learned===true));
+    const ownsRubbing=(row?.rubbingCount??Number(row?.rubbing===true))>0;
+    return ownsCopy||ownsRubbing;
   }));
   return {...ctx,ownedG,ownedT};
 }
@@ -1421,12 +1429,6 @@ const recommendationCache=new Map();
 
 function renderPotentialRecommendations(results,templates,ctx,teams) {
   const planned=planningContext(ctx);
-  planned.ownedT=new Set([...ctx.tactics.keys()].filter(id=>{
-    const row=ctx.personalTactics[id];
-    const learned=row?.learned===true||(row?.learned!==false&&row?.count!==0&&ownsTactic(id));
-    const rubbing=(row?.rubbingCount??Number(row?.rubbing===true))>0;
-    return learned||rubbing;
-  }));
   const filters={...researchFilters(),hanTrial:document.getElementById('filter-han-trial-decks').checked};
   const signature=JSON.stringify([filters,planned.cap,[...planned.ownedG],[...planned.ownedT],
     [...planned.ownedT].map(id=>planned.personalTactics[id]?.level??null),templates]);
@@ -1434,24 +1436,31 @@ function renderPotentialRecommendations(results,templates,ctx,teams) {
     if (recommendationCache.size>=6) recommendationCache.delete(recommendationCache.keys().next().value);
     recommendationCache.set(signature,Army.recommend(templates,planned,filters));
   }
-  const {results:entries,counts}=recommendationCache.get(signature);
-  const locked=teams.filter(t=>t.locked);
+  const {results:entries,counts,baseline}=recommendationCache.get(signature);
   const adopted=[];
   const effects={weapon:'무기 피해',strategy:'책략 피해',heal:'회복',reduce:'피해 감소',control:'제어'};
   const assignmentLabel=(team,member)=>teamNumber(team.index)+' '+member+(team.locked?' (보호)':'');
-  const cards=entries.map(({template,team,assessment,score},index)=>{
+  const cards=Army.prioritizeRecommendations(entries,teams,ctx)
+    .map(({entry:{template,team,assessment,score,individualScore},targets},index)=>{
     const evidence=Army.recommendationEvidence(team,planned);
-    const targets=teams.filter(target=>!target.locked&&!Army.validate(
-      teams.map(t=>t.index===target.index?{...team,index:target.index}:t),ctx,locked,false).length);
     adopted.push(targets.length?team:null);
+    const projections=teams.filter(t=>!t.locked).map(t=>({
+      target:t,
+      ...Army.currentProjection({...team,index:t.index},ctx,teams.filter(other=>other.index!==t.index))
+    })).filter(p=>!p.errors.length).sort((a,b)=>b.filled-a.filled);
+    const projection=projections[0];
+    const target=targets[0];
+    const alternatives=target?Army.recommendationAlternatives({...team,index:target.index},ctx,teams.filter(t=>t.index!==target.index)):[];
+    const changes=alternatives.map(row=>'<li>'+esc(row.name+' · 장수 대체 '+(row.general??'현재 자산에서 미확인')+
+      ' · 1번 전법 '+(row.tactics[0].join(', ')||'미확인')+' · 2번 전법 '+(row.tactics[1].join(', ')||'미확인'))+'</li>').join('');
     const members=evidence.members.map((row,i)=>{
       const g=planned.generals.get(Army.key(row.name));
       const progress=ctx.training[g.id]??{};
       const assigned=teams.flatMap(t=>t.members.filter(m=>Army.key(m.name)===Army.key(row.name)).map(m=>assignmentLabel(t,m.name)));
-      const prep=[recommendationGeneralReason(g,ctx),progress.awakened===true?'각성 완료':'각성 후 2번 슬롯 개방',
+      const prep=[recommendationGeneralReason(g,ctx),progress.awakened===true?'각성 완료':progress.awakened===false?'각성 후 2번 슬롯 개방':'각성 상태 미확인 · 2번 슬롯 조건 확인',
         progress.level===50?'레벨 50':progress.level?'현재 Lv.'+progress.level+' · 추가 육성 검토':'레벨 미등록 · 육성 상태 확인',
         '진급 '+(progress.promoted??'미등록'),assigned.length?'기존 편성 '+assigned.join(', '):''].filter(Boolean);
-      const slots=row.slots.map(({tactic,relations,roleFit})=>{
+      const slots=row.slots.map(({tactic,observed:observation,relations,roleFit})=>{
         const assignments=tacticAssignments(tactic.name,teams);
         const transfer=assignments.some(a=>a.member!==row.name);
         const notes=[recommendationTacticReason(tactic.name,ctx),
@@ -1459,13 +1468,28 @@ function renderPotentialRecommendations(results,templates,ctx,teams) {
           transfer?'전법 이전 필요':''].filter(Boolean);
         const reason=relations.length?relations.join(' · '):roleFit?'장수 역할과 전법 기능 적합':
           '등급·표기 효과 등 공통 기준으로 배정 · 개별 연계 추가 확인';
-        return '<li><b>'+esc(tactic.name)+'</b> · '+esc(reason)+
+        const chance=observation.activationPct;
+        const timing=tactic.type==='돌격'?'일반 공격 후':observation.preparationTurns>0?observation.preparationTurns+'턴 준비':observation.timing;
+        const reference=observation?.source;
+        const observed=[Number.isFinite(chance)?'표기 발동률 '+chance+'%':'표기 발동률 미확인',timing,
+          observation.target,reference?'원본 '+reference.batch+' '+reference.photo+'번':'카탈로그 표기'].filter(Boolean);
+        const effectDetails=[
+          ...(observation.effects??[]).map(effect=>effect.effect),
+          observation.durationTurns!==null?'지속 '+observation.durationTurns+'턴':'',
+          typeof observation.stacking==='string'?observation.stacking:'',
+          typeof observation.condition==='string'?observation.condition:''
+        ].filter(Boolean);
+        return '<li><b>'+esc(tactic.name)+'</b> · '+esc(reason)+' <small>'+esc(observed.join(' · '))+'</small>'+
+          (effectDetails.length?' <small>'+esc(effectDetails.join(' · '))+'</small>':'')+
+
           (notes.length?' <small>편성 준비 · '+esc(notes.join(' · '))+'</small>':'')+
           (!tactic.mechanics?.tags?.length?' <small>효과 태그 미확인</small>':'')+'</li>';
       }).join('');
       const innate=row.innate?.name??'미확인';
+      const innateDetails=[row.observed.timing,row.observed.target,row.observed.summary].filter(Boolean).join(' · ');
       return '<li><b>'+esc(row.name)+'</b> · '+(i===0?'주장':'부장')+' · 고유 '+esc(innate)+
-        '<small> '+esc(prep.join(' · '))+'</small><ol>'+slots+'</ol></li>';
+        (innateDetails?' <small>'+esc(innateDetails)+'</small>':'')+
+        '<small> '+esc(team.troop+' '+(g.aptitude?.[team.troop]??'미확인')+' · 코스트 '+g.cost+' · '+(g.analysis?.roles?.join(', ')||'역할 미확인')+' · '+prep.join(' · '))+'</small><ol>'+slots+'</ol></li>';
     }).join('');
     const strengths=Object.entries(effects).filter(([tag])=>evidence.roles.includes(tag)).map(([,label])=>label);
     const weaknesses=[evidence.prepared.length?'준비 턴이 필요한 전법 · '+evidence.prepared.join(', '):'',
@@ -1476,23 +1500,37 @@ function renderPotentialRecommendations(results,templates,ctx,teams) {
     const controls=targets.length?'<label>대상 군 <select data-adopt-team>'+
       targets.map(t=>option(t.index,teamNumber(t.index),false)).join('')+'</select></label>'+
       armyButton('주력덱으로 저장','adopt',`data-index="${index}"`):'';
+    const verified=Army.interactionDetails(assessment.verified).map(rule=>
+      '<li>'+esc(rule.reason)+' <small>'+esc(rule.sources.map(s=>s.batch+' '+s.photo+'번').join(' · '))+'</small></li>').join('');
+    const current=projection?'<p>현재 편성 · '+esc(teamNumber(projection.target.index))+' · 장착 '+projection.filled+'/6</p>'+
+      '<ul>'+projection.draft.members.map(m=>'<li>'+esc(m.name+' · '+m.slots.map(s=>s.name||'빈 슬롯').join(' / '))+'</li>').join('')+'</ul>'+
+      (projection.pending.length?'<ul>'+projection.pending.map(p=>'<li>'+esc(p.general+' · '+p.tactic+' · '+p.reason)+'</li>').join('')+'</ul>':'')
+      :'<p>현재 편성 · 검증을 통과한 대상 군 없음</p>';
     const source=template.research?'자체 탐색':'등록 조합 기반';
     return `<article class="army-deck"><h3 class="army-heading">${esc(template.name)}</h3>
-      <p class="army-meta">${esc(team.troop)} · 코스트 ${costLabel(team.members,ctx)} · ${source} · ${esc(assessment.style)} · 조합 평가 ${score.toFixed(1)}</p>
+      <p class="army-meta">${esc(team.troop)} · 코스트 ${costLabel(team.members,ctx)} · ${source} · ${esc(assessment.style)} · 개별 합산 ${individualScore.toFixed(1)} · 조합 평가 ${score.toFixed(1)}</p>
       <p class="army-message">${targets.length?'즉시 편성 가능 · '+targets.map(t=>teamNumber(t.index)).join(', '):'준비 필요 · 현재 상태로 저장 가능한 군 없음'}</p>
+      <p>최종 육성 편성</p>
       <ol class="army-list">${members}</ol>
+      <details><summary>현재 장착 가능 전법</summary>${current}</details>
       <details><summary>추천 근거 및 검증 수준</summary>
-      <p>부대원 간 연계 · ${esc(links.join(' / ')||'확인된 태그 연계 없음 · 추가 연구 필요')}</p>
+      <p>원본에 확인된 조건 연계</p>
+      ${verified?'<ul>'+verified+'</ul>':'<p>등록된 원본 조건 연계 없음</p>'}
+      <p>태그 기반 연계 · ${esc(links.join(' / ')||'확인된 태그 연계 없음 · 추가 연구 필요')}</p>
       <p>강점 · ${esc(strengths.join(' · ')||'추가 연구 필요')}</p>
       <p>주의점 · ${esc(weaknesses.join(' / ')||'교전 약점 추가 연구 필요')}</p>
       <p>55서버 시즌1 기준 DB의 표기 효과와 역할·태그 기반 추정 · 개별 전투 및 행동 순서 미검증</p></details>
+      <details><summary>현재 자산에서 가능한 대체</summary><p>각 제안은 해당 장수 또는 슬롯 하나를 개별 교체하는 경우입니다.</p>${changes?'<ul>'+changes+'</ul>':'<p>즉시 편성 가능한 대상 군이 없어 대체 배정을 보류했습니다.</p>'}</details>
       <div class="army-controls">${controls}</div></article>`;
   });
   V42.recommendations=adopted;
   document.getElementById('ready-deck-badge').textContent=cards.length;
+  const comparison=baseline&&entries.length?`<p class="army-panel">개별 합산 1위 ·
+    ${esc(baseline.team.members.map(m=>m.name).join(' · '))} · 개별 합산 ${baseline.individualScore.toFixed(1)} ·
+    조합 평가 ${baseline.score.toFixed(1)}. 조합 평가 1위 ${entries[0].score.toFixed(1)}점.</p>`:'';
   results.innerHTML=`<p class="army-panel">${armyButton('남은 자산으로 보기','recommend-mode')}
-    각 덱은 개별 선택지입니다. 동일 기준으로 육성 상태를 정규화하고, 조합 ${counts.evaluated.toLocaleString()}건을 사전 비교해 상위 자체 조합 최대 320개와 등록 조합의 전법을 탐색합니다. 조합 평가 점수는 상대 비교에 사용합니다.</p>`+
-    (cards.join('')||'<p class="army-panel">'+(planned.ownedG.size<3?'추천에 쓸 수 있는 보유 장수가 3명 미만입니다.':
+    각 덱은 개별 선택지입니다. 동일 기준으로 육성 상태를 정규화하고, 조합 ${counts.evaluated.toLocaleString()}건을 사전 비교해 상위 자체 조합 최대 640개와 등록 조합의 전법을 탐색합니다. 조합 평가 점수는 상대 비교에 사용합니다.</p>`+
+    comparison+(cards.join('')||'<p class="army-panel">'+(planned.ownedG.size<3?'추천에 쓸 수 있는 보유 장수가 3명 미만입니다.':
       '현재 필터와 코스트에서 장수 3명과 서로 다른 전투 전법 6개를 배정한 후보가 없습니다. 각성 전 부분 편성은 남은 자산 보기에서 확인할 수 있습니다.')+'</p>');
 }
 
@@ -1577,13 +1615,17 @@ function renderArmyDecks() {
   if (armyCategory==='내 부대') {
     const current = armyProposal;
     results.innerHTML=`<div class="army-panel"><h3 class="army-heading">최적 3부대 탐색</h3>
-      <p class="army-meta">보호 부대 자산을 먼저 예약합니다. 기존 미보호 부대는 미리보기 저장 시 해당 군만 갱신합니다. 등록 덱과 보유 장수에서 찾은 연구 조합을 함께 검사합니다. 연구 조합 상위 120개, 전법 슬롯별 최대 3개와 부대 배정 경로 최대 20개를 유지합니다. 편성 가능한 부대 수와 우선 부대, 역할·병종 적성·전법 점수를 함께 평가합니다. 승률과 전역 최적해는 산정하지 않습니다.</p>
+      <p class="army-meta">보호 부대 자산을 먼저 예약합니다. 기존 미보호 부대는 미리보기 저장 시 해당 군만 갱신합니다. 등록 덱과 보유 장수에서 찾은 연구 조합을 함께 검사합니다. 각성을 확인한 장수의 사전 후보 최대 240개를 확인하며, 후속 군의 후보가 부족하면 남은 장수만 다시 탐색합니다. 경로당 자체 후보 최대 18개, 전법 슬롯별 최대 3개, 배정 경로 최대 20개를 유지합니다. 편성 가능한 부대 수를 우선합니다. 같은 자원을 사용한 경로는 합치고, 우선 부대와 역할·병종 적성·전법 점수로 비교합니다. 승률과 전역 최적해는 산정하지 않습니다.</p>
       <div class="army-controls">${armyButton('3부대 탐색','optimize')}${current?.results.length?armyButton('미리보기 편성 저장','apply'):''}</div>
       ${current ? `<p class="army-message">${esc(current.errors.join(' · ') || (current.results.length ? '추천 편성 '+current.results.length+'개 · 보호 유지 '+current.locked.length+'개' : '추가로 편성 가능한 조합 없음'))}</p>` : ''}
       </div>`;
     if (current?.discovery) {
       const blocked=current.discovery.candidates.reduce((n,t)=>n+Number(Boolean(Army.researchReason(t,ctx,Army.assets(current.locked)))),0);
       results.insertAdjacentHTML('beforeend',`<p class="army-panel">신규 장수 조합 검사 ${current.discovery.counts.evaluated.toLocaleString()}건 · 상위 후보 ${current.discovery.candidates.length}개 중 각성 또는 전법 부족 ${blocked}개. 세부 이유는 신규 조합에서 확인할 수 있습니다.</p>`);
+    }
+    if (current?.searchDiagnostics) {
+      const {rescans,recovered}=current.searchDiagnostics;
+      results.insertAdjacentHTML('beforeend',`<p class="army-panel">남은 장수 재탐색 ${rescans}회 · 전법 배정까지 확인한 추가 후보 ${recovered}건</p>`);
     }
     if (current?.results.length) {
       const lineup=[...current.locked,...current.results.map(r=>r.team)];
@@ -2014,7 +2056,7 @@ function armyClick(event) {
   </script>
 <script src="./asset_reset.js?v=2.4-fix001"></script>
 <script src="./inventory.js?v=s1-2.4-024"></script>
-<script src="./army.js?v=2.4-fix001"></script>
+<script src="./army.js?v=2.4-engine006"></script>
 <script src="./inventory_ui.js?v=2.4-fix001"></script>
 <script src="./ocr_layout.js?v=s1-2.2-022"></script>
 <script src="./ocr.js?v=2.4-fix001"></script><script src="./deck_evaluation.js?v=4.2.2"></script><script src="./v42.js?v=2.4-fix001"></script>
